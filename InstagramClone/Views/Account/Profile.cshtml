@@ -1,0 +1,47 @@
+﻿@using InstagramClone.ViewModels.Account
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "@" + Model.UserName;
+}
+
+<div class="container mt-4" style="max-width: 700px;">
+
+    <!-- Header -->
+    <div class="d-flex align-items-center gap-4 mb-4">
+        <!-- Profile Picture -->
+        <img src="@(Model.ProfilePictureUrl ?? "/images/default-avatar.png")"
+             alt="Profile Picture"
+             class="rounded-circle"
+             style="width:100px; height:100px; object-fit:cover;" />
+
+        <!-- Info -->
+        <div>
+            <h4 class="mb-1">@@@Model.UserName</h4>
+            @if (!string.IsNullOrEmpty(Model.FullName))
+            {
+                <p class="mb-1 fw-semibold">@Model.FullName</p>
+            }
+
+            <!-- Stats -->
+            <div class="d-flex gap-4 my-2">
+                <div class="text-center">
+                    <strong>@Model.PostsCount</strong><br /><small>Posts</small>
+                </div>
+                <div class="text-center">
+                    <strong>@Model.FollowersCount</strong><br /><small>Followers</small>
+                </div>
+                <div class="text-center">
+                    <strong>@Model.FollowingCount</strong><br /><small>Following</small>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Bio))
+            {
+                <p class="mb-0 text-muted">@Model.Bio</p>
+            }
+        </div>
+    </div>
+
+    <hr />
+    <p class="text-muted small">Joined: @Model.CreatedAt.ToString("MMMM yyyy")</p>
+</div>
