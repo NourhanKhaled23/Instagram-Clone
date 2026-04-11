@@ -1,0 +1,47 @@
+﻿@model CreatePostViewModel
+
+<div class="container mt-5">
+    <div class="card shadow-sm p-4 mx-auto" style="max-width: 600px;">
+        <h4 class="mb-4 text-center">Create Post</h4>
+
+        <form method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <textarea asp-for="Caption" class="form-control" placeholder="Write a caption..."></textarea>
+            </div>
+
+            <div class="mb-3">
+                <input asp-for="MediaFile"
+                       class="form-control"
+                       accept="image/*,video/*"
+                       data-rule-extension="@FileSettings.AllowedExtensions.Replace(".", string.Empty)"
+                       data-msg-extension="Not allowed extension"
+                       data-rule-filesize="@FileSettings.MaxFileSizeInBytes"
+                       data-msg-filesize="Maximum allowed size is @FileSettings.MaxFileSizeInMB MB"
+                       data-rule-required="true"
+                       data-msg-required="Please upload one media file." />
+                <small class="text-muted d-block mt-2">
+                    Only JPG, PNG, WEBP, MP4 files are allowed • With MAX size @FileSettings.MaxFileSizeInMB MB
+                </small>
+                <span asp-validation-for="MediaFile" class="text-danger d-block"></span>
+            </div>
+
+            <div class="d-flex justify-content-center pt-2 overflow-hidden mb-3">
+                <img class="cover-preview d-none" alt="Media preview" style="max-height: 280px; width: auto;" />
+                <video class="video-preview d-none" controls style="max-height: 280px; width: auto;"></video>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="/" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Share</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/filesize-validator.js" asp-append-version="true"></script>
+    <script src="~/js/post-form.js" asp-append-version="true"></script>
+}
