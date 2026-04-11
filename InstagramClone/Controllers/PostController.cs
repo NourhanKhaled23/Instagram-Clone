@@ -1,6 +1,10 @@
 ﻿namespace InstagramClone.Controllers;
 
-public class PostController(ApplicationDbContext context, IMediaService mediaService) : Controller
+[Authorize]
+public class PostController(
+    ApplicationDbContext context,
+    IMediaService mediaService,
+    UserManager<ApplicationUser> userManager) : Controller
 {
     public IActionResult Create()
     {
@@ -13,6 +17,13 @@ public class PostController(ApplicationDbContext context, IMediaService mediaSer
     {
         if (!ModelState.IsValid)
             return View(model);
+
+        var userId = userManager.GetUserId(User);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
 
         if (model.MediaFile is null)
         {
@@ -38,7 +49,7 @@ public class PostController(ApplicationDbContext context, IMediaService mediaSer
             Caption = model.Caption,
             MediaUrl = mediaUrl,
             MediaType = mediaType,
-            UserId = "user-1",
+            UserId = userId,
             CreatedAt = DateTime.UtcNow
         };
 
