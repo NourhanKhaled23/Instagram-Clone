@@ -1,8 +1,66 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeFeedViewModel
+
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="ig-page">
+    <div class="ig-feed-col">
+        <div class="ig-stories">
+            @foreach (var story in Model.Stories)
+            {
+                <div class="ig-story-item">
+                    <div class="ig-story-ring">
+                        <div class="ig-story-avatar">@story.Initial</div>
+                    </div>
+                    <span class="ig-story-name">@story.UserName</span>
+                </div>
+            }
+        </div>
+
+        @if (!Model.Posts.Any())
+        {
+            <div class="ig-empty-state">No posts yet. Create your first post.</div>
+        }
+        else
+        {
+            foreach (var post in Model.Posts)
+            {
+                <article class="ig-post">
+                    <header class="ig-post-header">
+                        <div class="ig-post-user">
+                            <div class="ig-post-avatar">@post.UserInitial</div>
+                            <div>
+                                <div class="ig-post-username">@post.UserName</div>
+                                <div class="ig-post-time">@post.CreatedAtText</div>
+                            </div>
+                        </div>
+                        <button type="button" class="ig-post-more" aria-label="More options">...</button>
+                    </header>
+
+                    <div class="ig-post-media-wrap">
+                        @if (post.IsImage)
+                        {
+                            <img src="@post.MediaUrl" alt="Post media" class="ig-post-media" />
+                        }
+                        else if (post.IsVideo)
+                        {
+                            <video src="@post.MediaUrl" class="ig-post-media" controls></video>
+                        }
+                    </div>
+
+                    <div class="ig-post-actions">
+                        <button type="button" class="ig-action-btn" aria-label="Like">❤</button>
+                        <button type="button" class="ig-action-btn" aria-label="Comment">💬</button>
+                        <button type="button" class="ig-action-btn" aria-label="Share">✈</button>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(post.Caption))
+                    {
+                        <p class="ig-post-caption"><strong>@post.UserName</strong> @post.Caption</p>
+                    }
+                </article>
+            }
+        }
+    </div>
 </div>
