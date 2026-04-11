@@ -2,46 +2,111 @@
 @model ProfileViewModel
 @{
     ViewData["Title"] = "@" + Model.UserName;
+    Layout = "_Layout";
+    var profileInitial = string.IsNullOrWhiteSpace(Model.UserName)
+        ? "U"
+        : Model.UserName[..1].ToUpperInvariant();
 }
 
-<div class="container mt-4" style="max-width: 700px;">
-
-    <!-- Header -->
-    <div class="d-flex align-items-center gap-4 mb-4">
-        <!-- Profile Picture -->
-        <img src="@(Model.ProfilePictureUrl ?? "/images/default-avatar.png")"
-             alt="Profile Picture"
-             class="rounded-circle"
-             style="width:100px; height:100px; object-fit:cover;"/>
-
-        <!-- Info -->
-        <div>
-            <h4 class="mb-1">@@@Model.UserName</h4>
-            @if (!string.IsNullOrEmpty(Model.FullName))
-            {
-                <p class="mb-1 fw-semibold">@Model.FullName</p>
-            }
-
-            <!-- Stats -->
-            <div class="d-flex gap-4 my-2">
-                <div class="text-center">
-                    <strong>@Model.PostsCount</strong><br/><small>Posts</small>
-                </div>
-                <div class="text-center">
-                    <strong>@Model.FollowersCount</strong><br/><small>Followers</small>
-                </div>
-                <div class="text-center">
-                    <strong>@Model.FollowingCount</strong><br/><small>Following</small>
-                </div>
+<div class="container profile-shell">
+    <section class="profile-header card shadow-sm">
+        <div class="profile-hero">
+            <div class="profile-avatar-wrap">
+                <img src="@(Model.ProfilePictureUrl ?? "/images/default-avatar.png")"
+                     alt="@Model.UserName"
+                     class="profile-avatar" />
             </div>
 
-            @if (!string.IsNullOrEmpty(Model.Bio))
-            {
-                <p class="mb-0 text-muted">@Model.Bio</p>
-            }
-        </div>
-    </div>
+            <div class="profile-summary">
+                <div class="profile-topbar">
+                    <div>
+                        <h1 class="profile-username">@Model.UserName</h1>
+                        @if (!string.IsNullOrEmpty(Model.FullName))
+                        {
+                            <p class="profile-fullname mb-0">@Model.FullName</p>
+                        }
+                    </div>
 
-    <hr/>
-    <p class="text-muted small">Joined: @Model.CreatedAt.ToString("MMMM yyyy")</p>
+                    <div class="profile-actions">
+                        <a href="#" class="btn profile-btn profile-btn-primary">Edit profile</a>
+                        <button type="button" class="btn profile-btn profile-btn-icon" aria-label="More options">...</button>
+                    </div>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <span class="profile-stat-value">@Model.PostsCount</span>
+                        <span class="profile-stat-label">posts</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat-value">@Model.FollowersCount</span>
+                        <span class="profile-stat-label">followers</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat-value">@Model.FollowingCount</span>
+                        <span class="profile-stat-label">following</span>
+                    </div>
+                </div>
+
+                <div class="profile-bio">
+                    @if (!string.IsNullOrEmpty(Model.Bio))
+                    {
+                        <p class="profile-bio-text mb-1">@Model.Bio</p>
+                    }
+                    <p class="profile-bio-meta mb-0">Joined @Model.CreatedAt.ToString("MMMM yyyy")</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-highlights">
+        <div class="profile-highlight-item">
+            <div class="profile-highlight-ring">
+                <span class="profile-highlight-avatar">+</span>
+            </div>
+            <span class="profile-highlight-label">New</span>
+        </div>
+        <div class="profile-highlight-item">
+            <div class="profile-highlight-ring">
+                <span class="profile-highlight-avatar">@profileInitial</span>
+            </div>
+            <span class="profile-highlight-label">About</span>
+        </div>
+        <div class="profile-highlight-item">
+            <div class="profile-highlight-ring">
+                <span class="profile-highlight-avatar">L</span>
+            </div>
+            <span class="profile-highlight-label">Likes</span>
+        </div>
+        <div class="profile-highlight-item">
+            <div class="profile-highlight-ring">
+                <span class="profile-highlight-avatar">S</span>
+            </div>
+            <span class="profile-highlight-label">Saved</span>
+        </div>
+        <div class="profile-highlight-item">
+            <div class="profile-highlight-ring">
+                <span class="profile-highlight-avatar">T</span>
+            </div>
+            <span class="profile-highlight-label">Trips</span>
+        </div>
+    </section>
+
+    <section class="profile-tabs card shadow-sm">
+        <a href="#" class="profile-tab active">Posts</a>
+        <a href="#" class="profile-tab">Reels</a>
+        <a href="#" class="profile-tab">Tagged</a>
+    </section>
+
+    <section class="profile-grid">
+        <div class="profile-grid-tile tile-1"></div>
+        <div class="profile-grid-tile tile-2"></div>
+        <div class="profile-grid-tile tile-3"></div>
+        <div class="profile-grid-tile tile-4"></div>
+        <div class="profile-grid-tile tile-5"></div>
+        <div class="profile-grid-tile tile-6"></div>
+        <div class="profile-grid-tile tile-7"></div>
+        <div class="profile-grid-tile tile-8"></div>
+        <div class="profile-grid-tile tile-9"></div>
+    </section>
 </div>

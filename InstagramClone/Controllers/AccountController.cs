@@ -1,38 +1,20 @@
 ﻿namespace InstagramClone.Controllers;
 
 public class AccountController(
-    UserManager<ApplicationUser> userManager1,
-    SignInManager<ApplicationUser> signInManager,
-    IWebHostEnvironment webHostEnvironment)
+    UserManager<ApplicationUser> userManager,
+    SignInManager<ApplicationUser> signInManager)
     : Controller
 {
     [HttpGet]
+    [AllowAnonymous]
     public IActionResult Register()
     {
         return View();
     }
 
-    private async Task<string?> SaveProfilePictureAsync(IFormFile file)
-    {
-        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-
-        if (!allowedExtensions.Contains(extension))
-            return null;
-
-        var uploadsFolder = Path.Combine(webHostEnvironment.WebRootPath, "images", "profiles");
-        Directory.CreateDirectory(uploadsFolder);
-
-        var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-        using var stream = new FileStream(filePath, FileMode.Create);
-        await file.CopyToAsync(stream);
-
-        return $"/images/profiles/{uniqueFileName}";
-    }
-
     [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (!ModelState.IsValid)
@@ -40,27 +22,14 @@ public class AccountController(
             return View(model);
         }
 
-        string? profilePictureUrl = null;
-        if (model.ProfilePicture != null && model.ProfilePicture.Length > 0)
-        {
-            profilePictureUrl = await SaveProfilePictureAsync(model.ProfilePicture);
-
-            if (profilePictureUrl == null)
-            {
-                ModelState.AddModelError("ProfilePicture", "Only .jpg, .jpeg, .png, .webp are allowed");
-                return View(model);
-            }
-        }
-
         var user = new ApplicationUser()
         {
             FullName = model.FullName,
             UserName = model.UserName,
             Email = model.Email,
-            CreatedAt = DateTime.UtcNow,
-            ProfilePictureUrl = profilePictureUrl
+            CreatedAt = DateTime.UtcNow
         };
-        var result = await userManager1.CreateAsync(user, model.Password);
+        var result = await userManager.CreateAsync(user, model.Password);
 
         if (result.Succeeded)
         {
@@ -75,17 +44,21 @@ public class AccountController(
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public IActionResult Login()
     {
         return View();
     }
 
     [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
         if (!ModelState.IsValid)
             return View(model);
-        var user = await userManager1.FindByEmailAsync(model.Email);
+
+        var user = await userManager.FindByEmailAsync(model.Email);
         if (user == null)
         {
             ModelState.AddModelError(string.Empty, "Invalid email or password");
@@ -124,7 +97,7 @@ public class AccountController(
     {
         var targetUsername = username ?? User.Identity!.Name;
 
-        var user = await userManager1.FindByNameAsync(targetUsername!);
+        var user = await userManager.FindByNameAsync(targetUsername!);
 
         //      var user = await _context.Users
         //.Include(u => u.Posts)
