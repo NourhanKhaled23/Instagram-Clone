@@ -1,22 +1,10 @@
-using InstagramClone.Models;
-using InstagramClone.ViewModels;
-using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
-
 namespace InstagramClone.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ApplicationDbContext context) : Controller
 {
-    private readonly ApplicationDbContext _context;
-
-    public HomeController(ApplicationDbContext context)
-    {
-        _context = context;
-    }
-
     public IActionResult Index()
     {
-        var posts = _context.Posts
+        var posts = context.Posts
             .Include(p => p.User)
             .OrderByDescending(p => p.CreatedAt)
             .ToList();

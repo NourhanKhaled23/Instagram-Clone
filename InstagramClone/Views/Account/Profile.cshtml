@@ -12,7 +12,7 @@
         <img src="@(Model.ProfilePictureUrl ?? "/images/default-avatar.png")"
              alt="Profile Picture"
              class="rounded-circle"
-             style="width:100px; height:100px; object-fit:cover;" />
+             style="width:100px; height:100px; object-fit:cover;"/>
 
         <!-- Info -->
         <div>
@@ -25,13 +25,13 @@
             <!-- Stats -->
             <div class="d-flex gap-4 my-2">
                 <div class="text-center">
-                    <strong>@Model.PostsCount</strong><br /><small>Posts</small>
+                    <strong>@Model.PostsCount</strong><br/><small>Posts</small>
                 </div>
                 <div class="text-center">
-                    <strong>@Model.FollowersCount</strong><br /><small>Followers</small>
+                    <strong>@Model.FollowersCount</strong><br/><small>Followers</small>
                 </div>
                 <div class="text-center">
-                    <strong>@Model.FollowingCount</strong><br /><small>Following</small>
+                    <strong>@Model.FollowingCount</strong><br/><small>Following</small>
                 </div>
             </div>
 
@@ -42,6 +42,6 @@
         </div>
     </div>
 
-    <hr />
+    <hr/>
     <p class="text-muted small">Joined: @Model.CreatedAt.ToString("MMMM yyyy")</p>
 </div>

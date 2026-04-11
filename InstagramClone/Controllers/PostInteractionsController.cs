@@ -1,20 +1,11 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-
 namespace InstagramClone.Controllers;
 
 [Authorize]
-public class PostInteractionsController : Controller
+public class PostInteractionsController(
+    IPostInteractionService interactionService,
+    UserManager<ApplicationUser> userManager)
+    : Controller
 {
-    private readonly IPostInteractionService _interactionService;
-    private readonly UserManager<ApplicationUser> _userManager;
-
-    public PostInteractionsController(IPostInteractionService interactionService, UserManager<ApplicationUser> userManager)
-    {
-        _interactionService = interactionService;
-        _userManager = userManager;
-    }
-
     [HttpPost]
     public async Task<IActionResult> ToggleLike(int postId)
     {
