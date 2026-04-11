@@ -1,4 +1,4 @@
-namespace InstagramClone.Entities;
+namespace InstagramClone.Models;
 
 public class Follow
 {

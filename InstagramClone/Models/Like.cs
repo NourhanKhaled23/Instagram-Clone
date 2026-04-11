@@ -1,11 +1,9 @@
-namespace InstagramClone.Entities;
+namespace InstagramClone.Models;
 
-public class Comment
+public class Like
 {
     public int Id { get; set; }
-    public string Content { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
 
     // Foreign keys
     public string UserId { get; set; } = string.Empty;
