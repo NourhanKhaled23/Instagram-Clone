@@ -20,6 +20,17 @@
 
                 <a class="sidebar-link" asp-area="" asp-controller="Home" asp-action="Index"
                        aria-label="Instagram Clone home">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-sm">Login</a>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm">Sign Up</a>
+                    }
                     <span class="sidebar-icon" aria-hidden="true">
                         <svg aria-label="Instagram" fill="currentColor" height="24" role="img" viewBox="0 0 24 24"
                              width="24">
@@ -124,7 +135,7 @@
                     </span>
                     <span class="sidebar-label">Create</span>
                 </a>
-                <a class="sidebar-link" asp-area="" asp-controller="Home" asp-action="Privacy">
+                <a class="sidebar-link" asp-area="" asp-controller="Account" asp-action="Profile">
                     <span class="sidebar-icon" aria-hidden="true">
                         <img class="sidebar-avatar-image" src="~/images/default-avatar.svg" alt="" loading="lazy" />
                     </span>
