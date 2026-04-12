@@ -14,7 +14,7 @@ namespace InstagramClone.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public AccountController(ApplicationDbContext context, IMapper mapper,UserManager<ApplicationUser> userManager1,SignInManager<ApplicationUser> signInManager,IWebHostEnvironment webHostEnvironment)
+        public AccountController(ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment)
         {
             _context = context;
             _mapper = mapper;
@@ -25,54 +25,23 @@ namespace InstagramClone.Controllers
         [HttpGet]
         public IActionResult Register()
         {
-       
+
             return View();
-        }
-        private async Task<string?> SaveProfilePictureAsync(IFormFile file)
-        {
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-
-            if (!allowedExtensions.Contains(extension))
-                return null;
-
-            var uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "profiles");
-            Directory.CreateDirectory(uploadsFolder);
-
-            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-            using var stream = new FileStream(filePath, FileMode.Create);
-            await file.CopyToAsync(stream);
-
-            return $"/images/profiles/{uniqueFileName}";
         }
 
         [HttpPost]
         [AutoValidateAntiforgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
-            if (!ModelState.IsValid) 
+            if (!ModelState.IsValid)
             {
                 return View(model);
-            
+
 
             }
 
-            string? profilePictureUrl = null;
-            if (model.ProfilePicture != null && model.ProfilePicture.Length > 0)
-            {
-                profilePictureUrl = await SaveProfilePictureAsync(model.ProfilePicture);
-
-                if (profilePictureUrl == null)
-                {
-                    ModelState.AddModelError("ProfilePicture", "Only .jpg, .jpeg, .png, .webp are allowed");
-                    return View(model);
-                }
-            }
 
             var user = _mapper.Map<ApplicationUser>(model);
-            user.ProfilePictureUrl = profilePictureUrl;
             var result = await _userManager.CreateAsync(user, model.Password);
 
             if (result.Succeeded)
@@ -87,7 +56,7 @@ namespace InstagramClone.Controllers
             return View(model);
         }
         [HttpGet]
-        public async Task<IActionResult> Login() 
+        public async Task<IActionResult> Login()
         {
             var loginvm = new LoginViewModel()
             {

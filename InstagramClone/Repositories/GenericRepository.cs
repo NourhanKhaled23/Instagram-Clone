@@ -6,15 +6,45 @@ namespace InstagramClone.Repositories;
 
 public class GenericRepository<T> : IGenericRepository<T> where T : class
 {
-    public GenericRepository(ApplicationDbContext context) { }
+    protected readonly ApplicationDbContext _context;
+    private readonly DbSet<T> _dbSet;
 
-    public Task<T?> GetByIdAsync(int id) => Task.FromResult<T?>(null);
-    public Task<T?> GetByIdAsync(string id) => Task.FromResult<T?>(null);
-    public Task<IEnumerable<T>> GetAllAsync() => Task.FromResult<IEnumerable<T>>(new List<T>());
-    public Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate, string[]? includes = null) => Task.FromResult<IEnumerable<T>>(new List<T>());
-    public Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate, string[]? includes = null) => Task.FromResult<T?>(null);
-    public Task AddAsync(T entity) => Task.CompletedTask;
-    public void Update(T entity) { }
-    public void Remove(T entity) { }
-    public Task<int> CountAsync(Expression<Func<T, bool>> predicate) => Task.FromResult(0);
+    public GenericRepository(ApplicationDbContext context)
+    {
+        _context = context;
+        _dbSet = _context.Set<T>();
+    }
+
+    public async Task<T?> GetByIdAsync(int id) => await _dbSet.FindAsync(id);
+    public async Task<T?> GetByIdAsync(string id) => await _dbSet.FindAsync(id);
+
+    public async Task<IEnumerable<T>> GetAllAsync() => await _dbSet.ToListAsync();
+
+    public async Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate, string[]? includes = null)
+    {
+        IQueryable<T> query = _dbSet;
+        if (includes != null)
+        {
+            foreach (var include in includes) query = query.Include(include);
+        }
+        return await query.Where(predicate).ToListAsync();
+    }
+
+    public async Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate, string[]? includes = null)
+    {
+        IQueryable<T> query = _dbSet;
+        if (includes != null)
+        {
+            foreach (var include in includes) query = query.Include(include);
+        }
+        return await query.FirstOrDefaultAsync(predicate);
+    }
+
+    public async Task AddAsync(T entity) => await _dbSet.AddAsync(entity);
+
+    public void Update(T entity) => _dbSet.Update(entity);
+
+    public void Remove(T entity) => _dbSet.Remove(entity);
+
+    public async Task<int> CountAsync(Expression<Func<T, bool>> predicate) => await _dbSet.CountAsync(predicate);
 }

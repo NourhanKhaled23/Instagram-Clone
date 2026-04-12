@@ -1,8 +1,108 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+@model HomeFeedViewModel
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@{
+    ViewData["Title"] = "Home";
+}
+@Html.AntiForgeryToken()
+
+
+<div class="ig-page">
+    <div class="ig-feed-col">
+        <div class="ig-stories">
+            @foreach (var story in Model.Stories)
+            {
+                <div class="ig-story-item">
+                    <div class="ig-story-ring">
+                        <div class="ig-story-avatar">@story.Initial</div>
+                    </div>
+                    <span class="ig-story-name">@story.UserName</span>
+                </div>
+            }
+        </div>
+
+        @if (!Model.Posts.Any())
+        {
+            <div class="ig-empty-state">No posts yet. Create your first post.</div>
+        }
+        else
+        {
+            foreach (var post in Model.Posts)
+            {
+                <article class="ig-post">
+                    <header class="ig-post-header">
+                        <div class="ig-post-user">
+                            <div class="ig-post-avatar">@post.UserInitial</div>
+                            <div>
+                                <div class="ig-post-username">@post.UserName</div>
+                                <div class="ig-post-time">@post.CreatedAtText</div>
+                            </div>
+                        </div>
+                        <button type="button" class="ig-post-more" aria-label="More options">...</button>
+                    </header>
+
+                    <div class="ig-post-media-wrap position-relative">
+                        @if (post.IsImage)
+                        {
+                            <img src="@post.MediaUrl" alt="Post media" class="ig-post-media js-post-media" />
+                        }
+                        else if (post.IsVideo)
+                        {
+                            <video src="@post.MediaUrl" class="ig-post-media js-post-media" controls></video>
+                        }
+                        <div class="center-heart-overlay">
+                            <i class="bi bi-heart-fill"></i>
+                        </div>
+                    </div>
+
+                    <div class="ig-post-actions">
+                        <button type="button" 
+                                class="ig-action-btn ig-like-btn @(post.IsLikedByCurrentUser ? "liked" : "")" 
+                                data-post-id="@post.Id"
+                                aria-label="Like">
+                            <i class="heart-icon bi @(post.IsLikedByCurrentUser ? "bi-heart-fill" : "bi-heart")"></i>
+                        </button>
+                        <button type="button" class="ig-action-btn" aria-label="Comment">
+                            <i class="bi bi-chat"></i>
+                        </button>
+                        <button type="button" class="ig-action-btn" aria-label="Share">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
+
+                    <div class="ig-post-likes">
+                        <strong class="like-count">@post.LikeCount</strong> likes
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(post.Caption))
+                    {
+                        <p class="ig-post-caption"><strong>@post.UserName</strong> @post.Caption</p>
+                    }
+
+                    <div class="ig-post-comments-list ms-3 me-3 mb-2" id="comments-list-@post.Id">
+                        @foreach (var comment in post.Comments)
+                        {
+                            <div class="ig-comment-item mb-1" style="font-size: 0.9rem;">
+                                <strong>@comment.UserName</strong> @comment.Content
+                            </div>
+                        }
+                    </div>
+
+                    <div class="ig-post-comment-form border-top">
+                        <div class="input-group">
+                            <input type="text" 
+                                   class="form-control border-0 shadow-none js-comment-input" 
+                                   placeholder="Add a comment..." 
+                                   data-post-id="@post.Id"
+                                   style="font-size: 0.9rem;">
+                            <button class="btn btn-link text-primary text-decoration-none fw-bold js-post-comment-btn" 
+                                    type="button" 
+                                    data-post-id="@post.Id"
+                                    disabled
+                                    style="font-size: 0.9rem;">Post</button>
+                        </div>
+                    </div>
+                </article>
+            }
+        }
+    </div>
 </div>

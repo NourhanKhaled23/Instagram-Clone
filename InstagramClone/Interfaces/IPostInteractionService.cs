@@ -1,4 +1,4 @@
-namespace InstagramClone.Services;
+namespace InstagramClone.Interfaces;
 
 public interface IPostInteractionService
 {
