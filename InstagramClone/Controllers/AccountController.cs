@@ -8,14 +8,16 @@ namespace InstagramClone.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly IMediaService _mediaService;
         private readonly ApplicationDbContext _context;
         private readonly IMapper _mapper;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public AccountController(ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment)
+        public AccountController(IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment)
         {
+            _mediaService = mediaService;
             _context = context;
             _mapper = mapper;
             _userManager = userManager1;
@@ -181,6 +183,69 @@ namespace InstagramClone.Controllers
             var vm = _mapper.Map<ProfileViewModel>(user);
 
             return View(vm);
+        }
+
+        [HttpGet]
+
+        public async Task<IActionResult> EditProfile()
+        {
+            var userId = _userManager.GetUserId(User);
+            if (userId == null)
+                return NotFound();
+            var user = await _userManager.FindByIdAsync(userId);
+            return View(_mapper.Map<EditProfileViewModel>(user));
+        }
+        [HttpPost]
+        public async Task<IActionResult> EditProfile(EditProfileViewModel profile)
+        {
+            if (!ModelState.IsValid)
+                return View(profile);
+
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return Challenge();
+
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null)
+                return NotFound();
+
+            user.FullName = profile.FullName;
+            user.Bio = profile.Bio;
+            user.Gender = profile.Gender;
+
+            if (profile.ProfileImage != null)
+            {
+                var imageUrl = await _mediaService.UploadAsync(
+                    profile.ProfileImage,
+                    "profiles");
+
+                if (string.IsNullOrWhiteSpace(imageUrl))
+                {
+                    ModelState.AddModelError(nameof(profile.ProfileImage), "Failed to upload image");
+                    return View(profile);
+                }
+
+                if (!string.IsNullOrWhiteSpace(user.ProfilePictureUrl))
+                {
+                    _mediaService.Delete(user.ProfilePictureUrl);
+                }
+
+                user.ProfilePictureUrl = imageUrl;
+            }
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError("", error.Description);
+
+                return View(profile);
+            }
+
+            return RedirectToAction("Profile", "Account");
         }
 
     }

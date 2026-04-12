@@ -1,0 +1,114 @@
+﻿@model InstagramClone.ViewModels.Account.EditProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+    Layout = "_Layout";
+}
+
+<div class="container" style="max-width:580px; margin-top:32px;">
+
+    <h4 class="fw-bold mb-4">Edit profile</h4>
+
+    <div class="ig-card">
+        @if (!string.IsNullOrEmpty(Model.ProfilePictureUrl))
+        {
+            <img src="@Model.ProfilePictureUrl" class="ig-avatar" id="avatarImg" />
+        }
+        else
+        {
+            <div class="ig-avatar-ph" id="avatarPlaceholder">
+                @(Model.FullName?.Length > 0 ? Model.FullName[0].ToString().ToUpper() : "?")
+            </div>
+        }
+        <div class="flex-grow-1">
+            <div class="fw-semibold">@User.Identity.Name</div>
+            <div class="text-secondary small" id="fnameDisplay">@Model.FullName</div>
+        </div>
+        <button type="button" class="ig-btn" onclick="document.getElementById('ProfileImage').click()">
+            Change photo
+        </button>
+    </div>
+
+    <form asp-action="EditProfile" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <input type="file" asp-for="ProfileImage" id="ProfileImage"
+               accept="image/*" class="d-none" onchange="previewAvatar(event)" />
+
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label fw-semibold">Full name</label>
+            <input asp-for="FullName" class="form-control"
+                   oninput="document.getElementById('fnameDisplay').textContent=this.value" />
+            <span asp-validation-for="FullName" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Website</label>
+            <input type="text" class="form-control" placeholder="Website"
+                   disabled style="background:#fafafa; color:#a0a0a0;" />
+            <div class="text-secondary mt-1" style="font-size:12px;">
+                Editing your links is only available on mobile. Visit the Instagram app and edit your profile to change the websites in your bio.
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Bio" class="form-label fw-semibold">Bio</label>
+            <textarea asp-for="Bio" class="form-control" rows="3" maxlength="150"
+                      oninput="document.getElementById('charCount').textContent=this.value.length+' / 150'"></textarea>
+            <div class="text-end text-secondary mt-1" style="font-size:12px;">
+                <span id="charCount">@(Model.Bio?.Length ?? 0) / 150</span>
+            </div>
+            <span asp-validation-for="Bio" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Gender" class="form-label fw-semibold">Gender</label>
+            <select asp-for="Gender" class="form-select">
+                <option value="@(Model?.Gender)">Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+            <div class="text-secondary mt-1" style="font-size:12px;">
+                This won't be part of your public profile.
+            </div>
+            <span asp-validation-for="Gender" class="text-danger small"></span>
+        </div>
+
+        <hr />
+        <button type="submit" class="ig-btn" style="font-size:15px; padding:10px 22px;">
+            Save changes
+        </button>
+    </form>
+</div>
+
+<style>
+body { background: #fff !important; }
+.ig-card { background:#F3F5F7; border-radius:12px; padding:14px 20px; display:flex; align-items:center; gap:14px; margin-bottom:28px; }
+.ig-avatar { width:56px; height:56px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+.ig-avatar-ph { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045); display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; font-weight:600; flex-shrink:0; }
+.ig-btn { background:#4A5DF9; color:#fff; border:none; border-radius:8px; padding:8px 18px; font-size:14px; font-weight:600; cursor:pointer; }
+.ig-btn:hover { background:#4A2DF9; }
+.form-control:focus, .form-select:focus { border-color:#a0a0a0 !important; box-shadow:none !important; }
+textarea.form-control { resize:none; }
+</style>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        function previewAvatar(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const ph = document.getElementById('avatarPlaceholder');
+                const img = document.getElementById('avatarImg');
+                if (ph) {
+                    ph.outerHTML = `<img src="${ev.target.result}" id="avatarImg" class="ig-avatar">`;
+                } else if (img) {
+                    img.src = ev.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+}
