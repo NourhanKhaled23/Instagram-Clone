@@ -20,6 +20,8 @@ namespace InstagramClone.Mapping
                     dest.FollowingCount = src.Following.Count;
                 });
 
+            CreateMap<EditProfileViewModel, ApplicationUser>().ReverseMap();
+
         }
     }
 }
