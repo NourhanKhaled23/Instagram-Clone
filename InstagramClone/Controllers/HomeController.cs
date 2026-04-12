@@ -1,13 +1,18 @@
 namespace InstagramClone.Controllers;
 
-public class HomeController(ApplicationDbContext context) : Controller
+public class HomeController(
+    ApplicationDbContext context, 
+    UserManager<ApplicationUser> userManager) : Controller
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        var posts = context.Posts
+        var currentUserId = userManager.GetUserId(User);
+
+        var posts = await context.Posts
             .Include(p => p.User)
+            .Include(p => p.Likes)
             .OrderByDescending(p => p.CreatedAt)
-            .ToList();
+            .ToListAsync();
 
         var feedModel = new HomeFeedViewModel
         {
@@ -34,13 +39,24 @@ public class HomeController(ApplicationDbContext context) : Controller
                         IsImage = post.MediaType == MediaType.Image,
                         IsVideo = post.MediaType == MediaType.Video,
                         Caption = post.Caption,
-                        CreatedAtText = post.CreatedAt.ToLocalTime().ToString("g")
+                        CreatedAtText = GetTimeAgo(post.CreatedAt),
+                        LikeCount = post.Likes.Count,
+                        IsLikedByCurrentUser = post.Likes.Any(l => l.UserId == currentUserId)
                     };
                 })
                 .ToList()
         };
 
         return View(feedModel);
+    }
+
+    private static string GetTimeAgo(DateTime dateTime)
+    {
+        var span = DateTime.UtcNow - dateTime;
+        if (span.TotalDays > 1) return dateTime.ToString("MMM d");
+        if (span.TotalHours > 1) return $"{(int)span.TotalHours}h";
+        if (span.TotalMinutes > 1) return $"{(int)span.TotalMinutes}m";
+        return "Just now";
     }
 
     private static string GetInitial(string value)

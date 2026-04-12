@@ -1,4 +1,4 @@
-﻿html {
+html {
   font-size: 14px;
   min-height: 100%;
 }
@@ -772,4 +772,59 @@ a:hover {
   .profile-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Post Like Button Styles */
+.ig-like-btn {
+    transition: transform 0.1s ease;
+    cursor: pointer;
+}
+
+.ig-like-btn:active {
+    transform: scale(1.3);
+}
+
+.ig-like-btn.liked .heart-icon {
+    color: #ed4956;
+}
+
+.ig-post-likes {
+    padding: 2px 14px 8px;
+    font-size: 0.9rem;
+    color: #262626;
+}
+
+.heart-icon {
+    display: inline-block;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Central Heart Overlay */
+.center-heart-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    color: white;
+    font-size: 80px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+    text-shadow: 0 0 20px rgba(0,0,0,0.3);
+}
+
+.center-heart-overlay.animate {
+    animation: heart-pop 0.8s ease-out;
+}
+
+@keyframes heart-pop {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+    30% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.9; }
+    50% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    80% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.8; }
+    100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+}
+
+.ig-post-media {
+    cursor: pointer;
 }

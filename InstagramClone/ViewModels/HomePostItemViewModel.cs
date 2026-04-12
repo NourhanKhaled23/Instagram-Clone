@@ -10,4 +10,6 @@ public class HomePostItemViewModel
     public bool IsVideo { get; set; }
     public string? Caption { get; set; }
     public string CreatedAtText { get; set; } = string.Empty;
+    public int LikeCount { get; set; }
+    public bool IsLikedByCurrentUser { get; set; }
 }

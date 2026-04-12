@@ -1,4 +1,4 @@
-﻿@model HomeFeedViewModel
+@model HomeFeedViewModel
 
 @{
     ViewData["Title"] = "Home";
@@ -38,21 +38,37 @@
                         <button type="button" class="ig-post-more" aria-label="More options">...</button>
                     </header>
 
-                    <div class="ig-post-media-wrap">
+                    <div class="ig-post-media-wrap position-relative">
                         @if (post.IsImage)
                         {
-                            <img src="@post.MediaUrl" alt="Post media" class="ig-post-media" />
+                            <img src="@post.MediaUrl" alt="Post media" class="ig-post-media js-post-media" />
                         }
                         else if (post.IsVideo)
                         {
-                            <video src="@post.MediaUrl" class="ig-post-media" controls></video>
+                            <video src="@post.MediaUrl" class="ig-post-media js-post-media" controls></video>
                         }
+                        <div class="center-heart-overlay">
+                            <i class="bi bi-heart-fill"></i>
+                        </div>
                     </div>
 
                     <div class="ig-post-actions">
-                        <button type="button" class="ig-action-btn" aria-label="Like">❤</button>
-                        <button type="button" class="ig-action-btn" aria-label="Comment">💬</button>
-                        <button type="button" class="ig-action-btn" aria-label="Share">✈</button>
+                        <button type="button" 
+                                class="ig-action-btn ig-like-btn @(post.IsLikedByCurrentUser ? "liked" : "")" 
+                                data-post-id="@post.Id"
+                                aria-label="Like">
+                            <i class="heart-icon bi @(post.IsLikedByCurrentUser ? "bi-heart-fill" : "bi-heart")"></i>
+                        </button>
+                        <button type="button" class="ig-action-btn" aria-label="Comment">
+                            <i class="bi bi-chat"></i>
+                        </button>
+                        <button type="button" class="ig-action-btn" aria-label="Share">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
+
+                    <div class="ig-post-likes">
+                        <strong class="like-count">@post.LikeCount</strong> likes
                     </div>
 
                     @if (!string.IsNullOrWhiteSpace(post.Caption))
