@@ -254,8 +254,15 @@ namespace InstagramClone.Controllers
         [Authorize]
         public async Task<IActionResult> ChangePassword() 
         {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return NotFound();
+
+            var hasPassword = await _userManager.HasPasswordAsync(user);
+            ViewBag.HasPassword = hasPassword;
             return View();
         }
+
 
         [HttpPost]
         [Authorize]
@@ -269,16 +276,30 @@ namespace InstagramClone.Controllers
             if (user == null)
                 return NotFound();
 
-            var result = await _userManager.ChangePasswordAsync(
+            var hasPassword = await _userManager.HasPasswordAsync(user);
+            ViewBag.HasPassword = hasPassword;
+
+            if (hasPassword && string.IsNullOrEmpty(model.CurrentPassword))
+            {
+                ModelState.AddModelError(nameof(model.CurrentPassword), "Current password is required");
+                return View(model);
+            }
+
+            IdentityResult result;
+            if(hasPassword)
+            {
+                result = await _userManager.ChangePasswordAsync(
                 user,
                 model.CurrentPassword,
                 model.NewPassword
             );
-
+            }
+            else
+                result = await _userManager.AddPasswordAsync(user, model.NewPassword);
+            
             if (result.Succeeded)
             {
                 await _signInManager.RefreshSignInAsync(user);
-                TempData["Success"] = "Password changed successfully!";
                 return RedirectToAction("Profile");
             }
 

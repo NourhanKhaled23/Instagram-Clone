@@ -2,10 +2,9 @@
 {
     public class ChangePasswordViewModel
     {
-        [Required]
         [DataType(DataType.Password)]
         [Display(Name = "Current Password")]
-        public string CurrentPassword { get; set; } = string.Empty;
+        public string? CurrentPassword { get; set; } = string.Empty;
 
         [Required]
         [DataType(DataType.Password)]
