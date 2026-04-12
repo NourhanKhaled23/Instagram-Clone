@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using InstagramClone.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -8,6 +9,7 @@ namespace InstagramClone.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly Interfaces.IEmailSender _emailSender;
         private readonly IMediaService _mediaService;
         private readonly ApplicationDbContext _context;
         private readonly IMapper _mapper;
@@ -15,8 +17,9 @@ namespace InstagramClone.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public AccountController(IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment)
+        public AccountController(Interfaces.IEmailSender emailSender,IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment)
         {
+            _emailSender = emailSender;
             _mediaService = mediaService;
             _context = context;
             _mapper = mapper;
@@ -247,6 +250,130 @@ namespace InstagramClone.Controllers
 
             return RedirectToAction("Profile", "Account");
         }
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> ChangePassword() 
+        {
+            return View();
+        }
 
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult>ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return NotFound();
+
+            var result = await _userManager.ChangePasswordAsync(
+                user,
+                model.CurrentPassword,
+                model.NewPassword
+            );
+
+            if (result.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                TempData["Success"] = "Password changed successfully!";
+                return RedirectToAction("Profile");
+            }
+
+            foreach (var error in result.Errors)
+                ModelState.AddModelError(string.Empty, error.Description);
+
+            return View(model);
+        }
+        
+        [HttpGet]
+        public IActionResult ForgotPassword() 
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+                return RedirectToAction("ForgotPasswordConfirmation");
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            var resetLink = Url.Action(
+                "ResetPassword",
+                "Account",
+                new { token, email = model.Email },
+                Request.Scheme
+            );
+
+            await _emailSender.SendEmailAsync(
+                model.Email,
+                "Reset Your Password - Instagram Clone",
+                $@"<h2>Reset Your Password</h2>
+           <p>Click the button below to reset your password:</p>
+           <a href='{resetLink}' 
+              style='background:#0095f6; color:white; padding:10px 20px; 
+                     text-decoration:none; border-radius:5px;'>
+               Reset Password
+           </a>
+           <p style='color:gray; font-size:12px; margin-top:20px;'>
+               This link expires in 24 hours.
+           </p>"
+            );
+
+            return RedirectToAction("ForgotPasswordConfirmation");
+        }
+        [HttpGet]
+        public IActionResult ForgotPasswordConfirmation() => View();
+
+        [HttpGet]
+        public IActionResult ResetPassword(string token, string email)
+        {
+            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(email))
+                return BadRequest("Invalid reset link");
+
+            return View(new ResetPasswordViewModel
+            {
+                Token = token,
+                Email = email
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+                return RedirectToAction("ResetPasswordConfirmation");
+
+            var result = await _userManager.ResetPasswordAsync(
+                user,
+                model.Token,
+                model.NewPassword
+            );
+
+            if (result.Succeeded)
+                return RedirectToAction("ResetPasswordConfirmation");
+
+            foreach (var error in result.Errors)
+                ModelState.AddModelError(string.Empty, error.Description);
+
+            return View(model);
+        }
+
+        [HttpGet]
+        public IActionResult ResetPasswordConfirmation() => View();
     }
 }

@@ -28,13 +28,16 @@
             <div class="mb-3">
                 <input asp-for="Password" type="password" class="form-control" placeholder="Password" />
                 <span asp-validation-for="Password" class="text-danger small"></span>
+                <a asp-action="ForgotPassword"
+                   asp-controller="Account"
+                   class="small text-decoration-none">Forgot password?</a>
             </div>
 
             <div class="mb-3 form-check">
                 <input asp-for="RememberMe" class="form-check-input" />
                 <label asp-for="RememberMe" class="form-check-label">Remember me</label>
             </div>
-
+         
             <button type="submit" class="btn btn-primary w-100">
                 Log In
             </button>
