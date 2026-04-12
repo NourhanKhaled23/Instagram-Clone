@@ -7,6 +7,7 @@ public class PostInteractionsController(
     : Controller
 {
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleLike(int postId)
     {
         var userId = userManager.GetUserId(User);
@@ -18,6 +19,7 @@ public class PostInteractionsController(
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddComment(int postId, string content)
     {
         if (string.IsNullOrWhiteSpace(content)) return BadRequest("Comment cannot be empty.");
@@ -31,6 +33,7 @@ public class PostInteractionsController(
         {
             id = comment.Id,
             content = comment.Content,
+            userName = User.Identity?.Name ?? "user",
             createdAt = comment.CreatedAt.ToString("g")
         });
     }

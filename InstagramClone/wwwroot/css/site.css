@@ -828,3 +828,40 @@ a:hover {
 .ig-post-media {
     cursor: pointer;
 }
+
+/* Comment Section Styles */
+.ig-comment-item {
+    line-height: 1.4;
+}
+
+.ig-comment-item strong {
+    margin-right: 6px;
+}
+
+.ig-post-comment-form .form-control:focus {
+    box-shadow: none;
+}
+
+.ig-post-comment-form .btn:disabled {
+    opacity: 0.3;
+}
+
+/* Notification Badge */
+.notification-badge {
+    position: absolute;
+    top: 5px;
+    left: 22px;
+    background-color: #ff3b30;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+    z-index: 10;
+}
+

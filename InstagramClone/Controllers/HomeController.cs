@@ -11,6 +11,8 @@ public class HomeController(
         var posts = await context.Posts
             .Include(p => p.User)
             .Include(p => p.Likes)
+            .Include(p => p.Comments)
+                .ThenInclude(c => c.User)
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync();
 
@@ -41,7 +43,19 @@ public class HomeController(
                         Caption = post.Caption,
                         CreatedAtText = GetTimeAgo(post.CreatedAt),
                         LikeCount = post.Likes.Count,
-                        IsLikedByCurrentUser = post.Likes.Any(l => l.UserId == currentUserId)
+                        IsLikedByCurrentUser = post.Likes.Any(l => l.UserId == currentUserId),
+                        Comments = post.Comments
+                            .OrderByDescending(c => c.CreatedAt)
+                            .Take(3)
+                            .Select(c => new CommentViewModel
+                            {
+                                Id = c.Id,
+                                UserName = c.User?.UserName ?? "user",
+                                Content = c.Content,
+                                CreatedAtText = GetTimeAgo(c.CreatedAt)
+                            })
+                            .Reverse() // Display in chronological order
+                            .ToList()
                     };
                 })
                 .ToList()
