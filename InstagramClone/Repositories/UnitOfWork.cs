@@ -13,7 +13,6 @@ public class UnitOfWork : IUnitOfWork
         Likes = new GenericRepository<Like>(_context);
         Comments = new GenericRepository<Comment>(_context);
         Follows = new GenericRepository<Follow>(_context);
-        PostMedia = new GenericRepository<PostMedia>(_context);
         Notifications = new GenericRepository<Notification>(_context);
     }
 
@@ -21,7 +20,6 @@ public class UnitOfWork : IUnitOfWork
     public IGenericRepository<Like> Likes { get; private set; }
     public IGenericRepository<Comment> Comments { get; private set; }
     public IGenericRepository<Follow> Follows { get; private set; }
-    public IGenericRepository<PostMedia> PostMedia { get; private set; }
     public IGenericRepository<Notification> Notifications { get; private set; }
 
     public async Task<int> CompleteAsync()

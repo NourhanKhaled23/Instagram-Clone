@@ -1,0 +1,13 @@
+namespace InstagramClone.ViewModels;
+
+public class HomePostItemViewModel
+{
+    public int Id { get; set; }
+    public string UserName { get; set; } = string.Empty;
+    public string UserInitial { get; set; } = "U";
+    public string MediaUrl { get; set; } = string.Empty;
+    public bool IsImage { get; set; }
+    public bool IsVideo { get; set; }
+    public string? Caption { get; set; }
+    public string CreatedAtText { get; set; } = string.Empty;
+}

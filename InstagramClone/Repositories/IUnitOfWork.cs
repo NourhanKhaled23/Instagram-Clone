@@ -6,7 +6,6 @@ public interface IUnitOfWork : IDisposable
     IGenericRepository<Like> Likes { get; }
     IGenericRepository<Comment> Comments { get; }
     IGenericRepository<Follow> Follows { get; }
-    IGenericRepository<PostMedia> PostMedia { get; }
     IGenericRepository<Notification> Notifications { get; }
     
     Task<int> CompleteAsync();

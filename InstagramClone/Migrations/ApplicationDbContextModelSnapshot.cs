@@ -22,7 +22,7 @@ namespace InstagramClone.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("InstagramClone.Entities.ApplicationUser", b =>
+            modelBuilder.Entity("InstagramClone.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
@@ -161,7 +161,7 @@ namespace InstagramClone.Migrations
                         });
                 });
 
-            modelBuilder.Entity("InstagramClone.Entities.Comment", b =>
+            modelBuilder.Entity("InstagramClone.Models.Comment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -254,7 +254,7 @@ namespace InstagramClone.Migrations
                         });
                 });
 
-            modelBuilder.Entity("InstagramClone.Entities.Follow", b =>
+            modelBuilder.Entity("InstagramClone.Models.Follow", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -329,7 +329,7 @@ namespace InstagramClone.Migrations
                         });
                 });
 
-            modelBuilder.Entity("InstagramClone.Entities.Like", b =>
+            modelBuilder.Entity("InstagramClone.Models.Like", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -429,7 +429,7 @@ namespace InstagramClone.Migrations
                         });
                 });
 
-            modelBuilder.Entity("InstagramClone.Entities.Post", b =>
+            modelBuilder.Entity("InstagramClone.Models.Post", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -443,6 +443,14 @@ namespace InstagramClone.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("MediaType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MediaUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -465,6 +473,8 @@ namespace InstagramClone.Migrations
                             Id = 1,
                             Caption = "Beautiful sunset at the beach 🌅 #nature #photography",
                             CreatedAt = new DateTime(2024, 1, 10, 18, 30, 0, 0, DateTimeKind.Utc),
+                            MediaType = 0,
+                            MediaUrl = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1080",
                             UserId = "user-1"
                         },
                         new
@@ -472,6 +482,8 @@ namespace InstagramClone.Migrations
                             Id = 2,
                             Caption = "Exploring the mountains! 🏔️ #adventure #travel",
                             CreatedAt = new DateTime(2024, 1, 11, 10, 0, 0, 0, DateTimeKind.Utc),
+                            MediaType = 0,
+                            MediaUrl = "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1080",
                             UserId = "user-2"
                         },
                         new
@@ -479,6 +491,8 @@ namespace InstagramClone.Migrations
                             Id = 3,
                             Caption = "New artwork finished! What do you think? 🎨 #art #design",
                             CreatedAt = new DateTime(2024, 1, 12, 14, 0, 0, 0, DateTimeKind.Utc),
+                            MediaType = 0,
+                            MediaUrl = "https://images.unsplash.com/photo-1549887534-1541e9326642?w=1080",
                             UserId = "user-3"
                         },
                         new
@@ -486,6 +500,8 @@ namespace InstagramClone.Migrations
                             Id = 4,
                             Caption = "City lights at night ✨ #urban #nightphotography",
                             CreatedAt = new DateTime(2024, 1, 13, 22, 0, 0, 0, DateTimeKind.Utc),
+                            MediaType = 0,
+                            MediaUrl = "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1080",
                             UserId = "user-1"
                         },
                         new
@@ -493,133 +509,9 @@ namespace InstagramClone.Migrations
                             Id = 5,
                             Caption = "Road trip vibes 🚗 #travel #adventure",
                             CreatedAt = new DateTime(2024, 1, 14, 9, 0, 0, 0, DateTimeKind.Utc),
+                            MediaType = 0,
+                            MediaUrl = "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1080",
                             UserId = "user-2"
-                        });
-                });
-
-            modelBuilder.Entity("InstagramClone.Entities.PostMedia", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Order")
-                        .HasColumnType("int");
-
-                    b.Property<int>("PostId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Url")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PostId");
-
-                    b.HasIndex("PostId", "Order");
-
-                    b.ToTable("PostMedia");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CreatedAt = new DateTime(2024, 1, 10, 18, 30, 0, 0, DateTimeKind.Utc),
-                            Order = 0,
-                            PostId = 1,
-                            Type = 0,
-                            Url = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1080"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CreatedAt = new DateTime(2024, 1, 11, 10, 0, 0, 0, DateTimeKind.Utc),
-                            Order = 0,
-                            PostId = 2,
-                            Type = 0,
-                            Url = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1080"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            CreatedAt = new DateTime(2024, 1, 11, 10, 0, 0, 0, DateTimeKind.Utc),
-                            Order = 1,
-                            PostId = 2,
-                            Type = 0,
-                            Url = "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1080"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            CreatedAt = new DateTime(2024, 1, 11, 10, 0, 0, 0, DateTimeKind.Utc),
-                            Order = 2,
-                            PostId = 2,
-                            Type = 0,
-                            Url = "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=1080"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            CreatedAt = new DateTime(2024, 1, 12, 14, 0, 0, 0, DateTimeKind.Utc),
-                            Order = 0,
-                            PostId = 3,
-                            Type = 0,
-                            Url = "https://images.unsplash.com/photo-1549887534-1541e9326642?w=1080"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            CreatedAt = new DateTime(2024, 1, 12, 14, 0, 0, 0, DateTimeKind.Utc),
-                            Order = 1,
-                            PostId = 3,
-                            Type = 0,
-                            Url = "https://images.unsplash.com/photo-1561214115-f2f134cc4912?w=1080"
-                        },
-                        new
-                        {
-                            Id = 7,
-                            CreatedAt = new DateTime(2024, 1, 13, 22, 0, 0, 0, DateTimeKind.Utc),
-                            Order = 0,
-                            PostId = 4,
-                            Type = 0,
-                            Url = "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1080"
-                        },
-                        new
-                        {
-                            Id = 8,
-                            CreatedAt = new DateTime(2024, 1, 13, 22, 0, 0, 0, DateTimeKind.Utc),
-                            Order = 1,
-                            PostId = 4,
-                            Type = 0,
-                            Url = "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1080"
-                        },
-                        new
-                        {
-                            Id = 9,
-                            CreatedAt = new DateTime(2024, 1, 14, 9, 0, 0, 0, DateTimeKind.Utc),
-                            Order = 0,
-                            PostId = 5,
-                            Type = 0,
-                            Url = "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1080"
-                        },
-                        new
-                        {
-                            Id = 10,
-                            CreatedAt = new DateTime(2024, 1, 14, 9, 0, 0, 0, DateTimeKind.Utc),
-                            Order = 1,
-                            PostId = 5,
-                            Type = 0,
-                            Url = "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1080"
                         });
                 });
 
@@ -756,15 +648,15 @@ namespace InstagramClone.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("InstagramClone.Entities.Comment", b =>
+            modelBuilder.Entity("InstagramClone.Models.Comment", b =>
                 {
-                    b.HasOne("InstagramClone.Entities.Post", "Post")
+                    b.HasOne("InstagramClone.Models.Post", "Post")
                         .WithMany("Comments")
                         .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("InstagramClone.Entities.ApplicationUser", "User")
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "User")
                         .WithMany("Comments")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -775,15 +667,15 @@ namespace InstagramClone.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("InstagramClone.Entities.Follow", b =>
+            modelBuilder.Entity("InstagramClone.Models.Follow", b =>
                 {
-                    b.HasOne("InstagramClone.Entities.ApplicationUser", "Follower")
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "Follower")
                         .WithMany("Following")
                         .HasForeignKey("FollowerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("InstagramClone.Entities.ApplicationUser", "Following")
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "Following")
                         .WithMany("Followers")
                         .HasForeignKey("FollowingId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -794,15 +686,15 @@ namespace InstagramClone.Migrations
                     b.Navigation("Following");
                 });
 
-            modelBuilder.Entity("InstagramClone.Entities.Like", b =>
+            modelBuilder.Entity("InstagramClone.Models.Like", b =>
                 {
-                    b.HasOne("InstagramClone.Entities.Post", "Post")
+                    b.HasOne("InstagramClone.Models.Post", "Post")
                         .WithMany("Likes")
                         .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("InstagramClone.Entities.ApplicationUser", "User")
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "User")
                         .WithMany("Likes")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -813,26 +705,15 @@ namespace InstagramClone.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("InstagramClone.Entities.Post", b =>
+            modelBuilder.Entity("InstagramClone.Models.Post", b =>
                 {
-                    b.HasOne("InstagramClone.Entities.ApplicationUser", "User")
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "User")
                         .WithMany("Posts")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("InstagramClone.Entities.PostMedia", b =>
-                {
-                    b.HasOne("InstagramClone.Entities.Post", "Post")
-                        .WithMany("Media")
-                        .HasForeignKey("PostId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Post");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -846,7 +727,7 @@ namespace InstagramClone.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("InstagramClone.Entities.ApplicationUser", null)
+                    b.HasOne("InstagramClone.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -855,7 +736,7 @@ namespace InstagramClone.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("InstagramClone.Entities.ApplicationUser", null)
+                    b.HasOne("InstagramClone.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -870,7 +751,7 @@ namespace InstagramClone.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("InstagramClone.Entities.ApplicationUser", null)
+                    b.HasOne("InstagramClone.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -879,14 +760,14 @@ namespace InstagramClone.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("InstagramClone.Entities.ApplicationUser", null)
+                    b.HasOne("InstagramClone.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("InstagramClone.Entities.ApplicationUser", b =>
+            modelBuilder.Entity("InstagramClone.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Comments");
 
@@ -899,13 +780,11 @@ namespace InstagramClone.Migrations
                     b.Navigation("Posts");
                 });
 
-            modelBuilder.Entity("InstagramClone.Entities.Post", b =>
+            modelBuilder.Entity("InstagramClone.Models.Post", b =>
                 {
                     b.Navigation("Comments");
 
                     b.Navigation("Likes");
-
-                    b.Navigation("Media");
                 });
 #pragma warning restore 612, 618
         }

@@ -4,35 +4,51 @@
     ViewData["Title"] = "Login";
 }
 
-<div class="container mt-5" style="max-width: 450px;">
-    <div class="card shadow-sm p-4">
-        <h3 class="text-center mb-4">📸 Instagram Clone</h3>
+<div class="container auth-login-container">
+    <div class="auth-login-split">
+        <div class="auth-login-visual d-none d-lg-flex">
+            <img
+                src="https://static.cdninstagram.com/rsrc.php/yN/r/-erGonz07kB.webp"
+                alt="Instagram app preview"
+                class="auth-login-image" />
+        </div>
 
-        <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="auth-login-panel">
+            <div class="card auth-instagram-card auth-login-card shadow-sm">
+                <h1 class="auth-instagram-title text-center">Instagram</h1>
 
-            <div class="mb-3">
-                <input asp-for="Email" class="form-control" placeholder="Email" />
-                <span asp-validation-for="Email" class="text-danger small"></span>
+                <form asp-action="Login" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-2">
+                        <input asp-for="Email" class="form-control auth-input" placeholder="Email" />
+                        <span asp-validation-for="Email" class="text-danger small d-block mt-1"></span>
+                    </div>
+
+                    <div class="mb-2">
+                        <input asp-for="Password" class="form-control auth-input" placeholder="Password" />
+                        <span asp-validation-for="Password" class="text-danger small d-block mt-1"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label small text-muted"></label>
+                    </div>
+
+                    <button type="submit" class="btn auth-login-btn w-100">Log in</button>
+                </form>
+
+                <div class="auth-divider my-4"><span>OR</span></div>
+
+                <p class="text-center mb-0 small">
+                    Don't have an account?
+                    <a asp-action="Register" class="auth-signup-link">Sign up</a>
+                </p>
             </div>
-
-            <div class="mb-3">
-                <input asp-for="Password" class="form-control" placeholder="Password" />
-                <span asp-validation-for="Password" class="text-danger small"></span>
-            </div>
-
-            <div class="mb-3 form-check">
-                <input asp-for="RememberMe" class="form-check-input" />
-                <label asp-for="RememberMe" class="form-check-label">Remember me</label>
-            </div>
-
-            <button type="submit" class="btn btn-primary w-100">Log In</button>
-        </form>
-
-        <hr />
-        <p class="text-center mb-0">
-            Don't have an account?
-            <a asp-action="Register">Sign up</a>
-        </p>
+        </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

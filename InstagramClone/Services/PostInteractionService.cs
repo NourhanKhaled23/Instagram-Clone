@@ -58,4 +58,44 @@ public class PostInteractionService : IPostInteractionService
         var newCount = await _unitOfWork.Likes.CountAsync(l => l.PostId == postId);
         return (true, newCount);
     }
-}
+
+    public async Task<Comment> AddCommentAsync(int postId, string userId, string content)
+    {
+        var comment = new Comment
+        {
+            PostId = postId,
+            UserId = userId,
+            Content = content,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await _unitOfWork.Comments.AddAsync(comment);
+
+        // Notify post owner
+        var post = await _unitOfWork.Posts.GetByIdAsync(postId);
+        if (post != null && post.UserId != userId)
+        {
+            await _unitOfWork.Notifications.AddAsync(new Notification
+            {
+                UserId = post.UserId,
+                ActorId = userId,
+                PostId = postId,
+                Message = "commented on your post.",
+                CreatedAt = DateTime.UtcNow,
+                IsRead = false
+            });
+        }
+
+        await _unitOfWork.CompleteAsync();
+        return comment;
+    }
+
+    public async Task<bool> DeleteCommentAsync(int commentId, string userId)
+    {
+        var comment = await _unitOfWork.Comments.GetByIdAsync(commentId);
+        if (comment == null || comment.UserId != userId) return false;
+
+        _unitOfWork.Comments.Remove(comment);
+        return await _unitOfWork.CompleteAsync() > 0;
+    }
+}

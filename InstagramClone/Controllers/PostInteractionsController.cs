@@ -1,28 +1,49 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-
 namespace InstagramClone.Controllers;
 
 [Authorize]
-public class PostInteractionsController : Controller
+public class PostInteractionsController(
+    IPostInteractionService interactionService,
+    UserManager<ApplicationUser> userManager)
+    : Controller
 {
-    private readonly IPostInteractionService _interactionService;
-    private readonly UserManager<ApplicationUser> _userManager;
-
-    public PostInteractionsController(IPostInteractionService interactionService, UserManager<ApplicationUser> userManager)
-    {
-        _interactionService = interactionService;
-        _userManager = userManager;
-    }
-
     [HttpPost]
     public async Task<IActionResult> ToggleLike(int postId)
     {
-        var userId = _userManager.GetUserId(User);
+        var userId = userManager.GetUserId(User);
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-        var result = await _interactionService.ToggleLikeAsync(postId, userId);
+        var result = await interactionService.ToggleLikeAsync(postId, userId);
 
         return Json(new { liked = result.liked, count = result.count });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AddComment(int postId, string content)
+    {
+        if (string.IsNullOrWhiteSpace(content)) return BadRequest("Comment cannot be empty.");
+
+        var userId = userManager.GetUserId(User);
+        if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+        var comment = await interactionService.AddCommentAsync(postId, userId, content);
+
+        return Json(new
+        {
+            id = comment.Id,
+            content = comment.Content,
+            createdAt = comment.CreatedAt.ToString("g")
+        });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteComment(int commentId)
+    {
+        var userId = userManager.GetUserId(User);
+        if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+        var success = await interactionService.DeleteCommentAsync(commentId, userId);
+        if (!success) return BadRequest("Unable to delete comment.");
+
+        return Json(new { success = true });
     }
 }
