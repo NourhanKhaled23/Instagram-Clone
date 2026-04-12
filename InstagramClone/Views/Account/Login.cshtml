@@ -1,14 +1,19 @@
 ﻿@using InstagramClone.ViewModels.Account
 @model LoginViewModel
+
 @{
     ViewData["Title"] = "Login";
 }
 
 <div class="container mt-5" style="max-width: 450px;">
+
     <div class="card shadow-sm p-4">
-        <h3 class="text-center mb-4">📸 Instagram Clone</h3>
+
+        <h3 class="text-center mb-2">📸 Instagram Clone</h3>
+        <p class="text-center text-muted small mb-4">Sign in to continue</p>
 
         <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+
             <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
             <div class="mb-3">
@@ -17,7 +22,7 @@
             </div>
 
             <div class="mb-3">
-                <input asp-for="Password" class="form-control" placeholder="Password" />
+                <input asp-for="Password" type="password" class="form-control" placeholder="Password" />
                 <span asp-validation-for="Password" class="text-danger small"></span>
             </div>
 
@@ -26,13 +31,79 @@
                 <label asp-for="RememberMe" class="form-check-label">Remember me</label>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100">Log In</button>
+            <button type="submit" class="btn btn-primary w-100">
+                Log In
+            </button>
+
         </form>
 
-        <hr />
+        <hr class="my-4" />
+
+        <!-- External Login -->
+        <div class="text-center">
+
+            <p class="text-muted mb-2 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-box-arrow-in-right"></i>
+                Or continue with
+            </p>
+
+            @if (Model.Schemes != null && Model.Schemes.Any())
+            {
+                <form asp-action="LoginExternal" method="post">
+                    <div class="d-grid gap-2">
+
+                        @foreach (var provider in Model.Schemes)
+                        {
+                            if (provider.Name.ToLower() == "google")
+                            {
+                                <button type="submit"
+                                        class="btn btn-outline-danger d-flex align-items-center justify-content-center gap-2"
+                                        name="provider"
+                                        value="@provider.Name">
+                                    <i class="fa-brands fa-google"></i>
+                                    Continue with Google
+                                </button>
+                            }
+                            else if (provider.Name.ToLower() == "facebook")
+                            {
+                                <button type="submit"
+                                        class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2"
+                                        name="provider"
+                                        value="@provider.Name">
+                                    <i class="bi bi-facebook"></i>
+                                    Continue with Facebook
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit"
+                                        class="btn btn-outline-secondary d-flex align-items-center justify-content-center gap-2"
+                                        name="provider"
+                                        value="@provider.Name">
+                                    <i class="bi bi-box-arrow-in-right"></i>
+                                    Continue with @provider.DisplayName
+                                </button>
+                            }
+                        }
+
+                    </div>
+                </form>
+            }
+
+        </div>
+
+        <hr class="my-4" />
+
         <p class="text-center mb-0">
             Don't have an account?
             <a asp-action="Register">Sign up</a>
         </p>
+
     </div>
 </div>
+
+@section Scripts{
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+
+}

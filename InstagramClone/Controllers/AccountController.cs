@@ -1,17 +1,23 @@
-﻿using InstagramClone.ViewModels.Account;
+﻿using AutoMapper;
+using InstagramClone.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace InstagramClone.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly ApplicationDbContext _context;
+        private readonly IMapper _mapper;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public AccountController(UserManager<ApplicationUser> userManager1,SignInManager<ApplicationUser> signInManager,IWebHostEnvironment webHostEnvironment)
+        public AccountController(ApplicationDbContext context, IMapper mapper,UserManager<ApplicationUser> userManager1,SignInManager<ApplicationUser> signInManager,IWebHostEnvironment webHostEnvironment)
         {
+            _context = context;
+            _mapper = mapper;
             _userManager = userManager1;
             _signInManager = signInManager;
             _webHostEnvironment = webHostEnvironment;
@@ -41,7 +47,9 @@ namespace InstagramClone.Controllers
 
             return $"/images/profiles/{uniqueFileName}";
         }
+
         [HttpPost]
+        [AutoValidateAntiforgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid) 
@@ -63,19 +71,13 @@ namespace InstagramClone.Controllers
                 }
             }
 
-            var user = new ApplicationUser()
-            {
-
-                FullName = model.FullName,
-                UserName = model.UserName,
-                Email = model.Email,
-                CreatedAt = DateTime.UtcNow,
-                ProfilePictureUrl = profilePictureUrl
-            };
+            var user = _mapper.Map<ApplicationUser>(model);
+            user.ProfilePictureUrl = profilePictureUrl;
             var result = await _userManager.CreateAsync(user, model.Password);
 
             if (result.Succeeded)
             {
+                await _userManager.AddToRoleAsync(user, SystemRoles.User.ToString());
                 await _signInManager.SignInAsync(user, isPersistent: false);
                 return RedirectToAction("Index", "Home");
             }
@@ -85,13 +87,20 @@ namespace InstagramClone.Controllers
             return View(model);
         }
         [HttpGet]
-        public IActionResult Login() 
+        public async Task<IActionResult> Login() 
         {
-            return View();
+            var loginvm = new LoginViewModel()
+            {
+                Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync(),
+            };
+            return View(loginvm);
         }
+
         [HttpPost]
+        [AutoValidateAntiforgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
+            model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
             if (!ModelState.IsValid)
                 return View(model);
             var user = await _userManager.FindByEmailAsync(model.Email);
@@ -114,9 +123,69 @@ namespace InstagramClone.Controllers
             }
 
             ModelState.AddModelError(string.Empty, "Invalid email or password");
+
             return View(model);
 
         }
+
+        public IActionResult LoginExternal(string provider, string returnUrl = "")
+        {
+            var redirectUrl = Url.Action("ExternalLoginCallback", "Account", new { ReturnUrl = returnUrl });
+            var properities = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+            return new ChallengeResult(provider, properities);
+        }
+        public async Task<IActionResult> ExternalLoginCallback(string returnUrl = "", string remoteError = "")
+        {
+            var loginvm = new LoginViewModel()
+            {
+                Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync(),
+            };
+            if (!string.IsNullOrEmpty(remoteError))
+            {
+                ModelState.AddModelError("", $"Error In External Provider {remoteError}");
+                return View("Login", loginvm);
+            }
+            var info = await _signInManager.GetExternalLoginInfoAsync();
+            if (info == null)
+            {
+                ModelState.AddModelError("", $"Error In External Provider {remoteError}");
+                return View("Login", loginvm);
+            }
+            var signInResult = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, false, true);
+            if (signInResult.Succeeded)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+            else
+            {
+                var email = info.Principal.FindFirstValue(ClaimTypes.Email);
+                if (!string.IsNullOrEmpty(email))
+                {
+                    var user = await _userManager.FindByEmailAsync(email);
+                    if (user == null)
+                    {
+                        user = new ApplicationUser()
+                        {
+                            UserName = email.Split("@")[0],
+                            Email = email,
+                            EmailConfirmed = true,
+                            CreatedAt = DateTime.UtcNow
+                        };
+                        await _userManager.CreateAsync(user);
+                        await _userManager.AddToRoleAsync(user, SystemRoles.User.ToString());
+                    }
+                    await _signInManager.SignInAsync(user, false);
+                    return RedirectToAction("Index", "Home");
+                }
+
+            }
+            ModelState.AddModelError("", $"something error");
+            return View("Login", loginvm);
+        }
+
+
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize]
@@ -129,32 +198,18 @@ namespace InstagramClone.Controllers
 
         [HttpGet]
         [Authorize]
-        public async Task<IActionResult> Profile(string? username)
+        public async Task<IActionResult> Profile()
         {
-            var targetUsername = username ?? User.Identity!.Name;
-
-            var user = await _userManager.FindByNameAsync(targetUsername!);
-
-              //      var user = await _context.Users
-              //.Include(u => u.Posts)
-              //.Include(u => u.Followers)
-              //.Include(u => u.Following)
-              //.FirstOrDefaultAsync(u => u.UserName == targetUsername);
+            var userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+            var user = await _context.Users
+                                    .Include(u => u.Posts)
+                                    .Include(u => u.Followers)
+                                    .Include(u => u.Following)
+                                    .FirstOrDefaultAsync(u => u.Id == userId);
 
             if (user == null)
                 return NotFound();
-
-            var vm = new ProfileViewModel
-            {
-                UserName = user.UserName!,
-                FullName = user.FullName,
-                Bio = user.Bio,
-                ProfilePictureUrl = user.ProfilePictureUrl,
-                CreatedAt = user.CreatedAt,
-                PostsCount = user.Posts.Count,
-                FollowersCount = user.Followers.Count,
-                FollowingCount = user.Following.Count
-            };
+            var vm = _mapper.Map<ProfileViewModel>(user);
 
             return View(vm);
         }
