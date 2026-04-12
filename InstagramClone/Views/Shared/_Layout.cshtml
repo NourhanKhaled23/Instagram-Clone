@@ -124,25 +124,38 @@
                 </a>
                 <a class="sidebar-link" asp-area="" asp-controller="Account" asp-action="Profile">
                     <span class="sidebar-icon" aria-hidden="true">
-                        <img class="sidebar-avatar-image" src="~/images/default-avatar.svg" alt="" loading="lazy" />
+                        @await Component.InvokeAsync("SidebarProfile")
                     </span>
                     <span class="sidebar-label">Profile</span>
                 </a>
-                <a class="sidebar-link sidebar-link-more" href="#">
-                    <span class="sidebar-icon" aria-hidden="true">
-                        <svg aria-label="Settings" fill="currentColor" height="24" role="img" viewBox="0 0 24 24"
-                             width="24">
-                            <title>Settings</title>
-                            <line fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                  stroke-width="2" x1="3" x2="21" y1="4" y2="4"></line>
-                            <line fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                  stroke-width="2" x1="3" x2="21" y1="12" y2="12"></line>
-                            <line fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                  stroke-width="2" x1="3" x2="21" y1="20" y2="20"></line>
-                        </svg>
-                    </span>
-                    <span class="sidebar-label">More</span>
-                </a>
+                <div class="dropdown dropup sidebar-link-more">
+                    <button class="sidebar-link w-100 border-0 bg-transparent text-start dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="sidebar-icon" aria-hidden="true">
+                            <svg aria-label="Settings" fill="currentColor" height="24" role="img" viewBox="0 0 24 24"
+                                 width="24">
+                                <title>Settings</title>
+                                <line fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                      stroke-width="2" x1="3" x2="21" y1="4" y2="4"></line>
+                                <line fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                      stroke-width="2" x1="3" x2="21" y1="12" y2="12"></line>
+                                <line fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                      stroke-width="2" x1="3" x2="21" y1="20" y2="20"></line>
+                            </svg>
+                        </span>
+                        <span class="sidebar-label">More</span>
+                    </button>
+                    <ul class="dropdown-menu sidebar-more-menu">
+                        <li>
+                            <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Change password</a>
+                        </li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item">Logout</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
                 <a class="sidebar-link sidebar-meta-link" href="#">
                     <span class="sidebar-icon" aria-hidden="true">
                         <svg aria-label="Also from Meta" fill="currentColor" height="24" role="img" viewBox="0 0 24 24"
