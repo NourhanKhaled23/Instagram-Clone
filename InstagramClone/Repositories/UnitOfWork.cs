@@ -4,14 +4,33 @@ namespace InstagramClone.Repositories;
 
 public class UnitOfWork : IUnitOfWork
 {
-    public UnitOfWork(ApplicationDbContext context) { }
+    private readonly ApplicationDbContext _context;
 
-    public IGenericRepository<Post> Posts => null!;
-    public IGenericRepository<Like> Likes => null!;
-    public IGenericRepository<Comment> Comments => null!;
-    public IGenericRepository<Follow> Follows => null!;
-    public IGenericRepository<PostMedia> PostMedia => null!;
+    public UnitOfWork(ApplicationDbContext context)
+    {
+        _context = context;
+        Posts = new GenericRepository<Post>(_context);
+        Likes = new GenericRepository<Like>(_context);
+        Comments = new GenericRepository<Comment>(_context);
+        Follows = new GenericRepository<Follow>(_context);
+        PostMedia = new GenericRepository<PostMedia>(_context);
+        Notifications = new GenericRepository<Notification>(_context);
+    }
 
-    public Task<int> CompleteAsync() => Task.FromResult(0);
-    public void Dispose() { }
+    public IGenericRepository<Post> Posts { get; private set; }
+    public IGenericRepository<Like> Likes { get; private set; }
+    public IGenericRepository<Comment> Comments { get; private set; }
+    public IGenericRepository<Follow> Follows { get; private set; }
+    public IGenericRepository<PostMedia> PostMedia { get; private set; }
+    public IGenericRepository<Notification> Notifications { get; private set; }
+
+    public async Task<int> CompleteAsync()
+    {
+        return await _context.SaveChangesAsync();
+    }
+
+    public void Dispose()
+    {
+        _context.Dispose();
+    }
 }

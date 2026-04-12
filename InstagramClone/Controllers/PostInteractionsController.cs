@@ -18,21 +18,11 @@ public class PostInteractionsController : Controller
     [HttpPost]
     public async Task<IActionResult> ToggleLike(int postId)
     {
-        // TODO: Implement logic
-        return Json(new { });
-    }
+        var userId = _userManager.GetUserId(User);
+        if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-    [HttpPost]
-    public async Task<IActionResult> AddComment(int postId, string content)
-    {
-        // TODO: Implement logic
-        return Json(new { });
-    }
+        var result = await _interactionService.ToggleLikeAsync(postId, userId);
 
-    [HttpPost]
-    public async Task<IActionResult> DeleteComment(int commentId)
-    {
-        // TODO: Implement logic
-        return Json(new { });
+        return Json(new { liked = result.liked, count = result.count });
     }
 }

@@ -1,7 +1,5 @@
 global using Microsoft.AspNetCore.Identity;
 global using System.Reflection;
-global using Microsoft.AspNetCore.Identity;
-global using System.Reflection;
 global using InstagramClone.Models;
 global using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore;
