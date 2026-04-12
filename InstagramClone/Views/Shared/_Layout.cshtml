@@ -98,7 +98,7 @@
                     </span>
                     <span class="sidebar-label">Explore</span>
                 </a>
-                <a class="sidebar-link" href="#">
+                <a class="sidebar-link position-relative" asp-controller="Notification" asp-action="Index">
                     <span class="sidebar-icon" aria-hidden="true">
                         <svg aria-label="Notifications" fill="currentColor" height="24" role="img" viewBox="0 0 24 24"
                              width="24">
@@ -107,6 +107,7 @@
                             </path>
                         </svg>
                     </span>
+                    @await Component.InvokeAsync("NotificationCount")
                     <span class="sidebar-label">Notifications</span>
                 </a>
                 <a class="sidebar-link" asp-controller="Post" asp-action="Create">

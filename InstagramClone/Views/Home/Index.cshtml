@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Home";
 }
+@Html.AntiForgeryToken()
+
 
 <div class="ig-page">
     <div class="ig-feed-col">
@@ -75,6 +77,30 @@
                     {
                         <p class="ig-post-caption"><strong>@post.UserName</strong> @post.Caption</p>
                     }
+
+                    <div class="ig-post-comments-list ms-3 me-3 mb-2" id="comments-list-@post.Id">
+                        @foreach (var comment in post.Comments)
+                        {
+                            <div class="ig-comment-item mb-1" style="font-size: 0.9rem;">
+                                <strong>@comment.UserName</strong> @comment.Content
+                            </div>
+                        }
+                    </div>
+
+                    <div class="ig-post-comment-form border-top">
+                        <div class="input-group">
+                            <input type="text" 
+                                   class="form-control border-0 shadow-none js-comment-input" 
+                                   placeholder="Add a comment..." 
+                                   data-post-id="@post.Id"
+                                   style="font-size: 0.9rem;">
+                            <button class="btn btn-link text-primary text-decoration-none fw-bold js-post-comment-btn" 
+                                    type="button" 
+                                    data-post-id="@post.Id"
+                                    disabled
+                                    style="font-size: 0.9rem;">Post</button>
+                        </div>
+                    </div>
                 </article>
             }
         }

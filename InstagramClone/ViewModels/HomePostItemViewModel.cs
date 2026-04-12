@@ -12,4 +12,13 @@ public class HomePostItemViewModel
     public string CreatedAtText { get; set; } = string.Empty;
     public int LikeCount { get; set; }
     public bool IsLikedByCurrentUser { get; set; }
+    public List<CommentViewModel> Comments { get; set; } = [];
+}
+
+public class CommentViewModel
+{
+    public int Id { get; set; }
+    public string UserName { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
+    public string CreatedAtText { get; set; } = string.Empty;
 }
