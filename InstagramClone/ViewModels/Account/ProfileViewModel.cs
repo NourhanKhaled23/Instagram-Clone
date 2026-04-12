@@ -11,5 +11,16 @@
         public int PostsCount { get; set; }
         public int FollowersCount { get; set; }
         public int FollowingCount { get; set; }
+
+        public List<ProfilePostItemViewModel> Posts { get; set; } = [];
+        public List<ProfilePostItemViewModel> Reels { get; set; } = [];
+    }
+
+    public class ProfilePostItemViewModel
+    {
+        public int Id { get; set; }
+        public string MediaUrl { get; set; } = string.Empty;
+        public bool IsVideo { get; set; }
+        public string? Caption { get; set; }
     }
 }
