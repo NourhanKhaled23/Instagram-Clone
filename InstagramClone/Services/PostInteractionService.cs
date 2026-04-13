@@ -17,46 +17,62 @@ public class PostInteractionService : IPostInteractionService
 
         if (existingLike != null)
         {
-            // UNLIKE Logic
-            _unitOfWork.Likes.Remove(existingLike);
-            await _unitOfWork.CompleteAsync();
-            
-            var count = await _unitOfWork.Likes.CountAsync(l => l.PostId == postId);
-            return (false, count);
+            try 
+            {
+                // UNLIKE Logic
+                _unitOfWork.Likes.Remove(existingLike);
+                await _unitOfWork.CompleteAsync();
+                var count = await _unitOfWork.Likes.CountAsync(l => l.PostId == postId);
+                return (false, count);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // If already removed by another request, just return current count
+                var count = await _unitOfWork.Likes.CountAsync(l => l.PostId == postId);
+                return (false, count);
+            }
         }
 
         // 2. LIKE Logic
         var post = await _unitOfWork.Posts.GetByIdAsync(postId);
         if (post == null) throw new Exception("Post not found");
 
-        var like = new Like
+        try 
         {
-            PostId = postId,
-            UserId = userId,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        await _unitOfWork.Likes.AddAsync(like);
-
-        // 3. Notification Logic
-        if (post.UserId != userId)
-        {
-            var notification = new Notification
+            var like = new Like
             {
-                UserId = post.UserId,
-                ActorId = userId,
                 PostId = postId,
-                Message = "liked your post.",
-                CreatedAt = DateTime.UtcNow,
-                IsRead = false
+                UserId = userId,
+                CreatedAt = DateTime.UtcNow
             };
-            await _unitOfWork.Notifications.AddAsync(notification);
-        }
 
-        await _unitOfWork.CompleteAsync();
-        
-        var newCount = await _unitOfWork.Likes.CountAsync(l => l.PostId == postId);
-        return (true, newCount);
+            await _unitOfWork.Likes.AddAsync(like);
+
+            // 3. Notification Logic
+            if (post.UserId != userId)
+            {
+                var notification = new Notification
+                {
+                    UserId = post.UserId,
+                    ActorId = userId,
+                    PostId = postId,
+                    Message = "liked your post.",
+                    CreatedAt = DateTime.UtcNow,
+                    IsRead = false
+                };
+                await _unitOfWork.Notifications.AddAsync(notification);
+            }
+
+            await _unitOfWork.CompleteAsync();
+            var newCount = await _unitOfWork.Likes.CountAsync(l => l.PostId == postId);
+            return (true, newCount);
+        }
+        catch (Exception ex) when (ex.InnerException?.Message.Contains("UNIQUE") == true || ex.Message.Contains("UNIQUE") == true)
+        {
+            // If already added by another request matching the unique constraint, just return current count
+            var currentCount = await _unitOfWork.Likes.CountAsync(l => l.PostId == postId);
+            return (true, currentCount);
+        }
     }
 
     public async Task<Comment> AddCommentAsync(int postId, string userId, string content)
@@ -87,15 +103,46 @@ public class PostInteractionService : IPostInteractionService
         }
 
         await _unitOfWork.CompleteAsync();
-        return comment;
+        
+        // Reload to include User for the controller response
+        return await _unitOfWork.Comments.FirstOrDefaultAsync(c => c.Id == comment.Id, includes: new[] { "User" });
     }
 
     public async Task<bool> DeleteCommentAsync(int commentId, string userId)
     {
-        var comment = await _unitOfWork.Comments.GetByIdAsync(commentId);
-        if (comment == null || comment.UserId != userId) return false;
+        var comment = await _unitOfWork.Comments.FirstOrDefaultAsync(c => c.Id == commentId, includes: new[] { "Post" });
+        if (comment == null) return false;
+
+        // Requirement: Post owner can delete ANY comment, Commenter can delete ONLY their own.
+        var isCommentOwner = comment.UserId == userId;
+        var isPostOwner = comment.Post.UserId == userId;
+
+        if (!isCommentOwner && !isPostOwner) return false;
 
         _unitOfWork.Comments.Remove(comment);
         return await _unitOfWork.CompleteAsync() > 0;
     }
-}
+
+    public async Task<bool> UpdateCommentAsync(int commentId, string userId, string newContent)
+    {
+        var comment = await _unitOfWork.Comments.GetByIdAsync(commentId);
+        if (comment == null || comment.UserId != userId) return false;
+
+        if (comment.Content == newContent) return true;
+
+        comment.Content = newContent;
+        _unitOfWork.Comments.Update(comment);
+        return await _unitOfWork.CompleteAsync() > 0;
+    }
+
+    public async Task<int> GetCommentCountAsync(int postId)
+    {
+        return await _unitOfWork.Comments.CountAsync(c => c.PostId == postId);
+    }
+
+    public async Task<string?> GetPostOwnerIdAsync(int postId)
+    {
+        var post = await _unitOfWork.Posts.GetByIdAsync(postId);
+        return post?.UserId;
+    }
+}

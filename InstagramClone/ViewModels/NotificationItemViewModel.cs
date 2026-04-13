@@ -2,6 +2,7 @@ namespace InstagramClone.ViewModels;
 
 public class NotificationItemViewModel
 {
+    public string? ActorProfilePictureUrl { get; set; }
     public string ActorUserName { get; set; } = "";
     public string ActorInitial { get; set; } = "";
     public string Message { get; set; } = ""; // liked your post, etc.

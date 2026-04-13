@@ -23,6 +23,7 @@ public class NotificationController(
 
         var viewModel = notifications.Select(n => new NotificationItemViewModel
         {
+            ActorProfilePictureUrl = n.Actor?.ProfilePictureUrl,
             ActorUserName = n.Actor?.UserName ?? "Someone",
             ActorInitial = n.Actor?.UserName?[..1].ToUpper() ?? "U",
             Message = n.Message,
