@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Authentication;
+using System.ComponentModel.DataAnnotations;
 
 namespace InstagramClone.ViewModels.Account
 {
@@ -15,5 +16,8 @@ namespace InstagramClone.ViewModels.Account
 
         [Display(Name = "Remember Me")]
         public bool RememberMe { get; set; }
+
+        // third party login provider
+        public IEnumerable<AuthenticationScheme>? Schemes { get; set; } = new List<AuthenticationScheme>();
     }
 }

@@ -19,13 +19,14 @@ public class HomeController(
         var feedModel = new HomeFeedViewModel
         {
             Stories = posts
-                .Select(p => p.User?.UserName ?? "user")
-                .Distinct()
+                .Select(p => p.User)
+                .DistinctBy(u => u?.Id)
                 .Take(8)
-                .Select(userName => new HomeStoryViewModel
+                .Select(user => new HomeStoryViewModel
                 {
-                    UserName = userName,
-                    Initial = GetInitial(userName)
+                    UserName = user?.UserName ?? "user",
+                    Initial = GetInitial(user?.UserName ?? "user"),
+                    ProfilePictureUrl = user?.ProfilePictureUrl
                 })
                 .ToList(),
             Posts = posts

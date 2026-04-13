@@ -967,4 +967,12 @@ a:hover {
     50% { box-shadow: 0 0 0 15px rgba(0, 149, 246, 0); border-color: #0095f6; }
     100% { box-shadow: 0 0 0 0 rgba(0, 149, 246, 0); }
 }
-
+. s i d e b a r - l i n k . d r o p d o w n - t o g g l e : : a f t e r   {   d i s p l a y :   n o n e ;   } 
+ . s i d e b a r - m o r e - m e n u   {   m i n - w i d t h :   2 2 0 p x ;   m a r g i n - l e f t :   1 0 p x ;   b o r d e r - r a d i u s :   1 4 p x ;   b o r d e r :   1 p x   s o l i d   v a r ( - - s h e l l - b o r d e r ) ;   b o x - s h a d o w :   0   1 2 p x   2 8 p x   r g b a ( 0 ,   0 ,   0 ,   0 . 1 2 ) ;   p a d d i n g :   8 p x ;   } 
+ . s i d e b a r - m o r e - m e n u   . d r o p d o w n - i t e m   {   b o r d e r - r a d i u s :   1 0 p x ;   f o n t - s i z e :   0 . 9 5 r e m ;   c o l o r :   v a r ( - - s h e l l - t e x t ) ;   m i n - h e i g h t :   4 0 p x ;   d i s p l a y :   f l e x ;   a l i g n - i t e m s :   c e n t e r ;   } 
+ . s i d e b a r - m o r e - m e n u   . d r o p d o w n - i t e m : h o v e r ,   . s i d e b a r - m o r e - m e n u   . d r o p d o w n - i t e m : f o c u s   {   b a c k g r o u n d :   v a r ( - - s h e l l - h o v e r ) ;   } 
+ . p r o f i l e - b t n - i c o n . d r o p d o w n - t o g g l e : : a f t e r   {   d i s p l a y :   n o n e ;   } 
+ . p r o f i l e - m o r e - m e n u   {   m i n - w i d t h :   2 2 0 p x ;   b o r d e r - r a d i u s :   1 2 p x ;   b o r d e r :   1 p x   s o l i d   # d b d b d b ;   b o x - s h a d o w :   0   1 2 p x   2 4 p x   r g b a ( 0 ,   0 ,   0 ,   0 . 1 2 ) ;   p a d d i n g :   8 p x ;   } 
+ . p r o f i l e - m o r e - m e n u   . d r o p d o w n - i t e m   {   b o r d e r - r a d i u s :   8 p x ;   m i n - h e i g h t :   3 8 p x ;   d i s p l a y :   f l e x ;   a l i g n - i t e m s :   c e n t e r ;   c o l o r :   # 2 6 2 6 2 6 ;   } 
+ . p r o f i l e - m o r e - m e n u   . d r o p d o w n - i t e m : h o v e r ,   . p r o f i l e - m o r e - m e n u   . d r o p d o w n - i t e m : f o c u s   {   b a c k g r o u n d :   # f 5 f 5 f 5 ;   }  
+ 

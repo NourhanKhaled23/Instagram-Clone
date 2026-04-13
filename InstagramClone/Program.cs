@@ -1,4 +1,5 @@
 using InstagramClone.Hubs;
+using InstagramClone.Mapping;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
@@ -8,13 +9,20 @@ builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerifica
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
+builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<IPostInteractionService, PostInteractionService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddSignalR();
+builder.Services.AddAutoMapper(opt=>opt.AddProfile<AccountProfile>());
+builder.Services.AddAuthentication().AddGoogle(googleOptions =>
+{
+    googleOptions.ClientId = builder.Configuration["Auth:Google:ClientID"];
+    googleOptions.ClientSecret = builder.Configuration["Auth:Google:ClientSecret"];
+});
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
+    options.User.RequireUniqueEmail = true;
     options.SignIn.RequireConfirmedAccount = false;
     options.Password.RequireDigit = true;
     options.Password.RequireLowercase = true;

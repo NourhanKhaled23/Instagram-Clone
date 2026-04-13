@@ -14,7 +14,14 @@
             {
                 <div class="ig-story-item">
                     <div class="ig-story-ring">
-                        <div class="ig-story-avatar">@story.Initial</div>
+                        @if (!string.IsNullOrEmpty(story.ProfilePictureUrl))
+                        {
+                            <img src="@story.ProfilePictureUrl" alt="@story.UserName" class="ig-story-avatar" style="object-fit: cover; border: 2px solid #fff;" />
+                        }
+                        else
+                        {
+                            <div class="ig-story-avatar">@story.Initial</div>
+                        }
                     </div>
                     <span class="ig-story-name">@story.UserName</span>
                 </div>

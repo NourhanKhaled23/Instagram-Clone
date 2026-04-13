@@ -1,54 +1,80 @@
 ﻿@using InstagramClone.ViewModels.Account
 @model LoginViewModel
+
 @{
     ViewData["Title"] = "Login";
 }
 
-<div class="container auth-login-container">
+<section class="auth-login-container">
     <div class="auth-login-split">
         <div class="auth-login-visual d-none d-lg-flex">
-            <img
-                src="https://static.cdninstagram.com/rsrc.php/yN/r/-erGonz07kB.webp"
-                alt="Instagram app preview"
-                class="auth-login-image" />
+            <img class="auth-login-image"
+                 src="https://static.cdninstagram.com/rsrc.php/yN/r/-erGonz07kB.webp"
+                 alt="Instagram preview" />
         </div>
 
         <div class="auth-login-panel">
-            <div class="card auth-instagram-card auth-login-card shadow-sm">
-                <h1 class="auth-instagram-title text-center">Instagram</h1>
+            <div class="auth-login-card">
+                <div class="card auth-instagram-card auth-login-form-box">
+                    <h1 class="auth-wordmark">Instagram</h1>
 
-                <form asp-action="Login" method="post" novalidate>
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="auth-form">
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
 
-                    <div class="mb-2">
-                        <input asp-for="Email" class="form-control auth-input" placeholder="Email" />
-                        <span asp-validation-for="Email" class="text-danger small d-block mt-1"></span>
-                    </div>
+                        <div class="mb-2">
+                            <input asp-for="Email" class="form-control auth-input" placeholder="Phone number, username, or email" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
 
-                    <div class="mb-2">
-                        <input asp-for="Password" class="form-control auth-input" placeholder="Password" />
-                        <span asp-validation-for="Password" class="text-danger small d-block mt-1"></span>
-                    </div>
+                        <div class="mb-2">
+                            <input asp-for="Password" type="password" class="form-control auth-input" placeholder="Password" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
 
-                    <div class="mb-3 form-check">
-                        <input asp-for="RememberMe" class="form-check-input" />
-                        <label asp-for="RememberMe" class="form-check-label small text-muted"></label>
-                    </div>
+                        <div class="mb-3 form-check auth-remember-wrap">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label">Remember me</label>
+                        </div>
 
-                    <button type="submit" class="btn auth-login-btn w-100">Log in</button>
-                </form>
+                        <button type="submit" class="btn auth-login-btn w-100">Log in</button>
+                    </form>
 
-                <div class="auth-divider my-4"><span>OR</span></div>
+                    <div class="auth-divider my-3">OR</div>
 
-                <p class="text-center mb-0 small">
-                    Don't have an account?
-                    <a asp-action="Register" class="auth-signup-link">Sign up</a>
-                </p>
+                    @if (Model?.Schemes != null && Model.Schemes.Any())
+                    {
+                        <form asp-action="LoginExternal" method="post" class="mb-3">
+                            <div class="d-grid gap-2">
+                                @foreach (var provider in Model.Schemes)
+                                {
+                                    <button type="submit"
+                                            class="btn auth-social-btn"
+                                            name="provider"
+                                            value="@provider.Name">
+                                        Continue with @provider.DisplayName
+                                    </button>
+                                }
+                            </div>
+                        </form>
+                    }
+
+                    <a asp-action="ForgotPassword"
+                       asp-controller="Account"
+                       class="auth-forgot-link">Forgot password?</a>
+                </div>
+
+                <div class="card auth-meta-card mt-3">
+                    <p class="mb-0 text-center">
+                        Don't have an account?
+                        <a asp-action="Register" class="auth-signup-link">Sign up</a>
+                    </p>
+                </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+@section Scripts{
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
 }

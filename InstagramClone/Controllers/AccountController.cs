@@ -1,125 +1,400 @@
-﻿namespace InstagramClone.Controllers;
+﻿using AutoMapper;
+using InstagramClone.ViewModels.Account;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
-public class AccountController(
-    UserManager<ApplicationUser> userManager,
-    SignInManager<ApplicationUser> signInManager)
-    : Controller
+namespace InstagramClone.Controllers
 {
-    [HttpGet]
-    [AllowAnonymous]
-    public IActionResult Register()
+    public class AccountController : Controller
     {
-        return View();
-    }
+        private readonly Interfaces.IEmailSender _emailSender;
+        private readonly IMediaService _mediaService;
+        private readonly ApplicationDbContext _context;
+        private readonly IMapper _mapper;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IWebHostEnvironment _webHostEnvironment;
 
-    [HttpPost]
-    [AllowAnonymous]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterViewModel model)
-    {
-        if (!ModelState.IsValid)
+        public AccountController(Interfaces.IEmailSender emailSender,IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment)
         {
-            return View(model);
+            _emailSender = emailSender;
+            _mediaService = mediaService;
+            _context = context;
+            _mapper = mapper;
+            _userManager = userManager1;
+            _signInManager = signInManager;
+            _webHostEnvironment = webHostEnvironment;
+        }
+        [HttpGet]
+        public IActionResult Register()
+        {
+
+            return View();
         }
 
-        var user = new ApplicationUser()
+        [HttpPost]
+        [AutoValidateAntiforgeryToken]
+        public async Task<IActionResult> Register(RegisterViewModel model)
         {
-            FullName = model.FullName,
-            UserName = model.UserName,
-            Email = model.Email,
-            CreatedAt = DateTime.UtcNow
-        };
-        var result = await userManager.CreateAsync(user, model.Password);
+            if (!ModelState.IsValid)
+            {
+                return View(model);
 
-        if (result.Succeeded)
-        {
-            await signInManager.SignInAsync(user, isPersistent: false);
-            return RedirectToAction("Index", "Home");
-        }
 
-        foreach (var error in result.Errors)
-            ModelState.AddModelError(string.Empty, error.Description);
+            }
 
-        return View(model);
-    }
 
-    [HttpGet]
-    [AllowAnonymous]
-    public IActionResult Login()
-    {
-        return View();
-    }
+            var user = _mapper.Map<ApplicationUser>(model);
+            var result = await _userManager.CreateAsync(user, model.Password);
 
-    [HttpPost]
-    [AllowAnonymous]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(LoginViewModel model)
-    {
-        if (!ModelState.IsValid)
-            return View(model);
+            if (result.Succeeded)
+            {
+                await _userManager.AddToRoleAsync(user, SystemRoles.User.ToString());
+                await _signInManager.SignInAsync(user, isPersistent: false);
+                return RedirectToAction("Index", "Home");
+            }
+            foreach (var error in result.Errors)
+                ModelState.AddModelError(string.Empty, error.Description);
 
-        var user = await userManager.FindByEmailAsync(model.Email);
-        if (user == null)
-        {
-            ModelState.AddModelError(string.Empty, "Invalid email or password");
             return View(model);
         }
+        [HttpGet]
+        public async Task<IActionResult> Login()
+        {
+            var loginvm = new LoginViewModel()
+            {
+                Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync(),
+            };
+            return View(loginvm);
+        }
 
-        var result = await signInManager.PasswordSignInAsync(
+        [HttpPost]
+        [AutoValidateAntiforgeryToken]
+        public async Task<IActionResult> Login(LoginViewModel model)
+        {
+            model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+            if (!ModelState.IsValid)
+                return View(model);
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+            {
+                ModelState.AddModelError(string.Empty, "Invalid email or password");
+                return View(model);
+            }
+            var result = await _signInManager.PasswordSignInAsync(
             user.UserName!,
             model.Password,
             model.RememberMe,
             lockoutOnFailure: false
-        );
+            );
 
-        if (result.Succeeded)
-        {
-            return RedirectToAction("Index", "Home");
+            if (result.Succeeded)
+            {
+
+                return RedirectToAction("Index", "Home");
+            }
+
+            ModelState.AddModelError(string.Empty, "Invalid email or password");
+
+            return View(model);
+
         }
 
-        ModelState.AddModelError(string.Empty, "Invalid email or password");
-        return View(model);
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [Authorize]
-    public async Task<IActionResult> Logout()
-    {
-        await signInManager.SignOutAsync();
-        return RedirectToAction("Login");
-    }
-
-
-    [HttpGet]
-    [Authorize]
-    public async Task<IActionResult> Profile(string? username)
-    {
-        var targetUsername = username ?? User.Identity!.Name;
-
-        var user = await userManager.FindByNameAsync(targetUsername!);
-
-        //      var user = await _context.Users
-        //.Include(u => u.Posts)
-        //.Include(u => u.Followers)
-        //.Include(u => u.Following)
-        //.FirstOrDefaultAsync(u => u.UserName == targetUsername);
-
-        if (user == null)
-            return NotFound();
-
-        var vm = new ProfileViewModel
+        public IActionResult LoginExternal(string provider, string returnUrl = "")
         {
-            UserName = user.UserName!,
-            FullName = user.FullName,
-            Bio = user.Bio,
-            ProfilePictureUrl = user.ProfilePictureUrl,
-            CreatedAt = user.CreatedAt,
-            PostsCount = user.Posts.Count,
-            FollowersCount = user.Followers.Count,
-            FollowingCount = user.Following.Count
-        };
+            var redirectUrl = Url.Action("ExternalLoginCallback", "Account", new { ReturnUrl = returnUrl });
+            var properities = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+            return new ChallengeResult(provider, properities);
+        }
+        public async Task<IActionResult> ExternalLoginCallback(string returnUrl = "", string remoteError = "")
+        {
+            var loginvm = new LoginViewModel()
+            {
+                Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync(),
+            };
+            if (!string.IsNullOrEmpty(remoteError))
+            {
+                ModelState.AddModelError("", $"Error In External Provider {remoteError}");
+                return View("Login", loginvm);
+            }
+            var info = await _signInManager.GetExternalLoginInfoAsync();
+            if (info == null)
+            {
+                ModelState.AddModelError("", $"Error In External Provider {remoteError}");
+                return View("Login", loginvm);
+            }
+            var signInResult = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, false, true);
+            if (signInResult.Succeeded)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+            else
+            {
+                var email = info.Principal.FindFirstValue(ClaimTypes.Email);
+                if (!string.IsNullOrEmpty(email))
+                {
+                    var user = await _userManager.FindByEmailAsync(email);
+                    if (user == null)
+                    {
+                        user = new ApplicationUser()
+                        {
+                            UserName = email.Split("@")[0],
+                            Email = email,
+                            EmailConfirmed = true,
+                            CreatedAt = DateTime.UtcNow
+                        };
+                        await _userManager.CreateAsync(user);
+                        await _userManager.AddToRoleAsync(user, SystemRoles.User.ToString());
+                    }
+                    await _signInManager.SignInAsync(user, false);
+                    return RedirectToAction("Index", "Home");
+                }
 
-        return View(vm);
+            }
+            ModelState.AddModelError("", $"something error");
+            return View("Login", loginvm);
+        }
+
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("Login");
+        }
+
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> Profile()
+        {
+            var userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+            var user = await _context.Users
+                                    .Include(u => u.Posts)
+                                    .Include(u => u.Followers)
+                                    .Include(u => u.Following)
+                                    .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+                return NotFound();
+            var vm = _mapper.Map<ProfileViewModel>(user);
+
+            return View(vm);
+        }
+
+        [HttpGet]
+
+        public async Task<IActionResult> EditProfile()
+        {
+            var userId = _userManager.GetUserId(User);
+            if (userId == null)
+                return NotFound();
+            var user = await _userManager.FindByIdAsync(userId);
+            return View(_mapper.Map<EditProfileViewModel>(user));
+        }
+        [HttpPost]
+        public async Task<IActionResult> EditProfile(EditProfileViewModel profile)
+        {
+            if (!ModelState.IsValid)
+                return View(profile);
+
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return Challenge();
+
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null)
+                return NotFound();
+
+            user.FullName = profile.FullName;
+            user.Bio = profile.Bio;
+            user.Gender = profile.Gender;
+
+            if (profile.ProfileImage != null)
+            {
+                var imageUrl = await _mediaService.UploadAsync(
+                    profile.ProfileImage,
+                    "profiles");
+
+                if (string.IsNullOrWhiteSpace(imageUrl))
+                {
+                    ModelState.AddModelError(nameof(profile.ProfileImage), "Failed to upload image");
+                    return View(profile);
+                }
+
+                if (!string.IsNullOrWhiteSpace(user.ProfilePictureUrl))
+                {
+                    _mediaService.Delete(user.ProfilePictureUrl);
+                }
+
+                user.ProfilePictureUrl = imageUrl;
+            }
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError("", error.Description);
+
+                return View(profile);
+            }
+
+            return RedirectToAction("Profile", "Account");
+        }
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> ChangePassword() 
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return NotFound();
+
+            var hasPassword = await _userManager.HasPasswordAsync(user);
+            ViewBag.HasPassword = hasPassword;
+            return View();
+        }
+
+
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult>ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return NotFound();
+
+            var hasPassword = await _userManager.HasPasswordAsync(user);
+            ViewBag.HasPassword = hasPassword;
+
+            if (hasPassword && string.IsNullOrEmpty(model.CurrentPassword))
+            {
+                ModelState.AddModelError(nameof(model.CurrentPassword), "Current password is required");
+                return View(model);
+            }
+
+            IdentityResult result;
+            if(hasPassword)
+            {
+                result = await _userManager.ChangePasswordAsync(
+                user,
+                model.CurrentPassword,
+                model.NewPassword
+            );
+            }
+            else
+                result = await _userManager.AddPasswordAsync(user, model.NewPassword);
+            
+            if (result.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                return RedirectToAction("Profile");
+            }
+
+            foreach (var error in result.Errors)
+                ModelState.AddModelError(string.Empty, error.Description);
+
+            return View(model);
+        }
+        
+        [HttpGet]
+        public IActionResult ForgotPassword() 
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+                return RedirectToAction("ForgotPasswordConfirmation");
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            var resetLink = Url.Action(
+                "ResetPassword",
+                "Account",
+                new { token, email = model.Email },
+                Request.Scheme
+            );
+
+            await _emailSender.SendEmailAsync(
+                model.Email,
+                "Reset Your Password - Instagram Clone",
+                $@"<h2>Reset Your Password</h2>
+           <p>Click the button below to reset your password:</p>
+           <a href='{resetLink}' 
+              style='background:#0095f6; color:white; padding:10px 20px; 
+                     text-decoration:none; border-radius:5px;'>
+               Reset Password
+           </a>
+           <p style='color:gray; font-size:12px; margin-top:20px;'>
+               This link expires in 24 hours.
+           </p>"
+            );
+
+            return RedirectToAction("ForgotPasswordConfirmation");
+        }
+        [HttpGet]
+        public IActionResult ForgotPasswordConfirmation() => View();
+
+        [HttpGet]
+        public IActionResult ResetPassword(string token, string email)
+        {
+            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(email))
+                return BadRequest("Invalid reset link");
+
+            return View(new ResetPasswordViewModel
+            {
+                Token = token,
+                Email = email
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+                return RedirectToAction("ResetPasswordConfirmation");
+
+            var result = await _userManager.ResetPasswordAsync(
+                user,
+                model.Token,
+                model.NewPassword
+            );
+
+            if (result.Succeeded)
+                return RedirectToAction("ResetPasswordConfirmation");
+
+            foreach (var error in result.Errors)
+                ModelState.AddModelError(string.Empty, error.Description);
+
+            return View(model);
+        }
+
+        [HttpGet]
+        public IActionResult ResetPasswordConfirmation() => View();
     }
 }
