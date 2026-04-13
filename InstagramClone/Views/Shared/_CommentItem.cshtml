@@ -1,0 +1,69 @@
+@model CommentViewModel
+@inject UserManager<ApplicationUser> userManager
+
+@{
+    var currentUserId = userManager.GetUserId(User);
+    // Note: We'll need the Post's UserId here too to check if the current user is the Post Owner.
+    // We can pass it via ViewData or include it in the ViewModel.
+    var postOwnerId = ViewData["PostOwnerId"] as string;
+    var canDelete = Model.UserId == currentUserId || postOwnerId == currentUserId;
+    var canEdit = Model.UserId == currentUserId;
+}
+
+<div class="ig-comment-item d-flex align-items-start mb-3 group-hover animate-in" id="comment-@Model.Id">
+    <div class="ig-comment-avatar me-3">
+        @if (!string.IsNullOrEmpty(Model.UserProfilePictureUrl))
+        {
+            <div class="rounded-circle overflow-hidden shadow-sm border" style="width: 38px; height: 38px;">
+                <img src="@Model.UserProfilePictureUrl" 
+                     alt="@Model.UserName" 
+                     class="w-100 h-100" 
+                     style="object-fit: cover;"
+                     onerror="this.parentElement.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';" />
+            </div>
+            <div class="ig-comment-avatar-placeholder" style="display: none; width: 38px; height: 38px; font-size: 0.9rem;">
+                @(Model.UserName[..1].ToUpper())
+            </div>
+        }
+        else
+        {
+            <div class="ig-comment-avatar-placeholder" style="width: 38px; height: 38px; font-size: 0.9rem;">
+                @(Model.UserName[..1].ToUpper())
+            </div>
+        }
+    </div>
+    <div class="ig-comment-body flex-grow-1">
+        <div class="d-flex align-items-center mb-1">
+            <strong class="me-2 text-dark" style="font-size: 0.9rem;">@Model.UserName</strong>
+            <span class="js-comment-text text-dark" style="font-size: 0.9rem; line-height: 1.4;">@Model.Content</span>
+        </div>
+        <div class="ig-comment-meta d-flex align-items-center" style="font-size: 0.78rem; color: #8e8e8e; gap: 12px;">
+            <span class="opacity-75">@Model.CreatedAtText</span>
+            <button type="button" class="btn btn-link p-0 text-secondary fw-bold text-decoration-none js-reply-comment-btn" 
+                    data-username="@Model.UserName" 
+                    data-post-id="@ViewData["PostId"]">Reply</button>
+            
+            <div class="ig-moderation-actions d-flex gap-2">
+                @if (canEdit)
+                {
+                    <button type="button" 
+                            class="btn btn-link p-0 text-secondary text-decoration-none js-edit-comment-btn" 
+                            data-comment-id="@Model.Id"
+                            title="Edit">
+                        <i class="bi bi-pencil" style="font-size: 0.75rem;"></i>
+                    </button>
+                }
+                @if (canDelete)
+                {
+                    <button type="button" 
+                            class="btn btn-link p-0 text-secondary text-decoration-none js-delete-comment-btn hover-text-danger" 
+                            data-comment-id="@Model.Id"
+                            data-post-id="@ViewData["PostId"]"
+                            title="Delete">
+                        <i class="bi bi-trash" style="font-size: 0.75rem;"></i>
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>

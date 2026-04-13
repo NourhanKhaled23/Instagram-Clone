@@ -160,9 +160,38 @@
             @RenderBody()
         </main>
     </div>
+    
+    <!-- Real-time Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+        <div id="liveToast" class="toast align-items-center text-white bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toastMessage">
+                    <!-- Dynamic message goes here -->
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instagram Style Confirm Modal -->
+    <div class="modal fade" id="igConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width: 400px;">
+            <div class="modal-content overflow-hidden border-0" style="border-radius: 12px;">
+                <div class="modal-body text-center p-4">
+                    <h5 class="fw-bold mb-2 js-modal-title">Delete comment?</h5>
+                    <p class="text-secondary fs-7 mb-0 js-modal-text">Are you sure you want to delete this comment?</p>
+                </div>
+                <div class="modal-footer p-0 flex-column border-top">
+                    <button type="button" class="btn btn-link text-danger fw-bold text-decoration-none w-100 py-3 m-0 border-bottom js-modal-confirm-btn">Delete</button>
+                    <button type="button" class="btn btn-link text-dark text-decoration-none w-100 py-3 m-0" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -1,4 +1,5 @@
 @model HomeFeedViewModel
+@inject UserManager<ApplicationUser> userManager
 
 @{
     ViewData["Title"] = "Home";
@@ -28,10 +29,20 @@
         {
             foreach (var post in Model.Posts)
             {
-                <article class="ig-post">
+                <article class="ig-post" id="post-@post.Id">
                     <header class="ig-post-header">
                         <div class="ig-post-user">
-                            <div class="ig-post-avatar">@post.UserInitial</div>
+                            <div class="ig-post-avatar-wrapper me-2" style="width: 32px; height: 32px;">
+                                @if (!string.IsNullOrEmpty(post.UserProfilePictureUrl))
+                                {
+                                    <img src="@post.UserProfilePictureUrl" class="rounded-circle w-100 h-100 shadow-sm border" style="object-fit: cover;" alt="@post.UserName" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                    <div class="ig-post-avatar" style="display: none;">@post.UserInitial</div>
+                                }
+                                else
+                                {
+                                    <div class="ig-post-avatar w-100 h-100 m-0">@post.UserInitial</div>
+                                }
+                            </div>
                             <div>
                                 <div class="ig-post-username">@post.UserName</div>
                                 <div class="ig-post-time">@post.CreatedAtText</div>
@@ -69,28 +80,44 @@
                         </button>
                     </div>
 
-                    <div class="ig-post-likes">
-                        <strong class="like-count">@post.LikeCount</strong> likes
+                    <div class="ig-post-info-bar ms-3 me-3 mb-2">
+                        <strong class="like-count">@post.LikeCount</strong> likes &nbsp;&bull;&nbsp;
+                        <strong class="js-comment-count-@post.Id">@post.CommentCount</strong> comments
                     </div>
 
                     @if (!string.IsNullOrWhiteSpace(post.Caption))
                     {
-                        <p class="ig-post-caption"><strong>@post.UserName</strong> @post.Caption</p>
+                        <div class="ig-post-caption ms-3 me-3 mb-2">
+                             <strong>@post.UserName</strong> @post.Caption
+                        </div>
                     }
 
                     <div class="ig-post-comments-list ms-3 me-3 mb-2" id="comments-list-@post.Id">
                         @foreach (var comment in post.Comments)
                         {
-                            <div class="ig-comment-item mb-1" style="font-size: 0.9rem;">
-                                <strong>@comment.UserName</strong> @comment.Content
-                            </div>
+                            @await Html.PartialAsync("_CommentItem", comment, new ViewDataDictionary(ViewData) 
+                            { 
+                                { "PostOwnerId", post.UserId },
+                                { "PostId", post.Id }
+                            })
                         }
                     </div>
 
                     <div class="ig-post-comment-form border-top">
-                        <div class="input-group">
+                        <div class="ig-emoji-picker px-3 py-1 d-flex gap-3 border-bottom" style="font-size: 1.1rem; background: #fafafa;">
+                            <span class="js-emoji" style="cursor: pointer;" data-emoji="❤️">❤️</span>
+                            <span class="js-emoji" style="cursor: pointer;" data-emoji="🙌">🙌</span>
+                            <span class="js-emoji" style="cursor: pointer;" data-emoji="🔥">🔥</span>
+                            <span class="js-emoji" style="cursor: pointer;" data-emoji="👏">👏</span>
+                            <span class="js-emoji" style="cursor: pointer;" data-emoji="😢">😢</span>
+                            <span class="js-emoji" style="cursor: pointer;" data-emoji="😍">😍</span>
+                            <span class="js-emoji" style="cursor: pointer;" data-emoji="😮">😮</span>
+                            <span class="js-emoji" style="cursor: pointer;" data-emoji="😂">😂</span>
+                        </div>
+                        <div class="input-group align-items-center px-3 py-1">
+                            <i class="bi bi-emoji-smile me-2" style="font-size: 1.2rem; cursor: pointer;"></i>
                             <input type="text" 
-                                   class="form-control border-0 shadow-none js-comment-input" 
+                                   class="form-control border-0 shadow-none js-comment-input px-0" 
                                    placeholder="Add a comment..." 
                                    data-post-id="@post.Id"
                                    style="font-size: 0.9rem;">
