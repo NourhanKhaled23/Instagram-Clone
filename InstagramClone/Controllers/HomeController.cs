@@ -35,14 +35,17 @@ public class HomeController(
                     return new HomePostItemViewModel
                     {
                         Id = post.Id,
+                        UserId = post.UserId,
                         UserName = userName,
                         UserInitial = GetInitial(userName),
+                        UserProfilePictureUrl = post.User?.ProfilePictureUrl,
                         MediaUrl = post.MediaUrl,
                         IsImage = post.MediaType == MediaType.Image,
                         IsVideo = post.MediaType == MediaType.Video,
                         Caption = post.Caption,
-                        CreatedAtText = GetTimeAgo(post.CreatedAt),
+                        CreatedAtText = DateTimeHelper.GetTimeAgo(post.CreatedAt),
                         LikeCount = post.Likes.Count,
+                        CommentCount = post.Comments.Count,
                         IsLikedByCurrentUser = post.Likes.Any(l => l.UserId == currentUserId),
                         Comments = post.Comments
                             .OrderByDescending(c => c.CreatedAt)
@@ -50,9 +53,12 @@ public class HomeController(
                             .Select(c => new CommentViewModel
                             {
                                 Id = c.Id,
+                                UserId = c.UserId,
                                 UserName = c.User?.UserName ?? "user",
+                                FullName = c.User?.FullName ?? (c.User?.UserName ?? "user"),
+                                UserProfilePictureUrl = c.User?.ProfilePictureUrl,
                                 Content = c.Content,
-                                CreatedAtText = GetTimeAgo(c.CreatedAt)
+                                CreatedAtText = DateTimeHelper.GetTimeAgo(c.CreatedAt)
                             })
                             .Reverse() // Display in chronological order
                             .ToList()
@@ -64,14 +70,6 @@ public class HomeController(
         return View(feedModel);
     }
 
-    private static string GetTimeAgo(DateTime dateTime)
-    {
-        var span = DateTime.UtcNow - dateTime;
-        if (span.TotalDays > 1) return dateTime.ToString("MMM d");
-        if (span.TotalHours > 1) return $"{(int)span.TotalHours}h";
-        if (span.TotalMinutes > 1) return $"{(int)span.TotalMinutes}m";
-        return "Just now";
-    }
 
     private static string GetInitial(string value)
     {
