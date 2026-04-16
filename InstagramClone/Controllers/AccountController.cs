@@ -172,9 +172,28 @@ namespace InstagramClone.Controllers
 
         [HttpGet]
         [Authorize]
-        public async Task<IActionResult> Profile()
+        public async Task<IActionResult> Profile(string id)
         {
-            var userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+            if (id == null)
+                return NotFound();
+            var user = await _context.Users
+                                    .Include(u => u.Posts)
+                                    .Include(u => u.Followers)
+                                    .Include(u => u.Following)
+                                    .FirstOrDefaultAsync(u => u.Id == id);
+
+            if (user == null)
+                return NotFound();
+            var vm = _mapper.Map<ProfileViewModel>(user);
+
+            return View(vm);
+        }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> MyProfile()
+        {
+            var userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value; 
             var user = await _context.Users
                                     .Include(u => u.Posts)
                                     .Include(u => u.Followers)
@@ -185,7 +204,7 @@ namespace InstagramClone.Controllers
                 return NotFound();
             var vm = _mapper.Map<ProfileViewModel>(user);
 
-            return View(vm);
+            return View("Profile",vm);
         }
 
         [HttpGet]
@@ -396,5 +415,15 @@ namespace InstagramClone.Controllers
 
         [HttpGet]
         public IActionResult ResetPasswordConfirmation() => View();
+
+        [HttpGet]
+        public IActionResult SearchUsers(string term)
+        {
+            var users = _userManager.Users
+                .Where(u => u.UserName.Contains(term))
+                .Take(10)
+                .ToList();
+            return Json(users);
+        }
     }
 }
