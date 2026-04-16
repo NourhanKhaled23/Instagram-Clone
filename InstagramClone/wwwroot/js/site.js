@@ -417,6 +417,40 @@ document.addEventListener('DOMContentLoaded', function () {
                 followBtn.disabled = false;
             }
         }
+
+        const blockBtn = e.target.closest('.js-block-btn');
+        if (blockBtn) {
+            const userId = blockBtn.getAttribute('data-user-id');
+            const username = blockBtn.getAttribute('data-username');
+            const isBlocked = blockBtn.getAttribute('data-is-blocked') === 'true';
+
+            showConfirmModal({
+                title: isBlocked ? `Unblock ${username}?` : `Block ${username}?`,
+                text: isBlocked 
+                    ? `They will be able to see your profile and posts on Instagram. Instagram won't let them know you unblocked them.` 
+                    : `They won't be able to find your profile, posts or story on Instagram. Instagram won't let them know you blocked them.`,
+                confirmText: isBlocked ? 'Unblock' : 'Block',
+                onConfirm: async () => {
+                    try {
+                        const response = await fetch('/Block/ToggleBlock', {
+                            method: 'POST',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                                'RequestVerificationToken': getCsrfToken()
+                            },
+                            body: `userId=${encodeURIComponent(userId)}`
+                        });
+
+                        if (response.ok) {
+                            window.location.reload(); // Reload for now to apply content filtering
+                        }
+                    } catch (error) {
+                        console.error("Block error:", error);
+                    }
+                }
+            });
+        }
     });
 
     document.addEventListener('keydown', (e) => {

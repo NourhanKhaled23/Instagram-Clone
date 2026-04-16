@@ -18,4 +18,11 @@ public class ApplicationUser : IdentityUser
 
     // Users who follow this user
     public ICollection<Follow> Followers { get; set; } = new List<Follow>();
+
+    // Users this user has blocked
+    public ICollection<Block> BlockedUsers { get; set; } = new List<Block>();
+
+    // Users who have blocked this user
+    public ICollection<Block> BlockedBy { get; set; } = new List<Block>();
 }
+

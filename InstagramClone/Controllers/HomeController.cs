@@ -8,7 +8,20 @@ public class HomeController(
     {
         var currentUserId = userManager.GetUserId(User);
 
-        var posts = await context.Posts
+        var postsQuery = context.Posts.AsQueryable();
+
+        if (currentUserId != null)
+        {
+            // Get users blocked by current user and users who blocked current user
+            var blockedUserIds = await context.Blocks
+                .Where(b => b.BlockerId == currentUserId || b.BlockedId == currentUserId)
+                .Select(b => b.BlockerId == currentUserId ? b.BlockedId : b.BlockerId)
+                .ToListAsync();
+
+            postsQuery = postsQuery.Where(p => !blockedUserIds.Contains(p.UserId));
+        }
+
+        var posts = await postsQuery
             .Include(p => p.User)
             .Include(p => p.Likes)
             .Include(p => p.Comments)

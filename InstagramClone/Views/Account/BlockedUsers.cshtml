@@ -1,0 +1,60 @@
+@model List<BlockedUserViewModel>
+@{
+    ViewData["Title"] = "Blocked Accounts";
+    Layout = "_Layout";
+}
+
+<div class="container" style="max-width: 600px; margin-top: 32px;">
+    <div class="d-flex align-items-center mb-4">
+        <a asp-action="Profile" class="text-dark me-3"><i class="bi bi-chevron-left fs-4"></i></a>
+        <h4 class="fw-bold m-0">Blocked accounts</h4>
+    </div>
+
+    <div class="card shadow-sm border-0" style="border-radius: 12px;">
+        <div class="card-body p-0">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <div class="mb-3">
+                        <i class="bi bi-person-x text-secondary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="fw-bold">No blocked accounts</h5>
+                    <p class="text-secondary px-4">Blocked accounts will appear here. You can unblock them at any time.</p>
+                </div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var user in Model)
+                    {
+                        <li class="list-group-item d-flex align-items-center justify-content-between py-3 border-0">
+                            <div class="d-flex align-items-center">
+                                @if (!string.IsNullOrEmpty(user.ProfilePictureUrl))
+                                {
+                                    <img src="@user.ProfilePictureUrl" class="rounded-circle me-3" style="width: 44px; height: 44px; object-fit: cover;" alt="@user.UserName">
+                                }
+                                else
+                                {
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-3 text-secondary fw-bold" style="width: 44px; height: 44px;">
+                                        @(user.UserName[0].ToString().ToUpper())
+                                    </div>
+                                }
+                                <div>
+                                    <div class="fw-bold" style="font-size: 0.95rem;">@user.UserName</div>
+                                    <div class="text-secondary" style="font-size: 0.85rem;">@user.FullName</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm fw-bold px-3 js-block-btn" 
+                                    data-user-id="@user.UserId" 
+                                    data-username="@user.UserName"
+                                    data-is-blocked="true"
+                                    style="border-radius: 8px;">
+                                Unblock
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

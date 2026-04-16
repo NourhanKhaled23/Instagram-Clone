@@ -164,6 +164,35 @@ namespace InstagramClone.Migrations
                         });
                 });
 
+            modelBuilder.Entity("InstagramClone.Models.Block", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BlockedId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("BlockerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BlockedId");
+
+                    b.HasIndex("BlockerId", "BlockedId")
+                        .IsUnique();
+
+                    b.ToTable("Blocks");
+                });
+
             modelBuilder.Entity("InstagramClone.Models.Comment", b =>
                 {
                     b.Property<int>("Id")
@@ -691,6 +720,25 @@ namespace InstagramClone.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("InstagramClone.Models.Block", b =>
+                {
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "Blocked")
+                        .WithMany("BlockedBy")
+                        .HasForeignKey("BlockedId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "Blocker")
+                        .WithMany("BlockedUsers")
+                        .HasForeignKey("BlockerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Blocked");
+
+                    b.Navigation("Blocker");
+                });
+
             modelBuilder.Entity("InstagramClone.Models.Comment", b =>
                 {
                     b.HasOne("InstagramClone.Models.Post", "Post")
@@ -837,6 +885,10 @@ namespace InstagramClone.Migrations
 
             modelBuilder.Entity("InstagramClone.Models.ApplicationUser", b =>
                 {
+                    b.Navigation("BlockedBy");
+
+                    b.Navigation("BlockedUsers");
+
                     b.Navigation("Comments");
 
                     b.Navigation("Followers");

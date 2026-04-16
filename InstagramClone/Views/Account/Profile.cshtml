@@ -40,28 +40,16 @@
                         @if (User.Identity?.Name == Model.UserName)
                         {
                             <a class="btn profile-btn profile-btn-primary" asp-action="EditProfile" asp-controller="Account">Edit profile</a>
-                            <div class="dropdown">
-                                <button type="button" class="btn profile-btn profile-btn-icon dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More options">...</button>
-                                <ul class="dropdown-menu dropdown-menu-end profile-more-menu">
-                                    <li>
-                                        <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Change password</a>
-                                    </li>
-                                    <li>
-                                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit" class="dropdown-item">Logout</button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </div>
+                            @await Html.PartialAsync("_ProfileSettingsDropdown")
                         }
-                        else
+                        else if (!Model.HasBlockedCurrentUser)
                         {
                             <button class="btn profile-btn js-follow-btn @(Model.IsFollowingByCurrentUser ? "profile-btn-secondary" : "profile-btn-primary")"
                                     data-user-id="@Model.UserId">
                                 @(Model.IsFollowingByCurrentUser ? "Unfollow" : "Follow")
                             </button>
                             <button type="button" class="btn profile-btn profile-btn-secondary">Message</button>
+                            @await Html.PartialAsync("_UserProfileActionsDropdown", Model)
                         }
                     </div>
                 </div>
@@ -125,66 +113,76 @@
         </div>
     </section>
 
-    <section class="profile-tabs card shadow-sm" role="tablist" aria-label="Profile media tabs">
-        <button type="button" class="profile-tab active" data-profile-tab="posts" role="tab" aria-selected="true">Posts</button>
-        <button type="button" class="profile-tab" data-profile-tab="reels" role="tab" aria-selected="false">Reels</button>
-        <button type="button" class="profile-tab" data-profile-tab="tagged" role="tab" aria-selected="false">Tagged</button>
-    </section>
+    @if (Model.HasBlockedCurrentUser)
+    {
+        <div class="text-center py-5">
+            <h4 class="fw-bold">User not found</h4>
+            <p class="text-secondary">The link you followed may be broken, or the page may have been removed.</p>
+        </div>
+    }
+    else
+    {
+        <section class="profile-tabs card shadow-sm" role="tablist" aria-label="Profile media tabs">
+            <button type="button" class="profile-tab active" data-profile-tab="posts" role="tab" aria-selected="true">Posts</button>
+            <button type="button" class="profile-tab" data-profile-tab="reels" role="tab" aria-selected="false">Reels</button>
+            <button type="button" class="profile-tab" data-profile-tab="tagged" role="tab" aria-selected="false">Tagged</button>
+        </section>
 
-    <section class="profile-tab-panel" data-profile-panel="posts">
-        <section class="profile-grid">
-            @if (Model.Posts.Any())
-            {
-                @foreach (var post in Model.Posts)
+        <section class="profile-tab-panel" data-profile-panel="posts">
+            <section class="profile-grid">
+                @if (Model.Posts.Any())
                 {
-                    <article class="profile-grid-tile tile-real" title="@post.Caption">
-                        @if (post.IsVideo)
-                        {
-                            <video class="profile-grid-media" src="@post.MediaUrl" muted preload="metadata"></video>
-                        }
-                        else
-                        {
-                            <img class="profile-grid-media" src="@post.MediaUrl" alt="Post @post.Id" loading="lazy" />
-                        }
-                    </article>
+                    @foreach (var post in Model.Posts)
+                    {
+                        <article class="profile-grid-tile tile-real" title="@post.Caption">
+                            @if (post.IsVideo)
+                            {
+                                <video class="profile-grid-media" src="@post.MediaUrl" muted preload="metadata"></video>
+                            }
+                            else
+                            {
+                                <img class="profile-grid-media" src="@post.MediaUrl" alt="Post @post.Id" loading="lazy" />
+                            }
+                        </article>
+                    }
                 }
-            }
-            else
-            {
-                <div class="profile-empty-posts">
-                    No posts yet.
-                </div>
-            }
-        </section>
-    </section>
-
-    <section class="profile-tab-panel d-none" data-profile-panel="reels">
-        <section class="profile-grid">
-            @if (Model.Reels.Any())
-            {
-                @foreach (var reel in Model.Reels)
+                else
                 {
-                    <article class="profile-grid-tile tile-real" title="@reel.Caption">
-                        <video class="profile-grid-media" src="@reel.MediaUrl" muted preload="metadata"></video>
-                    </article>
+                    <div class="profile-empty-posts">
+                        No posts yet.
+                    </div>
                 }
-            }
-            else
-            {
-                <div class="profile-empty-posts">
-                    No reels yet.
-                </div>
-            }
+            </section>
         </section>
-    </section>
 
-    <section class="profile-tab-panel d-none" data-profile-panel="tagged">
-        <section class="profile-grid">
-            <div class="profile-empty-posts">
-                No tagged posts yet.
-            </div>
+        <section class="profile-tab-panel d-none" data-profile-panel="reels">
+            <section class="profile-grid">
+                @if (Model.Reels.Any())
+                {
+                    @foreach (var reel in Model.Reels)
+                    {
+                        <article class="profile-grid-tile tile-real" title="@reel.Caption">
+                            <video class="profile-grid-media" src="@reel.MediaUrl" muted preload="metadata"></video>
+                        </article>
+                    }
+                }
+                else
+                {
+                    <div class="profile-empty-posts">
+                        No reels yet.
+                    </div>
+                }
+            </section>
         </section>
-    </section>
+
+        <section class="profile-tab-panel d-none" data-profile-panel="tagged">
+            <section class="profile-grid">
+                <div class="profile-empty-posts">
+                    No tagged posts yet.
+                </div>
+            </section>
+        </section>
+    }
 </div>
 
 <style>

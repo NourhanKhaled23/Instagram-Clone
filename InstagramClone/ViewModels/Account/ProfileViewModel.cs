@@ -13,6 +13,8 @@ namespace InstagramClone.ViewModels.Account
         public int FollowersCount { get; set; }
         public int FollowingCount { get; set; }
         public bool IsFollowingByCurrentUser { get; set; }
+        public bool IsBlockedByCurrentUser { get; set; }
+        public bool HasBlockedCurrentUser { get; set; }
 
 
         public List<ProfilePostItemViewModel> Posts { get; set; } = [];

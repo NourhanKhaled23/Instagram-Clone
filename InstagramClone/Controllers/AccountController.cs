@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using InstagramClone.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -16,8 +16,9 @@ namespace InstagramClone.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly IBlockService _blockService;
 
-        public AccountController(Interfaces.IEmailSender emailSender,IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment)
+        public AccountController(Interfaces.IEmailSender emailSender,IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment, IBlockService blockService)
         {
             _emailSender = emailSender;
             _mediaService = mediaService;
@@ -26,6 +27,7 @@ namespace InstagramClone.Controllers
             _userManager = userManager1;
             _signInManager = signInManager;
             _webHostEnvironment = webHostEnvironment;
+            _blockService = blockService;
         }
         [HttpGet]
         public IActionResult Register()
@@ -196,6 +198,11 @@ namespace InstagramClone.Controllers
             if (currentUserId != null && currentUserId != user.Id)
             {
                 vm.IsFollowingByCurrentUser = user.Followers.Any(f => f.FollowerId == currentUserId);
+                vm.IsBlockedByCurrentUser = await _blockService.IsBlockedAsync(currentUserId, user.Id);
+                
+                // For the "User unavailable" text, check specifically if the target user blocked the current user
+                var blockedByList = await _context.Blocks.AnyAsync(b => b.BlockerId == user.Id && b.BlockedId == currentUserId);
+                vm.HasBlockedCurrentUser = blockedByList;
             }
 
             return View(vm);
@@ -409,5 +416,24 @@ namespace InstagramClone.Controllers
 
         [HttpGet]
         public IActionResult ResetPasswordConfirmation() => View();
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> BlockedUsers()
+        {
+            var userId = _userManager.GetUserId(User);
+            if (userId == null) return Unauthorized();
+
+            var blockedUsers = await _blockService.GetBlockedUsersAsync(userId);
+            
+            var vm = blockedUsers.Select(u => new BlockedUserViewModel
+            {
+                UserId = u.Id,
+                UserName = u.UserName ?? "user",
+                FullName = u.FullName,
+                ProfilePictureUrl = u.ProfilePictureUrl
+            }).ToList();
+
+            return View(vm);
+        }
     }
 }
