@@ -18,4 +18,8 @@ public class ApplicationUser : IdentityUser
 
     // Users who follow this user
     public ICollection<Follow> Followers { get; set; } = new List<Follow>();
+
+    // Visit counter Navigation properties
+    public ICollection<ProfileVisit> VisitsMade { get; set; }
+    public ICollection<ProfileVisit> VisitsReceived { get; set; }
 }
