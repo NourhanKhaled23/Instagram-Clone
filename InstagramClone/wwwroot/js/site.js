@@ -376,6 +376,47 @@ document.addEventListener('DOMContentLoaded', function () {
                 saveBtn.disabled = false;
             }
         }
+
+        const followBtn = e.target.closest('.js-follow-btn');
+        if (followBtn) {
+            const userId = followBtn.getAttribute('data-user-id');
+            if (!userId) return;
+
+            followBtn.disabled = true;
+            try {
+                const response = await fetch('/Follow/ToggleFollow', {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': getCsrfToken()
+                    },
+                    body: `userId=${encodeURIComponent(userId)}`
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.isFollowing) {
+                        followBtn.textContent = 'Unfollow';
+                        followBtn.classList.replace('profile-btn-primary', 'profile-btn-secondary');
+                    } else {
+                        followBtn.textContent = 'Follow';
+                        followBtn.classList.replace('profile-btn-secondary', 'profile-btn-primary');
+                    }
+
+                    const followersCount = document.querySelector('.js-followers-count');
+                    const followingCount = document.querySelector('.js-following-count');
+                    
+                    if (followersCount && data.targetFollowerCount !== undefined) {
+                        followersCount.textContent = data.targetFollowerCount;
+                    }
+                }
+            } catch (error) {
+                console.error("Follow error:", error);
+            } finally {
+                followBtn.disabled = false;
+            }
+        }
     });
 
     document.addEventListener('keydown', (e) => {

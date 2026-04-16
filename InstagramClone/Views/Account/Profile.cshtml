@@ -1,4 +1,4 @@
-﻿@using InstagramClone.ViewModels.Account
+@using InstagramClone.ViewModels.Account
 @model ProfileViewModel
 @{
     ViewData["Title"] = "@" + Model.UserName;
@@ -36,23 +36,33 @@
                             <p class="profile-fullname mb-0">@Model.FullName</p>
                         }
                     </div>
-
                     <div class="profile-actions">
-                        <a class="btn profile-btn profile-btn-primary" asp-action="EditProfile" asp-controller="Account">Edit profile</a>
-                        <div class="dropdown">
-                            <button type="button" class="btn profile-btn profile-btn-icon dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More options">...</button>
-                            <ul class="dropdown-menu dropdown-menu-end profile-more-menu">
-                                <li>
-                                    <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Change password</a>
-                                </li>
-                                <li>
-                                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="dropdown-item">Logout</button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </div>
+                        @if (User.Identity?.Name == Model.UserName)
+                        {
+                            <a class="btn profile-btn profile-btn-primary" asp-action="EditProfile" asp-controller="Account">Edit profile</a>
+                            <div class="dropdown">
+                                <button type="button" class="btn profile-btn profile-btn-icon dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More options">...</button>
+                                <ul class="dropdown-menu dropdown-menu-end profile-more-menu">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Change password</a>
+                                    </li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item">Logout</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <button class="btn profile-btn js-follow-btn @(Model.IsFollowingByCurrentUser ? "profile-btn-secondary" : "profile-btn-primary")"
+                                    data-user-id="@Model.UserId">
+                                @(Model.IsFollowingByCurrentUser ? "Unfollow" : "Follow")
+                            </button>
+                            <button type="button" class="btn profile-btn profile-btn-secondary">Message</button>
+                        }
                     </div>
                 </div>
 
@@ -62,11 +72,11 @@
                         <span class="profile-stat-label">posts</span>
                     </div>
                     <div class="profile-stat">
-                        <span class="profile-stat-value">@Model.FollowersCount</span>
+                        <span class="profile-stat-value js-followers-count">@Model.FollowersCount</span>
                         <span class="profile-stat-label">followers</span>
                     </div>
                     <div class="profile-stat">
-                        <span class="profile-stat-value">@Model.FollowingCount</span>
+                        <span class="profile-stat-value js-following-count">@Model.FollowingCount</span>
                         <span class="profile-stat-label">following</span>
                     </div>
                 </div>

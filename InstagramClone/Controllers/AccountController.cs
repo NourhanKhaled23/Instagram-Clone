@@ -172,18 +172,31 @@ namespace InstagramClone.Controllers
 
         [HttpGet]
         [Authorize]
-        public async Task<IActionResult> Profile()
+        [Route("Account/Profile/{username?}")]
+        public async Task<IActionResult> Profile(string? username)
         {
-            var userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+            var currentUserId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+            var targetUserName = string.IsNullOrWhiteSpace(username) ? User.Identity?.Name : username;
+
             var user = await _context.Users
                                     .Include(u => u.Posts)
                                     .Include(u => u.Followers)
                                     .Include(u => u.Following)
-                                    .FirstOrDefaultAsync(u => u.Id == userId);
+                                    .FirstOrDefaultAsync(u => u.UserName == targetUserName);
 
             if (user == null)
                 return NotFound();
+
             var vm = _mapper.Map<ProfileViewModel>(user);
+            vm.UserId = user.Id;
+            vm.FollowersCount = user.Followers.Count;
+            vm.FollowingCount = user.Following.Count;
+            vm.PostsCount = user.Posts.Count;
+            
+            if (currentUserId != null && currentUserId != user.Id)
+            {
+                vm.IsFollowingByCurrentUser = user.Followers.Any(f => f.FollowerId == currentUserId);
+            }
 
             return View(vm);
         }
