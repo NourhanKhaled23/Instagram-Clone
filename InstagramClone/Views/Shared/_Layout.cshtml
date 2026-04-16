@@ -16,8 +16,6 @@
 <body>
     <div class="app-shell">
         <aside class="sidebar">
-
-
             <nav class="sidebar-nav" aria-label="Primary navigation">
 
                 <a class="sidebar-link" asp-area="" asp-controller="Home" asp-action="Index" aria-label="Instagram Clone home">
@@ -68,7 +66,7 @@
                     </span>
                     <span class="sidebar-label">Messages</span>
                 </a>
-                <a class="sidebar-link" href="#">
+                <a class="sidebar-link" href="#" data-bs-toggle="offcanvas" data-bs-target="#searchOption" aria-controls="offcanvasWithBothOptions">
                     <span class="sidebar-icon" aria-hidden="true">
                         <svg aria-label="Search" fill="currentColor" height="24" role="img" viewBox="0 0 24 24"
                              width="24">
@@ -82,6 +80,7 @@
                     </span>
                     <span class="sidebar-label">Search</span>
                 </a>
+                <partial name="_SearcbarPV"/>
                 <a class="sidebar-link" href="#">
                     <span class="sidebar-icon" aria-hidden="true">
                         <svg aria-label="Explore" fill="currentColor" height="24" role="img" viewBox="0 0 24 24"
@@ -122,7 +121,7 @@
                     </span>
                     <span class="sidebar-label">Create</span>
                 </a>
-                <a class="sidebar-link" asp-area="" asp-controller="Account" asp-action="Profile">
+                <a class="sidebar-link" asp-area="" asp-controller="Account" asp-action="MyProfile">
                     <span class="sidebar-icon" aria-hidden="true">
                         @await Component.InvokeAsync("SidebarProfile")
                     </span>
