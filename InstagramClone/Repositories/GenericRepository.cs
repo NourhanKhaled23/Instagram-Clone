@@ -47,4 +47,5 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     public void Remove(T entity) => _dbSet.Remove(entity);
 
     public async Task<int> CountAsync(Expression<Func<T, bool>> predicate) => await _dbSet.CountAsync(predicate);
+    public async Task<bool> AnyAsync(Expression<Func<T, bool>> predicate) => await _dbSet.AnyAsync(predicate);
 }

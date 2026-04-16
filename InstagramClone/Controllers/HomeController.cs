@@ -78,7 +78,19 @@ public class HomeController(
                             .ToList()
                     };
                 })
-                .ToList()
+                .ToList(),
+            SuggestedUsers = await context.Users
+                .Where(u => u.Id != currentUserId)
+                .OrderBy(u => Guid.NewGuid()) // Randomish selection
+                .Take(5)
+                .Select(u => new SuggestedUserViewModel
+                {
+                    UserId = u.Id,
+                    UserName = u.UserName ?? "user",
+                    FullName = u.FullName,
+                    ProfilePictureUrl = u.ProfilePictureUrl
+                })
+                .ToListAsync()
         };
 
         return View(feedModel);

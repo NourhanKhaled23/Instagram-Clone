@@ -30,4 +30,9 @@ public interface IFollowService
     /// Returns the following count for a given user.
     /// </summary>
     Task<int> GetFollowingCountAsync(string userId);
+    /// <summary>
+    /// Returns a list of suggested users to follow based on friends-of-friends and popularity.
+    /// Excludes the current user, already followed users, and blocked relationships.
+    /// </summary>
+    Task<List<ApplicationUser>> GetSuggestedUsersAsync(string userId, int count);
 }

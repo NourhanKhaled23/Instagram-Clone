@@ -396,12 +396,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (response.ok) {
                     const data = await response.json();
-                    if (data.isFollowing) {
-                        followBtn.textContent = 'Unfollow';
-                        followBtn.classList.replace('profile-btn-primary', 'profile-btn-secondary');
-                    } else {
-                        followBtn.textContent = 'Follow';
-                        followBtn.classList.replace('profile-btn-secondary', 'profile-btn-primary');
+                    const isFollowingNow = data.isFollowing;
+                    
+                    // Handle Profile Page Button
+                    if (followBtn.classList.contains('profile-btn')) {
+                        followBtn.textContent = isFollowingNow ? "Unfollow" : "Follow";
+                        followBtn.classList.toggle('profile-btn-secondary', isFollowingNow);
+                        followBtn.classList.toggle('profile-btn-primary', !isFollowingNow);
+                    }
+                    
+                    // Handle Sidebar/Generic Button
+                    if (followBtn.classList.contains('btn-follow-link')) {
+                        followBtn.textContent = isFollowingNow ? "Following" : "Follow";
+                        followBtn.classList.toggle('following', isFollowingNow);
                     }
 
                     const followersCount = document.querySelector('.js-followers-count');
@@ -409,6 +416,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     
                     if (followersCount && data.targetFollowerCount !== undefined) {
                         followersCount.textContent = data.targetFollowerCount;
+                    }
+                    if (followingCount && data.targetFollowingCount !== undefined) {
+                        followingCount.textContent = data.targetFollowingCount;
                     }
                 }
             } catch (error) {
@@ -452,6 +462,31 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
     });
+
+    // --- Suggested Users Refresh ---
+    const refreshBtn = document.querySelector('.js-refresh-suggestions');
+    const suggestionsContainer = document.getElementById('suggestions-container');
+
+    if (refreshBtn && suggestionsContainer) {
+        refreshBtn.addEventListener('click', async () => {
+            const icon = refreshBtn.querySelector('i');
+            icon.classList.add('bi-spin'); // Optional: add rotation animation
+            refreshBtn.disabled = true;
+
+            try {
+                const response = await fetch('/Follow/GetSuggestions');
+                if (response.ok) {
+                    const html = await response.text();
+                    suggestionsContainer.innerHTML = html;
+                }
+            } catch (error) {
+                console.error("Refresh suggestions error:", error);
+            } finally {
+                icon.classList.remove('bi-spin');
+                refreshBtn.disabled = false;
+            }
+        });
+    }
 
     document.addEventListener('keydown', (e) => {
         if (e.target.classList.contains('js-comment-input') && e.key === 'Enter') {

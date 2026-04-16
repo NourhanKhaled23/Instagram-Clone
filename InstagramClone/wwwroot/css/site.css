@@ -238,11 +238,84 @@ a:hover {
 .ig-page {
   display: flex;
   justify-content: center;
+  gap: 32px;
+  max-width: 935px;
+  margin: 0 auto;
 }
 
 .ig-feed-col {
   width: 100%;
-  max-width: 640px;
+  max-width: 630px;
+  flex-shrink: 0;
+}
+
+.ig-sidebar-col {
+  width: 320px;
+  flex-shrink: 0;
+  padding-top: 10px;
+}
+
+.extra-small { font-size: 0.75rem; }
+.uppercase { text-transform: uppercase; }
+.ls-1 { letter-spacing: 0.5px; }
+.fw-600 { font-weight: 600; }
+
+.suggestion-avatar-wrap {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.suggestion-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.suggestion-avatar-ph {
+    width: 100%;
+    height: 100%;
+    background: #f1f1f1;
+    color: #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+.btn-follow-link {
+    background: transparent;
+    border: none;
+    color: #0095f6;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0;
+    transition: color 0.2s;
+}
+
+.btn-follow-link:hover {
+    color: #00376b;
+}
+
+.btn-follow-link.following {
+    color: #262626 !important;
+}
+
+.hover-opacity:hover {
+    opacity: 0.7;
+}
+
+.bi-spin {
+    animation: rotate 0.8s linear infinite;
+    display: inline-block;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
 .ig-stories {

@@ -41,4 +41,22 @@ public class FollowController(
             targetFollowingCount = result.TargetFollowingCount
         });
     }
+
+    [HttpGet]
+    public async Task<IActionResult> GetSuggestions()
+    {
+        var currentUserId = userManager.GetUserId(User);
+        if (currentUserId == null) return Unauthorized();
+
+        var suggestedUsers = await followService.GetSuggestedUsersAsync(currentUserId, 5);
+        var vm = suggestedUsers.Select(u => new SuggestedUserViewModel
+        {
+            UserId = u.Id,
+            UserName = u.UserName ?? "user",
+            FullName = u.FullName,
+            ProfilePictureUrl = u.ProfilePictureUrl
+        }).ToList();
+
+        return PartialView("_SuggestedUsersList", vm);
+    }
 }
