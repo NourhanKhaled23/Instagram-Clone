@@ -558,6 +558,37 @@ namespace InstagramClone.Migrations
                         });
                 });
 
+            modelBuilder.Entity("InstagramClone.Models.ProfileVisit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ProfileId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("VisitedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VisitorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfileId");
+
+                    b.HasIndex("VisitorId");
+
+                    b.HasIndex("ProfileId", "VisitorId")
+                        .IsUnique();
+
+                    b.ToTable("ProfileVisits");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -784,6 +815,25 @@ namespace InstagramClone.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("InstagramClone.Models.ProfileVisit", b =>
+                {
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "UserProfile")
+                        .WithMany("VisitsReceived")
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "UserVisitor")
+                        .WithMany("VisitsMade")
+                        .HasForeignKey("VisitorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("UserProfile");
+
+                    b.Navigation("UserVisitor");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -846,6 +896,10 @@ namespace InstagramClone.Migrations
                     b.Navigation("Likes");
 
                     b.Navigation("Posts");
+
+                    b.Navigation("VisitsMade");
+
+                    b.Navigation("VisitsReceived");
                 });
 
             modelBuilder.Entity("InstagramClone.Models.Post", b =>

@@ -16,8 +16,9 @@ namespace InstagramClone.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly IUnitOfWork _unit;
 
-        public AccountController(Interfaces.IEmailSender emailSender,IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment)
+        public AccountController(Interfaces.IEmailSender emailSender,IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment, IUnitOfWork unit)
         {
             _emailSender = emailSender;
             _mediaService = mediaService;
@@ -26,6 +27,7 @@ namespace InstagramClone.Controllers
             _userManager = userManager1;
             _signInManager = signInManager;
             _webHostEnvironment = webHostEnvironment;
+            _unit = unit;
         }
         [HttpGet]
         public IActionResult Register()
@@ -185,7 +187,14 @@ namespace InstagramClone.Controllers
             if (user == null)
                 return NotFound();
             var vm = _mapper.Map<ProfileViewModel>(user);
-
+            var userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+            var exist = await _unit.ProfileVisits.FirstOrDefaultAsync((p)=>p.ProfileId == id && p.VisitorId == userId);
+            if(exist == null)
+            {
+                await _unit.ProfileVisits.AddAsync(new ProfileVisit() { ProfileId=id, VisitorId=userId, VisitedAt=DateTime.Now});
+                await _unit.CompleteAsync();
+            }
+            ViewBag.NumOfVisitors = await _unit.ProfileVisits.CountAsync(x=>true);
             return View(vm);
         }
 
