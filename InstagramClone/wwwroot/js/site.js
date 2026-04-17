@@ -424,7 +424,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         followingCount.textContent = data.targetFollowingCount;
                     }
                 } else if (response.status === 401) {
-                    showToast("Please log in to follow users.");
+                    window.location.href = '/Account/Login';
                 } else {
                     const data = await response.json();
                     showToast(data.message || "An error occurred.");
