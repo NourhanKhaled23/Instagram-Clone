@@ -463,6 +463,5 @@ namespace InstagramClone.Controllers
                 .ToList();
             return Json(users);
         }
-        }
     }
 }
