@@ -24,5 +24,9 @@ public class ApplicationUser : IdentityUser
 
     // Users who have blocked this user
     public ICollection<Block> BlockedBy { get; set; } = new List<Block>();
+
+    // Visit counter Navigation properties
+    public ICollection<ProfileVisit> VisitsMade { get; set; } = new List<ProfileVisit>();
+    public ICollection<ProfileVisit> VisitsReceived { get; set; } = new List<ProfileVisit>();
 }
 

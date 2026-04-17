@@ -69,6 +69,41 @@ a:hover {
   transition: width 180ms ease;
 }
 
+.search-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+    .search-item:hover {
+        background-color: #f5f5f5;
+    }
+
+.search-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 10px;
+}
+
+.search-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.search-username {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.search-fullname {
+    font-size: 13px;
+    color: gray;
+}
+
 .sidebar::-webkit-scrollbar {
   display: none;
 }

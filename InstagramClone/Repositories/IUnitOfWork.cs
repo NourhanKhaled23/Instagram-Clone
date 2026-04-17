@@ -8,6 +8,7 @@ public interface IUnitOfWork : IDisposable
     IGenericRepository<Follow> Follows { get; }
     IGenericRepository<Notification> Notifications { get; }
     IGenericRepository<Block> Blocks { get; }
+    IGenericRepository<ProfileVisit> ProfileVisits { get; }
     
     Task<int> CompleteAsync();
 }

@@ -1,0 +1,75 @@
+﻿<div class="offcanvas offcanvas-start ig-search-panel"
+     tabindex="-1"
+     id="searchOption"
+     aria-labelledby="searchOptionLabel">
+
+    <!-- Header -->
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold" id="searchOptionLabel">Search</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <!-- Body -->
+    <div class="offcanvas-body p-2">
+        <div class="input-group mb-3">
+            <span class="input-group-text bg-light border-0">
+                <i class="bi bi-search"></i>
+            </span>
+
+            <input type="text"
+                   id="searchInput"
+                   class="form-control border-0 bg-light"
+                   placeholder="Search"
+                   aria-label="Search">
+        </div>
+
+        <div class="search-section" id="recentList">
+            <p class="text-muted small px-2">Results</p>
+            <p class="px-2">No results</p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let content = document.getElementById("searchInput");
+    let recentList = document.getElementById("recentList");
+
+    content.addEventListener("input", function () {
+
+        $.ajax({
+            url: `/Account/Searchusers?term=${content.value}`,
+            success: function (result) {
+                recentList.innerHTML = `<p class="text-muted small px-2">Results</p>`;
+
+                if (!result || result.length === 0) {
+                    recentList.innerHTML += `<p class="px-2">No results</p>`;
+                    return;
+                }
+
+                result.forEach(user => {
+
+                    recentList.innerHTML += `
+                        <div class="search-item" onclick="GetData('${user.id}')">
+
+                            <img src="${user.profilePictureUrl || '/images/default-avatar.svg'}"
+                                 class="search-avatar" />
+
+                            <div class="search-info">
+                                <span class="search-username">${user.userName}</span>
+                                <span class="search-fullname">${user.fullName||""}</span>
+                            </div>
+
+                        </div>
+                    `;
+                });
+            }
+        });
+
+    });
+
+    function GetData(id)
+    {
+        window.location.href = "/Account/Profile/"+id;
+    }
+</script>

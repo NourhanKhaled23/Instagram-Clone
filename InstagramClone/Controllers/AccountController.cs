@@ -17,8 +17,9 @@ namespace InstagramClone.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly IBlockService _blockService;
+        private readonly IUnitOfWork _unit;
 
-        public AccountController(Interfaces.IEmailSender emailSender,IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment, IBlockService blockService)
+        public AccountController(Interfaces.IEmailSender emailSender,IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment, IBlockService blockService, IUnitOfWork unit)
         {
             _emailSender = emailSender;
             _mediaService = mediaService;
@@ -28,6 +29,7 @@ namespace InstagramClone.Controllers
             _signInManager = signInManager;
             _webHostEnvironment = webHostEnvironment;
             _blockService = blockService;
+            _unit = unit;
         }
         [HttpGet]
         public IActionResult Register()
@@ -203,9 +205,25 @@ namespace InstagramClone.Controllers
                 // For the "User unavailable" text, check specifically if the target user blocked the current user
                 var blockedByList = await _context.Blocks.AnyAsync(b => b.BlockerId == user.Id && b.BlockedId == currentUserId);
                 vm.HasBlockedCurrentUser = blockedByList;
+
+                // Visitor Tracking
+                var exist = await _unit.ProfileVisits.FirstOrDefaultAsync((p)=>p.ProfileId == user.Id && p.VisitorId == currentUserId);
+                if(exist == null)
+                {
+                    await _unit.ProfileVisits.AddAsync(new ProfileVisit() { ProfileId=user.Id, VisitorId=currentUserId, VisitedAt=DateTime.Now});
+                    await _unit.CompleteAsync();
+                }
             }
 
-            return View(vm);
+            ViewBag.NumOfVisitors = await _unit.ProfileVisits.CountAsync(x=>true);
+            return View("Profile",vm);
+        }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> MyProfile()
+        {
+            return await Profile(null);
         }
 
         [HttpGet]
@@ -434,6 +452,17 @@ namespace InstagramClone.Controllers
             }).ToList();
 
             return View(vm);
+        }
+
+        [HttpGet]
+        public IActionResult SearchUsers(string term)
+        {
+            var users = _userManager.Users
+                .Where(u => u.UserName != null && u.UserName.Contains(term))
+                .Take(10)
+                .ToList();
+            return Json(users);
+        }
         }
     }
 }
