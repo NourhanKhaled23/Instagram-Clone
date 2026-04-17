@@ -54,20 +54,41 @@
                     </div>
                 </div>
 
-                <div class="profile-stats">
-                    <div class="profile-stat">
-                        <span class="profile-stat-value">@Model.PostsCount</span>
-                        <span class="profile-stat-label">posts</span>
+                <div class="profile-stats d-flex align-items-center flex-wrap gap-3 mt-2">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="profile-stat d-flex align-items-baseline gap-1">
+                            <span class="profile-stat-value fw-semibold">@Model.PostsCount</span>
+                            <span class="profile-stat-label text-secondary small">posts</span>
+                        </div>
+
+                        <div class="vr opacity-25"></div>
+
+                        <div class="profile-stat d-flex align-items-baseline gap-1">
+                            <span class="profile-stat-value fw-semibold js-followers-count">@Model.FollowersCount</span>
+                            <span class="profile-stat-label text-secondary small">followers</span>
+                        </div>
+
+                        <div class="vr opacity-25"></div>
+
+                        <div class="profile-stat d-flex align-items-baseline gap-1">
+                            <span class="profile-stat-value fw-semibold js-following-count">@Model.FollowingCount</span>
+                            <span class="profile-stat-label text-secondary small">following</span>
+                        </div>
                     </div>
-                    <div class="profile-stat">
-                        <span class="profile-stat-value js-followers-count">@Model.FollowersCount</span>
-                        <span class="profile-stat-label">followers</span>
-                    </div>
-                    <div class="profile-stat">
-                        <span class="profile-stat-value js-following-count">@Model.FollowingCount</span>
-                        <span class="profile-stat-label">following</span>
-                    </div>
+
+                    @if (User.Identity?.Name == Model.UserName)
+                    {
+                        <span class="text-secondary small ms-md-3">
+                            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="me-1 mb-1">
+                                <path d="M1 10 L4 6 L7 8 L10 4 L13 2" />
+                                <path d="M1 13h12" />
+                            </svg>
+                            <strong class="text-dark fw-semibold">@ViewBag.NumOfVisitors</strong> profile views
+                        </span>
+                    }
                 </div>
+
+                
 
                 <div class="profile-bio">
                     @if (!string.IsNullOrEmpty(Model.Bio))

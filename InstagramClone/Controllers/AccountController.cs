@@ -208,14 +208,13 @@ namespace InstagramClone.Controllers
 
                 // Visitor Tracking
                 var exist = await _unit.ProfileVisits.FirstOrDefaultAsync((p)=>p.ProfileId == user.Id && p.VisitorId == currentUserId);
-                if(exist == null)
+                if(exist == null && user.Id != currentUserId)
                 {
                     await _unit.ProfileVisits.AddAsync(new ProfileVisit() { ProfileId=user.Id, VisitorId=currentUserId, VisitedAt=DateTime.Now});
                     await _unit.CompleteAsync();
                 }
             }
 
-            ViewBag.NumOfVisitors = await _unit.ProfileVisits.CountAsync(x=>true);
             return View("Profile",vm);
         }
 
@@ -223,6 +222,8 @@ namespace InstagramClone.Controllers
         [Authorize]
         public async Task<IActionResult> MyProfile()
         {
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            ViewBag.NumOfVisitors = await _unit.ProfileVisits.CountAsync(x => x.ProfileId == currentUserId);
             return await Profile(null);
         }
 
