@@ -186,7 +186,7 @@ namespace InstagramClone.Controllers
                                     .Include(u => u.Posts)
                                     .Include(u => u.Followers)
                                     .Include(u => u.Following)
-                                    .FirstOrDefaultAsync(u => u.UserName == targetUserName);
+                                    .FirstOrDefaultAsync(u => u.UserName == targetUserName || u.Id == username);
 
             if (user == null)
                 return NotFound();
