@@ -24,7 +24,11 @@ public class FollowService : IFollowService
 
         if (isBlocked)
         {
-            throw new InvalidOperationException("Action not allowed due to block relationship.");
+            return new FollowResult
+            {
+                Success = false,
+                ErrorMessage = "You cannot follow this user due to a block relationship."
+            };
         }
 
         var existingFollow = await _unitOfWork.Follows
@@ -89,8 +93,16 @@ public class FollowService : IFollowService
         return await _unitOfWork.Follows.CountAsync(f => f.FollowerId == userId);
     }
 
-    public async Task<List<ApplicationUser>> GetSuggestedUsersAsync(string userId, int count)
+    public async Task<List<ApplicationUser>> GetSuggestedUsersAsync(string? userId, int count)
     {
+        if (string.IsNullOrEmpty(userId))
+        {
+            return await _userManager.Users
+                .OrderBy(u => Guid.NewGuid())
+                .Take(count)
+                .ToListAsync();
+        }
+
         // 1. Get people the user already follows
         var following = await _unitOfWork.Follows.FindAsync(f => f.FollowerId == userId);
         var followingIds = following.Select(f => f.FollowingId).ToList();

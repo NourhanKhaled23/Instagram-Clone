@@ -42,6 +42,16 @@
                             <a class="btn profile-btn profile-btn-primary" asp-action="EditProfile" asp-controller="Account">Edit profile</a>
                             @await Html.PartialAsync("_ProfileSettingsDropdown")
                         }
+                        else if (Model.IsBlockedByCurrentUser)
+                        {
+                            <button class="btn profile-btn profile-btn-primary js-block-btn"
+                                    data-user-id="@Model.UserId"
+                                    data-username="@Model.UserName"
+                                    data-is-blocked="true">
+                                Unblock
+                            </button>
+                            @await Html.PartialAsync("_UserProfileActionsDropdown", Model)
+                        }
                         else if (!Model.HasBlockedCurrentUser)
                         {
                             <button class="btn profile-btn js-follow-btn @(Model.IsFollowingByCurrentUser ? "profile-btn-secondary" : "profile-btn-primary")"
@@ -139,6 +149,14 @@
         <div class="text-center py-5">
             <h4 class="fw-bold">User not found</h4>
             <p class="text-secondary">The link you followed may be broken, or the page may have been removed.</p>
+        </div>
+    }
+    else if (Model.IsBlockedByCurrentUser)
+    {
+        <div class="text-center py-5 border-top mt-4">
+            <i class="bi bi-person-x d-block mb-3" style="font-size: 3rem; color: #dbdbdb;"></i>
+            <h4 class="fw-bold">You've blocked this user</h4>
+            <p class="text-secondary">Unblock them to see their posts and stories.</p>
         </div>
     }
     else

@@ -242,6 +242,16 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    function showToast(message) {
+        const toastEl = document.getElementById('liveToast');
+        const toastMsg = document.getElementById('toastMessage');
+        if (toastEl && toastMsg && message) {
+            toastMsg.textContent = message;
+            const toast = bootstrap.Toast.getOrCreateInstance(toastEl);
+            toast.show();
+        }
+    }
+
     connection.on("NotifyNewNotification", (message) => {
         const badge = document.querySelector('.notification-badge');
         if (badge) {
@@ -250,14 +260,7 @@ document.addEventListener('DOMContentLoaded', function () {
             badge.style.display = 'flex';
             badge.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 300 });
         }
-
-        const toastEl = document.getElementById('liveToast');
-        const toastMsg = document.getElementById('toastMessage');
-        if (toastEl && toastMsg && message) {
-            toastMsg.textContent = message;
-            const toast = bootstrap.Toast.getOrCreateInstance(toastEl);
-            toast.show();
-        }
+        showToast(message);
     });
 
     connection.start().catch(err => console.error(err.toString()));
@@ -420,6 +423,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (followingCount && data.targetFollowingCount !== undefined) {
                         followingCount.textContent = data.targetFollowingCount;
                     }
+                } else if (response.status === 401) {
+                    window.location.href = '/Account/Login';
+                } else {
+                    const data = await response.json();
+                    showToast(data.message || "An error occurred.");
                 }
             } catch (error) {
                 console.error("Follow error:", error);
