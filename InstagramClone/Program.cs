@@ -56,6 +56,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseStatusCodePagesWithReExecute("/Error/NotFound");
 
 app.UseAuthentication();
 app.UseAuthorization();

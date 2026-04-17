@@ -1,0 +1,33 @@
+@{
+    var title = ViewData["ErrorTitle"]?.ToString() ?? "Something went wrong";
+    var message = ViewData["ErrorMessage"]?.ToString() ?? "Please try again later.";
+    var iconClass = ViewData["ErrorIconClass"]?.ToString() ?? "bi-exclamation-triangle";
+}
+
+<section class="d-flex justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="text-center px-3" style="max-width: 520px;">
+
+        <div class="mb-4">
+            <i class="bi @iconClass" style="font-size: 3rem; color: #8e8e8e;"></i>
+        </div>
+
+        <h1 class="fw-semibold mb-3" style="font-size: 1.6rem;">
+            @title
+        </h1>
+
+        <p class="text-secondary mb-4" style="font-size: 1rem;">
+            @message
+        </p>
+
+        <div class="d-flex justify-content-center gap-3">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4">
+                Go Home
+            </a>
+
+            <button type="button" class="btn btn-light px-4 border" onclick="window.history.back()">
+                Go Back
+            </button>
+        </div>
+
+    </div>
+</section>

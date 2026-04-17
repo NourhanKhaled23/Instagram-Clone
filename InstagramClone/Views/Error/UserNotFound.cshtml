@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "User Not Found";
+    ViewData["ErrorTitle"] = "Sorry, this page isn't available.";
+
+    var requestedUser = ViewData["RequestedUser"]?.ToString();
+
+    ViewData["ErrorMessage"] = string.IsNullOrWhiteSpace(requestedUser)
+        ? "The link you followed may be broken, or the page may have been removed."
+        : $"The profile @{requestedUser} may have been removed or does not exist.";
+
+    ViewData["ErrorIconClass"] = "bi-person-x";
+}
+
+<section class="d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="text-center" style="max-width: 420px;">
+
+        <i class="@ViewData["ErrorIconClass"] fs-1 text-secondary mb-3"></i>
+
+        <h1 class="h5 fw-semibold mb-2">
+            @ViewData["ErrorTitle"]
+        </h1>
+
+        <p class="text-secondary small mb-4">
+            @ViewData["ErrorMessage"]
+        </p>
+
+        <div class="d-flex justify-content-center gap-2">
+            <a href="/" class="btn btn-primary btn-sm px-3">
+                Go Home
+            </a>
+
+            <a href="javascript:history.back()" class="btn btn-light btn-sm px-3 border">
+                Go Back
+            </a>
+        </div>
+
+    </div>
+</section>

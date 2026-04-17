@@ -110,6 +110,24 @@ public class HomeController(
         return View();
     }
 
+    [HttpGet("/about")]
+    public IActionResult About()
+    {
+        return View();
+    }
+
+    [HttpGet("/help")]
+    public IActionResult Help()
+    {
+        return View();
+    }
+
+    [HttpGet("/developer")]
+    public IActionResult Developer()
+    {
+        return View();
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
