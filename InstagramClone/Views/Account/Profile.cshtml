@@ -111,10 +111,12 @@
         </div>
     </section>
 
-    <section class="profile-highlights">
+    <section class="profile-highlights" aria-label="Story highlights">
         <div class="profile-highlight-item">
             <div class="profile-highlight-ring">
-                <span class="profile-highlight-avatar">+</span>
+                <span class="profile-highlight-avatar" aria-hidden="true">
+                    <i class="bi bi-plus-lg"></i>
+                </span>
             </div>
             <span class="profile-highlight-label">New</span>
         </div>
@@ -161,10 +163,19 @@
     }
     else
     {
-        <section class="profile-tabs card shadow-sm" role="tablist" aria-label="Profile media tabs">
-            <button type="button" class="profile-tab active" data-profile-tab="posts" role="tab" aria-selected="true">Posts</button>
-            <button type="button" class="profile-tab" data-profile-tab="reels" role="tab" aria-selected="false">Reels</button>
-            <button type="button" class="profile-tab" data-profile-tab="tagged" role="tab" aria-selected="false">Tagged</button>
+        <section class="profile-tabs" role="tablist" aria-label="Profile media tabs">
+            <button type="button" class="profile-tab active" data-profile-tab="posts" role="tab" aria-selected="true">
+                <i class="bi bi-grid-3x3" aria-hidden="true"></i>
+                <span>Posts</span>
+            </button>
+            <button type="button" class="profile-tab" data-profile-tab="reels" role="tab" aria-selected="false">
+                <i class="bi bi-play-btn" aria-hidden="true"></i>
+                <span>Reels</span>
+            </button>
+            <button type="button" class="profile-tab" data-profile-tab="tagged" role="tab" aria-selected="false">
+                <i class="bi bi-person-square" aria-hidden="true"></i>
+                <span>Tagged</span>
+            </button>
         </section>
 
         <section class="profile-tab-panel" data-profile-panel="posts">
