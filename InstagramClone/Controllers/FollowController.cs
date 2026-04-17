@@ -4,12 +4,12 @@ using InstagramClone.Hubs;
 
 namespace InstagramClone.Controllers;
 
-[Authorize]
 public class FollowController(
     IFollowService followService,
     UserManager<ApplicationUser> userManager,
     IHubContext<NotificationHub> hubContext) : Controller
 {
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleFollow(string userId)
@@ -27,6 +27,9 @@ public class FollowController(
 
         var result = await followService.ToggleFollowAsync(currentUserId, userId);
 
+        if (!result.Success)
+            return BadRequest(new { message = result.ErrorMessage });
+
         // Push real-time notification only on follow
         if (result.IsFollowing && result.NotificationMessage != null)
         {
@@ -42,11 +45,11 @@ public class FollowController(
         });
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> GetSuggestions()
     {
         var currentUserId = userManager.GetUserId(User);
-        if (currentUserId == null) return Unauthorized();
 
         var suggestedUsers = await followService.GetSuggestedUsersAsync(currentUserId, 5);
         var vm = suggestedUsers.Select(u => new SuggestedUserViewModel

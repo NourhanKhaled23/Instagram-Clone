@@ -6,6 +6,8 @@ public class FollowResult
     public int TargetFollowerCount { get; set; }
     public int TargetFollowingCount { get; set; }
     public string? NotificationMessage { get; set; }
+    public bool Success { get; set; } = true;
+    public string? ErrorMessage { get; set; }
 }
 
 public interface IFollowService
@@ -34,5 +36,5 @@ public interface IFollowService
     /// Returns a list of suggested users to follow based on friends-of-friends and popularity.
     /// Excludes the current user, already followed users, and blocked relationships.
     /// </summary>
-    Task<List<ApplicationUser>> GetSuggestedUsersAsync(string userId, int count);
+    Task<List<ApplicationUser>> GetSuggestedUsersAsync(string? userId, int count);
 }
