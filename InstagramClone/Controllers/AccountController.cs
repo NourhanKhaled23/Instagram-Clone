@@ -19,7 +19,7 @@ namespace InstagramClone.Controllers
         private readonly IBlockService _blockService;
         private readonly IUnitOfWork _unit;
 
-        public AccountController(Interfaces.IEmailSender emailSender,IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment, IBlockService blockService, IUnitOfWork unit)
+        public AccountController(Interfaces.IEmailSender emailSender, IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment, IBlockService blockService, IUnitOfWork unit)
         {
             _emailSender = emailSender;
             _mediaService = mediaService;
@@ -182,6 +182,9 @@ namespace InstagramClone.Controllers
             var currentUserId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
             var targetUserName = string.IsNullOrWhiteSpace(username) ? User.Identity?.Name : username;
 
+            if (string.IsNullOrWhiteSpace(targetUserName))
+                return RedirectToAction("UserNotFound", "Error");
+
             var user = await _context.Users
                                     .Include(u => u.Posts)
                                     .Include(u => u.Followers)
@@ -189,33 +192,33 @@ namespace InstagramClone.Controllers
                                     .FirstOrDefaultAsync(u => u.UserName == targetUserName || u.Id == username);
 
             if (user == null)
-                return NotFound();
+                return RedirectToAction("UserNotFound", "Error", new { username = targetUserName });
 
             var vm = _mapper.Map<ProfileViewModel>(user);
             vm.UserId = user.Id;
             vm.FollowersCount = user.Followers.Count;
             vm.FollowingCount = user.Following.Count;
             vm.PostsCount = user.Posts.Count;
-            
+
             if (currentUserId != null && currentUserId != user.Id)
             {
                 vm.IsFollowingByCurrentUser = user.Followers.Any(f => f.FollowerId == currentUserId);
                 vm.IsBlockedByCurrentUser = await _blockService.IsBlockedAsync(currentUserId, user.Id);
-                
+
                 // For the "User unavailable" text, check specifically if the target user blocked the current user
                 var blockedByList = await _context.Blocks.AnyAsync(b => b.BlockerId == user.Id && b.BlockedId == currentUserId);
                 vm.HasBlockedCurrentUser = blockedByList;
 
                 // Visitor Tracking
-                var exist = await _unit.ProfileVisits.FirstOrDefaultAsync((p)=>p.ProfileId == user.Id && p.VisitorId == currentUserId);
-                if(exist == null && user.Id != currentUserId)
+                var exist = await _unit.ProfileVisits.FirstOrDefaultAsync((p) => p.ProfileId == user.Id && p.VisitorId == currentUserId);
+                if (exist == null && user.Id != currentUserId)
                 {
-                    await _unit.ProfileVisits.AddAsync(new ProfileVisit() { ProfileId=user.Id, VisitorId=currentUserId, VisitedAt=DateTime.Now});
+                    await _unit.ProfileVisits.AddAsync(new ProfileVisit() { ProfileId = user.Id, VisitorId = currentUserId, VisitedAt = DateTime.UtcNow });
                     await _unit.CompleteAsync();
                 }
             }
 
-            return View("Profile",vm);
+            return View("Profile", vm);
         }
 
         [HttpGet]
@@ -228,16 +231,22 @@ namespace InstagramClone.Controllers
         }
 
         [HttpGet]
-
+        [Authorize]
         public async Task<IActionResult> EditProfile()
         {
             var userId = _userManager.GetUserId(User);
             if (userId == null)
                 return NotFound();
+
             var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                return NotFound();
+
             return View(_mapper.Map<EditProfileViewModel>(user));
         }
         [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditProfile(EditProfileViewModel profile)
         {
             if (!ModelState.IsValid)
@@ -291,7 +300,7 @@ namespace InstagramClone.Controllers
         }
         [HttpGet]
         [Authorize]
-        public async Task<IActionResult> ChangePassword() 
+        public async Task<IActionResult> ChangePassword()
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
@@ -306,7 +315,7 @@ namespace InstagramClone.Controllers
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult>ChangePassword(ChangePasswordViewModel model)
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -325,7 +334,7 @@ namespace InstagramClone.Controllers
             }
 
             IdentityResult result;
-            if(hasPassword)
+            if (hasPassword)
             {
                 result = await _userManager.ChangePasswordAsync(
                 user,
@@ -335,7 +344,7 @@ namespace InstagramClone.Controllers
             }
             else
                 result = await _userManager.AddPasswordAsync(user, model.NewPassword);
-            
+
             if (result.Succeeded)
             {
                 await _signInManager.RefreshSignInAsync(user);
@@ -347,9 +356,9 @@ namespace InstagramClone.Controllers
 
             return View(model);
         }
-        
+
         [HttpGet]
-        public IActionResult ForgotPassword() 
+        public IActionResult ForgotPassword()
         {
             return View();
         }
@@ -443,7 +452,7 @@ namespace InstagramClone.Controllers
             if (userId == null) return Unauthorized();
 
             var blockedUsers = await _blockService.GetBlockedUsersAsync(userId);
-            
+
             var vm = blockedUsers.Select(u => new BlockedUserViewModel
             {
                 UserId = u.Id,
@@ -458,10 +467,23 @@ namespace InstagramClone.Controllers
         [HttpGet]
         public IActionResult SearchUsers(string term)
         {
+            if (string.IsNullOrWhiteSpace(term))
+                return Json(Array.Empty<object>());
+
+            var normalizedTerm = term.Trim();
+
             var users = _userManager.Users
-                .Where(u => u.UserName != null && u.UserName.Contains(term))
+                .Where(u => u.UserName != null && u.UserName.Contains(normalizedTerm))
                 .Take(10)
+                .Select(u => new
+                {
+                    u.Id,
+                    u.UserName,
+                    u.FullName,
+                    u.ProfilePictureUrl
+                })
                 .ToList();
+
             return Json(users);
         }
     }
