@@ -328,7 +328,7 @@ namespace InstagramClone.Controllers
             {
                 result = await _userManager.ChangePasswordAsync(
                 user,
-                model.CurrentPassword,
+                model.CurrentPassword!,
                 model.NewPassword
             );
             }

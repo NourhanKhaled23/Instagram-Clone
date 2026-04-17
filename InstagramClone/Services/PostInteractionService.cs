@@ -124,7 +124,7 @@ public class PostInteractionService : IPostInteractionService
         await _unitOfWork.CompleteAsync();
         
         // Reload to include User for the controller response
-        return await _unitOfWork.Comments.FirstOrDefaultAsync(c => c.Id == comment.Id, includes: new[] { "User" });
+        return (await _unitOfWork.Comments.FirstOrDefaultAsync(c => c.Id == comment.Id, includes: new[] { "User" }))!;
     }
 
     public async Task<bool> DeleteCommentAsync(int commentId, string userId)
