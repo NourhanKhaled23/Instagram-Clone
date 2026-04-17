@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+
 namespace InstagramClone.Services;
 
 public class PostInteractionService : IPostInteractionService
@@ -11,6 +14,16 @@ public class PostInteractionService : IPostInteractionService
 
     public async Task<(bool liked, int count)> ToggleLikeAsync(int postId, string userId)
     {
+        var post = await _unitOfWork.Posts.GetByIdAsync(postId);
+        if (post == null) throw new Exception("Post not found");
+
+        // Check if blocked
+        var isBlocked = await _unitOfWork.Blocks.AnyAsync(b => 
+            (b.BlockerId == post.UserId && b.BlockedId == userId) || 
+            (b.BlockerId == userId && b.BlockedId == post.UserId));
+
+        if (isBlocked) throw new InvalidOperationException("Action blocked.");
+
         // 1. Check for existing like
         var existingLike = await _unitOfWork.Likes
             .FirstOrDefaultAsync(l => l.PostId == postId && l.UserId == userId);
@@ -34,9 +47,6 @@ public class PostInteractionService : IPostInteractionService
         }
 
         // 2. LIKE Logic
-        var post = await _unitOfWork.Posts.GetByIdAsync(postId);
-        if (post == null) throw new Exception("Post not found");
-
         try 
         {
             var like = new Like
@@ -77,6 +87,16 @@ public class PostInteractionService : IPostInteractionService
 
     public async Task<Comment> AddCommentAsync(int postId, string userId, string content)
     {
+        var post = await _unitOfWork.Posts.GetByIdAsync(postId);
+        if (post == null) throw new Exception("Post not found");
+
+        // Check if blocked
+        var isBlocked = await _unitOfWork.Blocks.AnyAsync(b => 
+            (b.BlockerId == post.UserId && b.BlockedId == userId) || 
+            (b.BlockerId == userId && b.BlockedId == post.UserId));
+
+        if (isBlocked) throw new InvalidOperationException("Action blocked.");
+
         var comment = new Comment
         {
             PostId = postId,
@@ -88,8 +108,7 @@ public class PostInteractionService : IPostInteractionService
         await _unitOfWork.Comments.AddAsync(comment);
 
         // Notify post owner
-        var post = await _unitOfWork.Posts.GetByIdAsync(postId);
-        if (post != null && post.UserId != userId)
+        if (post.UserId != userId)
         {
             await _unitOfWork.Notifications.AddAsync(new Notification
             {

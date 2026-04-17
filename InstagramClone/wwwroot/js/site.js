@@ -376,7 +376,117 @@ document.addEventListener('DOMContentLoaded', function () {
                 saveBtn.disabled = false;
             }
         }
+
+        const followBtn = e.target.closest('.js-follow-btn');
+        if (followBtn) {
+            const userId = followBtn.getAttribute('data-user-id');
+            if (!userId) return;
+
+            followBtn.disabled = true;
+            try {
+                const response = await fetch('/Follow/ToggleFollow', {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': getCsrfToken()
+                    },
+                    body: `userId=${encodeURIComponent(userId)}`
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const isFollowingNow = data.isFollowing;
+                    
+                    // Handle Profile Page Button
+                    if (followBtn.classList.contains('profile-btn')) {
+                        followBtn.textContent = isFollowingNow ? "Unfollow" : "Follow";
+                        followBtn.classList.toggle('profile-btn-secondary', isFollowingNow);
+                        followBtn.classList.toggle('profile-btn-primary', !isFollowingNow);
+                    }
+                    
+                    // Handle Sidebar/Generic Button
+                    if (followBtn.classList.contains('btn-follow-link')) {
+                        followBtn.textContent = isFollowingNow ? "Following" : "Follow";
+                        followBtn.classList.toggle('following', isFollowingNow);
+                    }
+
+                    const followersCount = document.querySelector('.js-followers-count');
+                    const followingCount = document.querySelector('.js-following-count');
+                    
+                    if (followersCount && data.targetFollowerCount !== undefined) {
+                        followersCount.textContent = data.targetFollowerCount;
+                    }
+                    if (followingCount && data.targetFollowingCount !== undefined) {
+                        followingCount.textContent = data.targetFollowingCount;
+                    }
+                }
+            } catch (error) {
+                console.error("Follow error:", error);
+            } finally {
+                followBtn.disabled = false;
+            }
+        }
+
+        const blockBtn = e.target.closest('.js-block-btn');
+        if (blockBtn) {
+            const userId = blockBtn.getAttribute('data-user-id');
+            const username = blockBtn.getAttribute('data-username');
+            const isBlocked = blockBtn.getAttribute('data-is-blocked') === 'true';
+
+            showConfirmModal({
+                title: isBlocked ? `Unblock ${username}?` : `Block ${username}?`,
+                text: isBlocked 
+                    ? `They will be able to see your profile and posts on Instagram. Instagram won't let them know you unblocked them.` 
+                    : `They won't be able to find your profile, posts or story on Instagram. Instagram won't let them know you blocked them.`,
+                confirmText: isBlocked ? 'Unblock' : 'Block',
+                onConfirm: async () => {
+                    try {
+                        const response = await fetch('/Block/ToggleBlock', {
+                            method: 'POST',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                                'RequestVerificationToken': getCsrfToken()
+                            },
+                            body: `userId=${encodeURIComponent(userId)}`
+                        });
+
+                        if (response.ok) {
+                            window.location.reload(); // Reload for now to apply content filtering
+                        }
+                    } catch (error) {
+                        console.error("Block error:", error);
+                    }
+                }
+            });
+        }
     });
+
+    // --- Suggested Users Refresh ---
+    const refreshBtn = document.querySelector('.js-refresh-suggestions');
+    const suggestionsContainer = document.getElementById('suggestions-container');
+
+    if (refreshBtn && suggestionsContainer) {
+        refreshBtn.addEventListener('click', async () => {
+            const icon = refreshBtn.querySelector('i');
+            icon.classList.add('bi-spin'); // Optional: add rotation animation
+            refreshBtn.disabled = true;
+
+            try {
+                const response = await fetch('/Follow/GetSuggestions');
+                if (response.ok) {
+                    const html = await response.text();
+                    suggestionsContainer.innerHTML = html;
+                }
+            } catch (error) {
+                console.error("Refresh suggestions error:", error);
+            } finally {
+                icon.classList.remove('bi-spin');
+                refreshBtn.disabled = false;
+            }
+        });
+    }
 
     document.addEventListener('keydown', (e) => {
         if (e.target.classList.contains('js-comment-input') && e.key === 'Enter') {

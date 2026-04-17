@@ -1,0 +1,18 @@
+@model ProfileViewModel
+
+<div class="dropdown">
+    <button type="button" class="btn profile-btn profile-btn-icon dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More options">...</button>
+    <ul class="dropdown-menu dropdown-menu-end profile-more-menu shadow-sm">
+        <li>
+            <button type="button" class="dropdown-item text-danger fw-600 js-block-btn" 
+                    data-user-id="@Model.UserId"
+                    data-username="@Model.UserName"
+                    data-is-blocked="@Model.IsBlockedByCurrentUser.ToString().ToLower()">
+                @(Model.IsBlockedByCurrentUser ? "Unblock" : "Block")
+            </button>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li><button type="button" class="dropdown-item">Report</button></li>
+        <li><button type="button" class="dropdown-item" data-bs-dismiss="modal">Cancel</button></li>
+    </ul>
+</div>

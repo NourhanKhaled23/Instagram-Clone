@@ -8,7 +8,20 @@ public class HomeController(
     {
         var currentUserId = userManager.GetUserId(User);
 
-        var posts = await context.Posts
+        var postsQuery = context.Posts.AsQueryable();
+
+        if (currentUserId != null)
+        {
+            // Get users blocked by current user and users who blocked current user
+            var blockedUserIds = await context.Blocks
+                .Where(b => b.BlockerId == currentUserId || b.BlockedId == currentUserId)
+                .Select(b => b.BlockerId == currentUserId ? b.BlockedId : b.BlockerId)
+                .ToListAsync();
+
+            postsQuery = postsQuery.Where(p => !blockedUserIds.Contains(p.UserId));
+        }
+
+        var posts = await postsQuery
             .Include(p => p.User)
             .Include(p => p.Likes)
             .Include(p => p.Comments)
@@ -65,7 +78,19 @@ public class HomeController(
                             .ToList()
                     };
                 })
-                .ToList()
+                .ToList(),
+            SuggestedUsers = await context.Users
+                .Where(u => u.Id != currentUserId)
+                .OrderBy(u => Guid.NewGuid()) // Randomish selection
+                .Take(5)
+                .Select(u => new SuggestedUserViewModel
+                {
+                    UserId = u.Id,
+                    UserName = u.UserName ?? "user",
+                    FullName = u.FullName,
+                    ProfilePictureUrl = u.ProfilePictureUrl
+                })
+                .ToListAsync()
         };
 
         return View(feedModel);

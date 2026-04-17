@@ -19,7 +19,14 @@ public class ApplicationUser : IdentityUser
     // Users who follow this user
     public ICollection<Follow> Followers { get; set; } = new List<Follow>();
 
+    // Users this user has blocked
+    public ICollection<Block> BlockedUsers { get; set; } = new List<Block>();
+
+    // Users who have blocked this user
+    public ICollection<Block> BlockedBy { get; set; } = new List<Block>();
+
     // Visit counter Navigation properties
-    public ICollection<ProfileVisit> VisitsMade { get; set; }
-    public ICollection<ProfileVisit> VisitsReceived { get; set; }
+    public ICollection<ProfileVisit> VisitsMade { get; set; } = new List<ProfileVisit>();
+    public ICollection<ProfileVisit> VisitsReceived { get; set; } = new List<ProfileVisit>();
 }
+

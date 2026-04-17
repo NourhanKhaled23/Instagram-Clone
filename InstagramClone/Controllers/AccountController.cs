@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using InstagramClone.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -16,9 +16,10 @@ namespace InstagramClone.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly IBlockService _blockService;
         private readonly IUnitOfWork _unit;
 
-        public AccountController(Interfaces.IEmailSender emailSender,IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment, IUnitOfWork unit)
+        public AccountController(Interfaces.IEmailSender emailSender,IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment, IBlockService blockService, IUnitOfWork unit)
         {
             _emailSender = emailSender;
             _mediaService = mediaService;
@@ -27,6 +28,7 @@ namespace InstagramClone.Controllers
             _userManager = userManager1;
             _signInManager = signInManager;
             _webHostEnvironment = webHostEnvironment;
+            _blockService = blockService;
             _unit = unit;
         }
         [HttpGet]
@@ -174,46 +176,54 @@ namespace InstagramClone.Controllers
 
         [HttpGet]
         [Authorize]
-        public async Task<IActionResult> Profile(string id)
+        [Route("Account/Profile/{username?}")]
+        public async Task<IActionResult> Profile(string? username)
         {
-            if (id == null)
-                return NotFound();
+            var currentUserId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+            var targetUserName = string.IsNullOrWhiteSpace(username) ? User.Identity?.Name : username;
+
             var user = await _context.Users
                                     .Include(u => u.Posts)
                                     .Include(u => u.Followers)
                                     .Include(u => u.Following)
-                                    .FirstOrDefaultAsync(u => u.Id == id);
+                                    .FirstOrDefaultAsync(u => u.UserName == targetUserName || u.Id == username);
 
             if (user == null)
                 return NotFound();
+
             var vm = _mapper.Map<ProfileViewModel>(user);
-            var userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
-            var exist = await _unit.ProfileVisits.FirstOrDefaultAsync((p)=>p.ProfileId == id && p.VisitorId == userId);
-            if(exist == null)
+            vm.UserId = user.Id;
+            vm.FollowersCount = user.Followers.Count;
+            vm.FollowingCount = user.Following.Count;
+            vm.PostsCount = user.Posts.Count;
+            
+            if (currentUserId != null && currentUserId != user.Id)
             {
-                await _unit.ProfileVisits.AddAsync(new ProfileVisit() { ProfileId=id, VisitorId=userId, VisitedAt=DateTime.Now});
-                await _unit.CompleteAsync();
+                vm.IsFollowingByCurrentUser = user.Followers.Any(f => f.FollowerId == currentUserId);
+                vm.IsBlockedByCurrentUser = await _blockService.IsBlockedAsync(currentUserId, user.Id);
+                
+                // For the "User unavailable" text, check specifically if the target user blocked the current user
+                var blockedByList = await _context.Blocks.AnyAsync(b => b.BlockerId == user.Id && b.BlockedId == currentUserId);
+                vm.HasBlockedCurrentUser = blockedByList;
+
+                // Visitor Tracking
+                var exist = await _unit.ProfileVisits.FirstOrDefaultAsync((p)=>p.ProfileId == user.Id && p.VisitorId == currentUserId);
+                if(exist == null)
+                {
+                    await _unit.ProfileVisits.AddAsync(new ProfileVisit() { ProfileId=user.Id, VisitorId=currentUserId, VisitedAt=DateTime.Now});
+                    await _unit.CompleteAsync();
+                }
             }
+
             ViewBag.NumOfVisitors = await _unit.ProfileVisits.CountAsync(x=>true);
-            return View(vm);
+            return View("Profile",vm);
         }
 
         [HttpGet]
         [Authorize]
         public async Task<IActionResult> MyProfile()
         {
-            var userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value; 
-            var user = await _context.Users
-                                    .Include(u => u.Posts)
-                                    .Include(u => u.Followers)
-                                    .Include(u => u.Following)
-                                    .FirstOrDefaultAsync(u => u.Id == userId);
-
-            if (user == null)
-                return NotFound();
-            var vm = _mapper.Map<ProfileViewModel>(user);
-
-            return View("Profile",vm);
+            return await Profile(null);
         }
 
         [HttpGet]
@@ -424,12 +434,31 @@ namespace InstagramClone.Controllers
 
         [HttpGet]
         public IActionResult ResetPasswordConfirmation() => View();
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> BlockedUsers()
+        {
+            var userId = _userManager.GetUserId(User);
+            if (userId == null) return Unauthorized();
+
+            var blockedUsers = await _blockService.GetBlockedUsersAsync(userId);
+            
+            var vm = blockedUsers.Select(u => new BlockedUserViewModel
+            {
+                UserId = u.Id,
+                UserName = u.UserName ?? "user",
+                FullName = u.FullName,
+                ProfilePictureUrl = u.ProfilePictureUrl
+            }).ToList();
+
+            return View(vm);
+        }
 
         [HttpGet]
         public IActionResult SearchUsers(string term)
         {
             var users = _userManager.Users
-                .Where(u => u.UserName.Contains(term))
+                .Where(u => u.UserName != null && u.UserName.Contains(term))
                 .Take(10)
                 .ToList();
             return Json(users);

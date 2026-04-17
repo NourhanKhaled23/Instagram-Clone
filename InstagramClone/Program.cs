@@ -11,6 +11,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<IPostInteractionService, PostInteractionService>();
+builder.Services.AddScoped<IFollowService, FollowService>();
+builder.Services.AddScoped<IBlockService, BlockService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddSignalR();
 builder.Services.AddAutoMapper(opt=>opt.AddProfile<AccountProfile>());
