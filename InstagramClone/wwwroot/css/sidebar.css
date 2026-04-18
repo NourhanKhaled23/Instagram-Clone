@@ -1,0 +1,232 @@
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-collapsed-width);
+  padding: 24px 14px 24px 20px;
+  background: var(--shell-surface);
+  border-right: 1px solid var(--shell-border);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  z-index: 20;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: var(--font-family-system-prism);
+  transition: width 180ms ease;
+}
+
+.search-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.search-item:hover {
+  background-color: #f5f5f5;
+}
+
+.search-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 10px;
+}
+
+.search-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-username {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.search-fullname {
+  font-size: 13px;
+  color: gray;
+}
+
+.sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 12px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--shell-muted);
+  transition: all 0.2s ease;
+}
+
+.sidebar-link:hover {
+  background: var(--shell-hover);
+  color: var(--shell-text);
+}
+
+.sidebar-link.active {
+  font-weight: 600;
+  color: var(--shell-text);
+}
+
+.sidebar-link.active .sidebar-icon svg {
+  fill: currentColor;
+}
+
+.sidebar-label {
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.sidebar-icon {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-icon svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.sidebar-avatar-image {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  object-fit: cover;
+  display: block;
+}
+
+.sidebar-link-more {
+  margin-top: auto;
+}
+
+.sidebar-meta-link {
+  color: var(--shell-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.app-content {
+  margin-left: var(--sidebar-collapsed-width);
+  min-height: 100vh;
+  padding: 32px;
+  transition: margin-left 180ms ease;
+}
+
+.app-content a {
+  color: inherit;
+}
+
+.app-content a:hover {
+  color: inherit;
+}
+
+@media (max-width: 1199.98px) {
+  .sidebar {
+    width: var(--sidebar-collapsed-width);
+    padding-inline: 10px;
+  }
+
+  .sidebar-label {
+    opacity: 0;
+  }
+
+  .sidebar-link {
+    justify-content: center;
+    padding-inline: 0;
+    gap: 0;
+  }
+
+  .app-content {
+    margin-left: var(--sidebar-collapsed-width);
+  }
+}
+
+@media (min-width: 1200px) {
+  .sidebar:hover,
+  .sidebar:focus-within {
+    width: var(--sidebar-width);
+  }
+
+  .sidebar:hover .sidebar-label,
+  .sidebar:focus-within .sidebar-label {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .sidebar:hover ~ .app-content,
+  .sidebar:focus-within ~ .app-content {
+    margin-left: var(--sidebar-width);
+  }
+
+  .sidebar:hover .sidebar-link,
+  .sidebar:focus-within .sidebar-link {
+    justify-content: flex-start;
+    padding-inline: 12px;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .sidebar {
+    width: 72px;
+    padding: 16px 8px;
+  }
+
+  .sidebar-link {
+    border-radius: 18px;
+  }
+
+  .app-content {
+    margin-left: 72px;
+    padding: 20px 16px;
+  }
+}
+
+.sidebar-link.dropdown-toggle::after {
+  display: none;
+}
+
+.sidebar-more-menu {
+  min-width: 220px;
+  margin-left: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--shell-border);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+  padding: 8px;
+}
+
+.sidebar-more-menu .dropdown-item {
+  border-radius: 10px;
+  font-size: 0.95rem;
+  color: var(--shell-text);
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-more-menu .dropdown-item:hover,
+.sidebar-more-menu .dropdown-item:focus {
+  background: var(--shell-hover);
+}
