@@ -1,0 +1,45 @@
+.post-create-card {
+  max-width: 980px;
+}
+
+.post-create-preview-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.post-media-preview-frame {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 4 / 5;
+  border: 1px solid #dbdbdb;
+  border-radius: 14px;
+  background: #101010;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover-preview,
+.video-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cropper-container,
+.cropper-wrap-box,
+.cropper-canvas,
+.cropper-drag-box,
+.cropper-crop-box {
+  border-radius: 14px;
+}
+
+@media (max-width: 991.98px) {
+  .post-media-preview-frame {
+    max-width: 360px;
+    margin-top: 8px;
+  }
+}
