@@ -196,13 +196,20 @@ namespace InstagramClone.Controllers
 
             var vm = _mapper.Map<ProfileViewModel>(user);
             vm.UserId = user.Id;
+            vm.IsPrivate = user.IsPrivate;
             vm.FollowersCount = user.Followers.Count;
             vm.FollowingCount = user.Following.Count;
             vm.PostsCount = user.Posts.Count;
 
-            if (currentUserId != null && currentUserId != user.Id)
+            var isOwner = currentUserId == user.Id;
+
+            if (!string.IsNullOrEmpty(currentUserId) && !isOwner)
             {
                 vm.IsFollowingByCurrentUser = user.Followers.Any(f => f.FollowerId == currentUserId);
+                vm.IsFollowedByCurrentUser = user.Following.Any(f => f.FollowingId == currentUserId);
+                vm.HasPendingRequest = await _unit.FollowRequests
+                    .AnyAsync(fr => fr.SenderId == currentUserId && fr.ReceiverId == user.Id);
+
                 vm.IsBlockedByCurrentUser = await _blockService.IsBlockedAsync(currentUserId, user.Id);
 
                 // For the "User unavailable" text, check specifically if the target user blocked the current user
@@ -216,6 +223,13 @@ namespace InstagramClone.Controllers
                     await _unit.ProfileVisits.AddAsync(new ProfileVisit() { ProfileId = user.Id, VisitorId = currentUserId, VisitedAt = DateTime.UtcNow });
                     await _unit.CompleteAsync();
                 }
+            }
+
+            var canViewPrivateContent = !user.IsPrivate || isOwner || vm.IsFollowingByCurrentUser;
+            if (!canViewPrivateContent)
+            {
+                vm.Posts = [];
+                vm.Reels = [];
             }
 
             return View("Profile", vm);

@@ -6,6 +6,8 @@
     var profileInitial = string.IsNullOrWhiteSpace(Model.UserName)
         ? "U"
         : Model.UserName[..1].ToUpperInvariant();
+    var isOwner = User.Identity?.Name == Model.UserName;
+    var canViewPrivateContent = !Model.IsPrivate || isOwner || Model.IsFollowingByCurrentUser;
 }
 
 <div class="container profile-shell">
@@ -30,8 +32,16 @@
             <div class="profile-summary">
                 <div class="profile-topbar">
                     <div>
-                        <h1 class="profile-username">@Model.UserName</h1>
-                        @if (!string.IsNullOrEmpty(Model.FullName))
+                        <div class="d-flex align-items-center gap-2">
+                            <h1 class="profile-username mb-0">@Model.UserName</h1>
+                            @if (Model.IsPrivate)
+                            {
+                                <span class="badge bg-secondary" title="This account is private">
+                                    <i class="bi bi-lock-fill"></i> Private
+                                </span>
+                            }
+                        </div>
+                        @if (canViewPrivateContent && !string.IsNullOrEmpty(Model.FullName))
                         {
                             <p class="profile-fullname mb-0">@Model.FullName</p>
                         }
@@ -42,109 +52,111 @@
                             <a class="btn profile-btn profile-btn-primary" asp-action="EditProfile" asp-controller="Account">Edit profile</a>
                             @await Html.PartialAsync("_ProfileSettingsDropdown")
                         }
-                        else if (Model.IsBlockedByCurrentUser)
+                        else if (Model.HasBlockedCurrentUser)
                         {
-                            <button class="btn profile-btn profile-btn-primary js-block-btn"
-                                    data-user-id="@Model.UserId"
-                                    data-username="@Model.UserName"
-                                    data-is-blocked="true">
-                                Unblock
+                            <button class="btn profile-btn profile-btn-secondary" disabled>
+                                Blocked
                             </button>
-                            @await Html.PartialAsync("_UserProfileActionsDropdown", Model)
                         }
-                        else if (!Model.HasBlockedCurrentUser)
+                        else
                         {
-                            <button class="btn profile-btn js-follow-btn @(Model.IsFollowingByCurrentUser ? "profile-btn-secondary" : "profile-btn-primary")"
-                                    data-user-id="@Model.UserId">
-                                @(Model.IsFollowingByCurrentUser ? "Unfollow" : "Follow")
-                            </button>
+                            @await Html.PartialAsync("_FollowButton", Model)
                             <button type="button" class="btn profile-btn profile-btn-secondary">Message</button>
                             @await Html.PartialAsync("_UserProfileActionsDropdown", Model)
                         }
                     </div>
                 </div>
 
-                <div class="profile-stats d-flex align-items-center flex-wrap gap-3 mt-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="profile-stat d-flex align-items-baseline gap-1">
-                            <span class="profile-stat-value fw-semibold">@Model.PostsCount</span>
-                            <span class="profile-stat-label text-secondary small">posts</span>
+                @if (canViewPrivateContent)
+                {
+                    <div class="profile-stats d-flex align-items-center flex-wrap gap-3 mt-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="profile-stat d-flex align-items-baseline gap-1">
+                                <span class="profile-stat-value fw-semibold">@Model.PostsCount</span>
+                                <span class="profile-stat-label text-secondary small">posts</span>
+                            </div>
+
+                            <div class="vr opacity-25"></div>
+
+                            <div class="profile-stat d-flex align-items-baseline gap-1">
+                                <span class="profile-stat-value fw-semibold js-followers-count">@Model.FollowersCount</span>
+                                <span class="profile-stat-label text-secondary small">followers</span>
+                            </div>
+
+                            <div class="vr opacity-25"></div>
+
+                            <div class="profile-stat d-flex align-items-baseline gap-1">
+                                <span class="profile-stat-value fw-semibold js-following-count">@Model.FollowingCount</span>
+                                <span class="profile-stat-label text-secondary small">following</span>
+                            </div>
                         </div>
 
-                        <div class="vr opacity-25"></div>
-
-                        <div class="profile-stat d-flex align-items-baseline gap-1">
-                            <span class="profile-stat-value fw-semibold js-followers-count">@Model.FollowersCount</span>
-                            <span class="profile-stat-label text-secondary small">followers</span>
-                        </div>
-
-                        <div class="vr opacity-25"></div>
-
-                        <div class="profile-stat d-flex align-items-baseline gap-1">
-                            <span class="profile-stat-value fw-semibold js-following-count">@Model.FollowingCount</span>
-                            <span class="profile-stat-label text-secondary small">following</span>
-                        </div>
+                        @if (User.Identity?.Name == Model.UserName)
+                        {
+                            <span class="text-secondary small ms-md-3">
+                                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="me-1 mb-1">
+                                    <path d="M1 10 L4 6 L7 8 L10 4 L13 2" />
+                                    <path d="M1 13h12" />
+                                </svg>
+                                <strong class="text-dark fw-semibold">@ViewBag.NumOfVisitors</strong> profile views
+                            </span>
+                        }
                     </div>
-
-                    @if (User.Identity?.Name == Model.UserName)
-                    {
-                        <span class="text-secondary small ms-md-3">
-                            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="me-1 mb-1">
-                                <path d="M1 10 L4 6 L7 8 L10 4 L13 2" />
-                                <path d="M1 13h12" />
-                            </svg>
-                            <strong class="text-dark fw-semibold">@ViewBag.NumOfVisitors</strong> profile views
-                        </span>
-                    }
-                </div>
+                }
 
                 
 
-                <div class="profile-bio">
-                    @if (!string.IsNullOrEmpty(Model.Bio))
-                    {
-                        <p class="profile-bio-text mb-1">@Model.Bio</p>
-                    }
-                    <p class="profile-bio-meta mb-0">Joined @Model.CreatedAt.ToString("MMMM yyyy")</p>
-                </div>
+                @if (canViewPrivateContent)
+                {
+                    <div class="profile-bio">
+                        @if (!string.IsNullOrEmpty(Model.Bio))
+                        {
+                            <p class="profile-bio-text mb-1">@Model.Bio</p>
+                        }
+                        <p class="profile-bio-meta mb-0">Joined @Model.CreatedAt.ToString("MMMM yyyy")</p>
+                    </div>
+                }
             </div>
         </div>
     </section>
 
-    <section class="profile-highlights" aria-label="Story highlights">
-        <div class="profile-highlight-item">
-            <div class="profile-highlight-ring">
-                <span class="profile-highlight-avatar" aria-hidden="true">
-                    <i class="bi bi-plus-lg"></i>
-                </span>
+    @if (canViewPrivateContent)
+    {
+        <section class="profile-highlights" aria-label="Story highlights">
+            <div class="profile-highlight-item">
+                <div class="profile-highlight-ring">
+                    <span class="profile-highlight-avatar" aria-hidden="true">
+                        <i class="bi bi-plus-lg"></i>
+                    </span>
+                </div>
+                <span class="profile-highlight-label">New</span>
             </div>
-            <span class="profile-highlight-label">New</span>
-        </div>
-        <div class="profile-highlight-item">
-            <div class="profile-highlight-ring">
-                <span class="profile-highlight-avatar">@profileInitial</span>
+            <div class="profile-highlight-item">
+                <div class="profile-highlight-ring">
+                    <span class="profile-highlight-avatar">@profileInitial</span>
+                </div>
+                <span class="profile-highlight-label">About</span>
             </div>
-            <span class="profile-highlight-label">About</span>
-        </div>
-        <div class="profile-highlight-item">
-            <div class="profile-highlight-ring">
-                <span class="profile-highlight-avatar">L</span>
+            <div class="profile-highlight-item">
+                <div class="profile-highlight-ring">
+                    <span class="profile-highlight-avatar">L</span>
+                </div>
+                <span class="profile-highlight-label">Likes</span>
             </div>
-            <span class="profile-highlight-label">Likes</span>
-        </div>
-        <div class="profile-highlight-item">
-            <div class="profile-highlight-ring">
-                <span class="profile-highlight-avatar">S</span>
+            <div class="profile-highlight-item">
+                <div class="profile-highlight-ring">
+                    <span class="profile-highlight-avatar">S</span>
+                </div>
+                <span class="profile-highlight-label">Saved</span>
             </div>
-            <span class="profile-highlight-label">Saved</span>
-        </div>
-        <div class="profile-highlight-item">
-            <div class="profile-highlight-ring">
-                <span class="profile-highlight-avatar">T</span>
+            <div class="profile-highlight-item">
+                <div class="profile-highlight-ring">
+                    <span class="profile-highlight-avatar">T</span>
+                </div>
+                <span class="profile-highlight-label">Trips</span>
             </div>
-            <span class="profile-highlight-label">Trips</span>
-        </div>
-    </section>
+        </section>
+    }
 
     @if (Model.HasBlockedCurrentUser)
     {
@@ -159,6 +171,14 @@
             <i class="bi bi-person-x d-block mb-3" style="font-size: 3rem; color: #dbdbdb;"></i>
             <h4 class="fw-bold">You've blocked this user</h4>
             <p class="text-secondary">Unblock them to see their posts and stories.</p>
+        </div>
+    }
+    else if (!canViewPrivateContent)
+    {
+        <div class="text-center py-5 border-top mt-4">
+            <i class="bi bi-lock-fill d-block mb-3" style="font-size: 3rem; color: #dbdbdb;"></i>
+            <h4 class="fw-bold">This account is private</h4>
+            <p class="text-secondary mb-0">Follow this account to see posts, followers, and following.</p>
         </div>
     }
     else
