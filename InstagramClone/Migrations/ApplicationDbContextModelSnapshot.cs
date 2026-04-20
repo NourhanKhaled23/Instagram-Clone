@@ -17,7 +17,7 @@ namespace InstagramClone.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.6")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -54,6 +54,9 @@ namespace InstagramClone.Migrations
 
                     b.Property<string>("Gender")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsPrivate")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -115,6 +118,7 @@ namespace InstagramClone.Migrations
                             Email = "john@example.com",
                             EmailConfirmed = false,
                             FullName = "John Doe",
+                            IsPrivate = false,
                             LockoutEnabled = false,
                             NormalizedEmail = "JOHN@EXAMPLE.COM",
                             NormalizedUserName = "JOHN_DOE",
@@ -134,6 +138,7 @@ namespace InstagramClone.Migrations
                             Email = "jane@example.com",
                             EmailConfirmed = false,
                             FullName = "Jane Smith",
+                            IsPrivate = false,
                             LockoutEnabled = false,
                             NormalizedEmail = "JANE@EXAMPLE.COM",
                             NormalizedUserName = "JANE_SMITH",
@@ -153,6 +158,7 @@ namespace InstagramClone.Migrations
                             Email = "alex@example.com",
                             EmailConfirmed = false,
                             FullName = "Alex Creative",
+                            IsPrivate = false,
                             LockoutEnabled = false,
                             NormalizedEmail = "ALEX@EXAMPLE.COM",
                             NormalizedUserName = "ALEX_CREATIVE",
@@ -359,6 +365,37 @@ namespace InstagramClone.Migrations
                             FollowerId = "user-3",
                             FollowingId = "user-2"
                         });
+                });
+
+            modelBuilder.Entity("InstagramClone.Models.FollowRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReceiverId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReceiverId");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("SenderId", "ReceiverId")
+                        .IsUnique();
+
+                    b.ToTable("FollowRequests");
                 });
 
             modelBuilder.Entity("InstagramClone.Models.Like", b =>
@@ -808,6 +845,25 @@ namespace InstagramClone.Migrations
                     b.Navigation("Following");
                 });
 
+            modelBuilder.Entity("InstagramClone.Models.FollowRequest", b =>
+                {
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "Receiver")
+                        .WithMany("ReceivedFollowRequests")
+                        .HasForeignKey("ReceiverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "Sender")
+                        .WithMany("SentFollowRequests")
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Receiver");
+
+                    b.Navigation("Sender");
+                });
+
             modelBuilder.Entity("InstagramClone.Models.Like", b =>
                 {
                     b.HasOne("InstagramClone.Models.Post", "Post")
@@ -948,6 +1004,10 @@ namespace InstagramClone.Migrations
                     b.Navigation("Likes");
 
                     b.Navigation("Posts");
+
+                    b.Navigation("ReceivedFollowRequests");
+
+                    b.Navigation("SentFollowRequests");
 
                     b.Navigation("VisitsMade");
 
