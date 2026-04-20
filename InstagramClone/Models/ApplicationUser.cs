@@ -6,6 +6,7 @@ public class ApplicationUser : IdentityUser
     public string? Bio { get; set; }
     public string? ProfilePictureUrl { get; set; }
     public string? Gender { get; set; }
+    public bool IsPrivate { get; set; } = false;
     public DateTime CreatedAt { get; set; }
 
     // Navigation properties
@@ -24,6 +25,12 @@ public class ApplicationUser : IdentityUser
 
     // Users who have blocked this user
     public ICollection<Block> BlockedBy { get; set; } = new List<Block>();
+
+    // Follow requests sent by this user
+    public ICollection<FollowRequest> SentFollowRequests { get; set; } = new List<FollowRequest>();
+
+    // Follow requests received by this user
+    public ICollection<FollowRequest> ReceivedFollowRequests { get; set; } = new List<FollowRequest>();
 
     // Visit counter Navigation properties
     public ICollection<ProfileVisit> VisitsMade { get; set; } = new List<ProfileVisit>();

@@ -12,10 +12,16 @@ namespace InstagramClone.ViewModels.Account
         public int PostsCount { get; set; }
         public int FollowersCount { get; set; }
         public int FollowingCount { get; set; }
+
+        // Follow status properties
         public bool IsFollowingByCurrentUser { get; set; }
+        public bool IsFollowedByCurrentUser { get; set; }
+        public bool HasPendingRequest { get; set; }
+        public bool IsPrivate { get; set; }
+        
+        // Block properties
         public bool IsBlockedByCurrentUser { get; set; }
         public bool HasBlockedCurrentUser { get; set; }
-
 
         public List<ProfilePostItemViewModel> Posts { get; set; } = [];
         public List<ProfilePostItemViewModel> Reels { get; set; } = [];

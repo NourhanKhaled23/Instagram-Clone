@@ -14,6 +14,30 @@ public class NotificationController(
         var userId = userManager.GetUserId(User);
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
+        var followingList = await unitOfWork.Follows.FindAsync(f => f.FollowerId == userId);
+        var followingIds = followingList.Select(f => f.FollowingId).ToHashSet();
+
+        var followersList = await unitOfWork.Follows.FindAsync(f => f.FollowingId == userId);
+        var followerIds = followersList.Select(f => f.FollowerId).ToHashSet();
+
+        var pendingRequestsList = await unitOfWork.FollowRequests.FindAsync(
+            fr => fr.ReceiverId == userId,
+            ["Sender"]
+        );
+
+        var pendingRequests = pendingRequestsList
+            .OrderByDescending(fr => fr.CreatedAt)
+            .Select(fr => new NotificationFollowRequestItemViewModel
+            {
+                Id = fr.Id,
+                SenderId = fr.SenderId,
+                SenderUserName = fr.Sender?.UserName ?? "user",
+                SenderFullName = fr.Sender?.FullName,
+                SenderProfilePictureUrl = fr.Sender?.ProfilePictureUrl,
+                CreatedAtText = GetTimeAgo(fr.CreatedAt)
+            })
+            .ToList();
+
         var notificationsList = await unitOfWork.Notifications.FindAsync(
             n => n.UserId == userId,
             new[] { "Actor", "Post" }
@@ -23,6 +47,7 @@ public class NotificationController(
 
         var viewModel = notifications.Select(n => new NotificationItemViewModel
         {
+            ActorId = n.ActorId,
             ActorProfilePictureUrl = n.Actor?.ProfilePictureUrl,
             ActorUserName = n.Actor?.UserName ?? "Someone",
             ActorInitial = n.Actor?.UserName?[..1].ToUpper() ?? "U",
@@ -30,7 +55,11 @@ public class NotificationController(
             PostId = n.PostId,
             PostThumbnailUrl = n.Post?.MediaUrl ?? "",
             CreatedAtText = GetTimeAgo(n.CreatedAt),
-            IsRead = n.IsRead
+            IsRead = n.IsRead,
+            ShowFollowBack = !string.IsNullOrEmpty(n.ActorId)
+                             && n.ActorId != userId
+                             && followerIds.Contains(n.ActorId)
+                             && !followingIds.Contains(n.ActorId)
         }).ToList();
 
         // Mark all as read when opening the page
@@ -40,7 +69,11 @@ public class NotificationController(
         }
         await unitOfWork.CompleteAsync();
 
-        return View(viewModel);
+        return View(new NotificationPageViewModel
+        {
+            PendingFollowRequests = pendingRequests,
+            Notifications = viewModel
+        });
     }
 
     private static string GetTimeAgo(DateTime dateTime)
