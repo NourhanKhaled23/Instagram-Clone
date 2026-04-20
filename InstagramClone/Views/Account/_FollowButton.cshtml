@@ -1,0 +1,72 @@
+@model ProfileViewModel
+
+@{
+    var isCurrentUser = User.Identity?.Name == Model.UserName;
+    var isBlocked = Model.IsBlockedByCurrentUser || Model.HasBlockedCurrentUser;
+}
+
+@if (isCurrentUser)
+{
+    <!-- Own profile - show edit button -->
+    <a class="btn profile-btn profile-btn-primary" asp-action="EditProfile" asp-controller="Account">
+        Edit profile
+    </a>
+}
+else if (Model.IsBlockedByCurrentUser)
+{
+    <!-- User is blocked by current user -->
+    <button class="btn profile-btn profile-btn-primary js-block-btn"
+            data-user-id="@Model.UserId"
+            data-username="@Model.UserName"
+            data-is-blocked="true">
+        Unblock
+    </button>
+}
+else if (Model.HasBlockedCurrentUser)
+{
+    <!-- Current user is blocked by this user -->
+    <button class="btn profile-btn profile-btn-secondary" disabled>
+        Blocked
+    </button>
+}
+else if (Model.IsFollowingByCurrentUser)
+{
+    <!-- Following - show unfollow button -->
+    <button class="btn profile-btn profile-btn-secondary js-follow-btn"
+            data-user-id="@Model.UserId"
+            data-action="unfollow"
+            title="Click to unfollow">
+        Following
+    </button>
+}
+else if (Model.HasPendingRequest)
+{
+    <!-- Pending follow request to private account -->
+    <button class="btn profile-btn profile-btn-secondary js-follow-btn"
+            data-user-id="@Model.UserId"
+            data-action="cancel-request"
+            disabled
+            title="Your follow request is pending">
+        Requested
+    </button>
+}
+else if (Model.IsFollowedByCurrentUser)
+{
+    <!-- Current user follows this user but not vice versa - show follow back -->
+    <button class="btn profile-btn profile-btn-primary js-follow-btn"
+            data-user-id="@Model.UserId"
+            data-action="follow"
+            title="Follow back">
+        Follow Back
+    </button>
+}
+else
+{
+    <!-- Not following - show follow button -->
+    <button class="btn profile-btn profile-btn-primary js-follow-btn"
+            data-user-id="@Model.UserId"
+            data-action="follow"
+            title="@(Model.IsPrivate ? "Send follow request" : "Follow")">
+        @(Model.IsPrivate ? "Follow" : "Follow")
+    </button>
+}

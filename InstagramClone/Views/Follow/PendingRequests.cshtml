@@ -1,0 +1,165 @@
+@using InstagramClone.Interfaces
+@model List<FollowRequestDto>
+@{
+    ViewData["Title"] = "Follow Requests";
+    Layout = "_Layout";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12 col-md-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h4 class="mb-0">Follow Requests</h4>
+                </div>
+
+                @if (Model == null || Model.Count == 0)
+                {
+                    <div class="card-body text-center py-5">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="text-secondary mb-3">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                        <p class="text-secondary">No pending follow requests</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var request in Model)
+                        {
+                            <div class="list-group-item d-flex align-items-center justify-content-between p-3">
+                                <div class="d-flex align-items-center gap-3 flex-grow-1">
+                                    <!-- Profile Picture -->
+                                    <div class="flex-shrink-0">
+                                        @if (!string.IsNullOrEmpty(request.SenderProfilePicture))
+                                        {
+                                            <img src="@request.SenderProfilePicture"
+                                                 alt="@request.SenderUsername"
+                                                 class="rounded-circle"
+                                                 width="48"
+                                                 height="48"
+                                                 style="object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                                                 style="width: 48px; height: 48px; font-weight: bold;">
+                                                @(request.SenderUsername?.Length > 0 ? request.SenderUsername[0].ToString().ToUpper() : "?")
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <!-- User Info -->
+                                    <div class="flex-grow-1">
+                                        <a href="@Url.Action("Profile", "Account", new { username = request.SenderUsername })"
+                                           class="text-decoration-none">
+                                            <h6 class="mb-0 fw-semibold">@request.SenderUsername</h6>
+                                            @if (!string.IsNullOrEmpty(request.SenderFullName))
+                                            {
+                                                <small class="text-secondary">@request.SenderFullName</small>
+                                            }
+                                        </a>
+                                        <div>
+                                            <small class="text-secondary">
+                                                @request.CreatedAt.ToString("M/d/yyyy h:mm tt")
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Actions -->
+                                <div class="d-flex gap-2 ms-3 flex-shrink-0">
+                                    <button class="btn btn-sm btn-primary js-accept-request"
+                                            data-request-id="@request.Id"
+                                            data-sender-username="@request.SenderUsername">
+                                        Accept
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary js-reject-request"
+                                            data-request-id="@request.Id"
+                                            data-sender-username="@request.SenderUsername">
+                                        Reject
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Accept follow request
+            document.querySelectorAll('.js-accept-request').forEach(btn => {
+                btn.addEventListener('click', async function () {
+                    const requestId = this.getAttribute('data-request-id');
+                    const senderUsername = this.getAttribute('data-sender-username');
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                    try {
+                        const response = await fetch('/Follow/AcceptFollowRequest', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                                'RequestVerificationToken': token
+                            },
+                            body: `followRequestId=${requestId}`
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            alert(`Accepted follow request from ${senderUsername}`);
+                            location.reload();
+                        } else {
+                            alert(`Error: ${data.message}`);
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        alert('An error occurred');
+                    }
+                });
+            });
+
+            // Reject follow request
+            document.querySelectorAll('.js-reject-request').forEach(btn => {
+                btn.addEventListener('click', async function () {
+                    const requestId = this.getAttribute('data-request-id');
+                    const senderUsername = this.getAttribute('data-sender-username');
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                    if (!confirm(`Reject follow request from ${senderUsername}?`)) {
+                        return;
+                    }
+
+                    try {
+                        const response = await fetch('/Follow/RejectFollowRequest', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                                'RequestVerificationToken': token
+                            },
+                            body: `followRequestId=${requestId}`
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            alert(`Rejected follow request from ${senderUsername}`);
+                            location.reload();
+                        } else {
+                            alert(`Error: ${data.message}`);
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        alert('An error occurred');
+                    }
+                });
+            });
+        });
+    </script>
+}
