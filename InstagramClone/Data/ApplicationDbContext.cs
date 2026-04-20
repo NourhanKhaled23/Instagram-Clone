@@ -7,6 +7,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Comment> Comments { get; set; }
     public DbSet<Like> Likes { get; set; }
     public DbSet<Follow> Follows { get; set; }
+    public DbSet<FollowRequest> FollowRequests { get; set; }
     public DbSet<Notification> Notifications { get; set; }
     public DbSet<Block> Blocks { get; set; }
     public DbSet<ProfileVisit> ProfileVisits { get; set; }
