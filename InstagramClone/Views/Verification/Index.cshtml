@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "Get Verified";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+
+            <h2>✅ Verify Your Account</h2>
+            <p class="text-muted">Get your verified badge and stand out on your profile</p>
+
+            <div class="card p-4 mt-3 shadow-sm">
+                <h4>$0.99 <small class="text-muted">/ one time only</small></h4>
+                <ul class="list-unstyled mt-3 text-start">
+                    <li>✅ Verified badge on your profile</li>
+                    <li>✅ More credibility with your followers</li>
+                    <li>✅ Stand out from other accounts</li>
+                </ul>
+
+                <form asp-action="Checkout" asp-controller="Verification" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary w-100 mt-3">
+                        Get Verified Now
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,3 +1,4 @@
+using InstagramClone;
 using InstagramClone.Hubs;
 using InstagramClone.Mapping;
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,12 @@ builder.Services.AddScoped<IFollowService, FollowService>();
 builder.Services.AddScoped<IBlockService, BlockService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddSignalR();
+
+Stripe.StripeConfiguration.ApiKey = builder.Configuration.GetSection("Stripe:SecretKey").Get<string>();
+builder.Services.Configure<StripeSettings>(
+    builder.Configuration.GetSection("Stripe"));
+builder.Services.AddScoped<StripeService>();
+
 builder.Services.AddAutoMapper(opt=>opt.AddProfile<AccountProfile>());
 builder.Services.AddAuthentication().AddGoogle(googleOptions =>
 {

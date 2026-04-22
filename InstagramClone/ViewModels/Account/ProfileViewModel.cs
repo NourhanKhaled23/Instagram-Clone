@@ -12,6 +12,7 @@ namespace InstagramClone.ViewModels.Account
         public int PostsCount { get; set; }
         public int FollowersCount { get; set; }
         public int FollowingCount { get; set; }
+        public bool IsVerified { get; set; }
 
         // Follow status properties
         public bool IsFollowingByCurrentUser { get; set; }

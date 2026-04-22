@@ -8,6 +8,8 @@ public class ApplicationUser : IdentityUser
     public string? Gender { get; set; }
     public bool IsPrivate { get; set; } = false;
     public DateTime CreatedAt { get; set; }
+    public bool IsVerified { get; set; } = false;
+
 
     // Navigation properties
     public ICollection<Post> Posts { get; set; } = new List<Post>();
