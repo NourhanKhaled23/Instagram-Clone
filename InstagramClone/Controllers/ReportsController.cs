@@ -36,5 +36,20 @@ namespace InstagramClone.Controllers
             TempData["ReportSuccess"] = "Report submitted successfully.";
             return RedirectToAction("Index", "Home");
         }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var report = await unit.PostReports.GetByIdAsync(id);
+            if(report == null)
+            {
+                return RedirectToAction("Dashboard", "Admin");
+            }
+            unit.PostReports.Remove(report);
+            await unit.CompleteAsync();
+            TempData["Success"] = "Report deleted successfully";
+            return RedirectToAction("Dashboard", "Admin");
+        }
     }
 }

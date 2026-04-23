@@ -19,6 +19,24 @@
         _ => "badge-other"
     };
 }
+@if (TempData["Success"] != null || TempData["Error"] != null)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const app = window.InstagramCloneApp;
+            if (!app) return;
+
+            @if (TempData["Success"] != null)
+            {
+                        <text>app.showToast("@TempData["Success"]");</text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                        <text>app.showToast("@TempData["Error"]");</text>
+            }
+        });
+    </script>
+}
 
 <style>
     /* Shared Grid Styles */
@@ -290,7 +308,7 @@
                         <span class="r-badge @GetBadgeClass(report.Reason)">@report.Reason</span>
                         <span class="r-count"><i class="bi bi-flag-fill"></i> @report.ReportCount</span>
                         <span class="text-secondary" style="font-size:11px;">@report.CreatedAt.ToString()</span>
-                        <a asp-controller="Post" asp-action="Details" asp-route-id="@report.PostId" class="ig-action-btn">View</a>
+                        <a asp-controller="Post" asp-action="Details" asp-route-id="@report.PostId" class="ig-action-btn">Post</a>
                         <button class="ig-action-btn danger js-delete-report" data-report-id="@report.Id">Delete</button>
                     </div>
                 }
@@ -371,6 +389,7 @@
         // Click Actions (Delete Report / Remove Admin)
         document.addEventListener('click', function (e) {
             const deleteBtn = e.target.closest('.js-delete-report');
+            const deleteAdmin = e.target.closest('.js-remove-admin');
             if (deleteBtn) {
                 const id = deleteBtn.getAttribute('data-report-id');
                 window.InstagramCloneApp.showConfirmModal({
@@ -380,6 +399,22 @@
                     onConfirm: () => {
                         const form = document.createElement('form');
                         form.method = 'POST'; form.action = `/Reports/Delete/${id}`;
+                        const token = document.createElement('input');
+                        token.type = 'hidden'; token.name = '__RequestVerificationToken';
+                        token.value = window.InstagramCloneApp.getCsrfToken();
+                        form.appendChild(token); document.body.appendChild(form); form.submit();
+                    }
+                });
+            }
+            if (deleteAdmin) {
+                const id = deleteAdmin.getAttribute('data-admin-id');
+                window.InstagramCloneApp.showConfirmModal({
+                    title: 'Delete Admin?',
+                    text: 'Confirm deletion of this admin.',
+                    confirmText: 'Delete',
+                    onConfirm: () => {
+                        const form = document.createElement('form');
+                        form.method = 'POST'; form.action = `/Admin/Delete/${id}`;
                         const token = document.createElement('input');
                         token.type = 'hidden'; token.name = '__RequestVerificationToken';
                         token.value = window.InstagramCloneApp.getCsrfToken();
