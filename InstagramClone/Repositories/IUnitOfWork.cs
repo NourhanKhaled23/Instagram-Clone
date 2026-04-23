@@ -1,3 +1,5 @@
+using InstagramClone.Models;
+
 namespace InstagramClone.Repositories;
 
 public interface IUnitOfWork : IDisposable
@@ -11,6 +13,9 @@ public interface IUnitOfWork : IDisposable
     IGenericRepository<Block> Blocks { get; }
     IGenericRepository<ProfileVisit> ProfileVisits { get; }
     IGenericRepository<PostReport> PostReports { get; }
+    IGenericRepository<Story> Stories { get; }
+    IGenericRepository<StoryView> StoryViews { get; }
+    IGenericRepository<StoryReaction> StoryReactions { get; }
     
     Task<int> CompleteAsync();
 }

@@ -12,6 +12,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<IPostInteractionService, PostInteractionService>();
 builder.Services.AddScoped<IFollowService, FollowService>();
+builder.Services.AddScoped<IStoryService, StoryService>();
+builder.Services.AddScoped<IStoryValidator, StoryValidator>();
 builder.Services.AddScoped<IBlockService, BlockService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddSignalR();

@@ -1,0 +1,195 @@
+using InstagramClone.Interfaces;
+using InstagramClone.Models;
+using InstagramClone.Repositories;
+using InstagramClone.ViewModels.Stories;
+using InstagramClone.Utilities;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using System.Text.RegularExpressions;
+
+namespace InstagramClone.Services;
+
+public class StoryService(
+    IUnitOfWork unitOfWork,
+    IWebHostEnvironment environment) : IStoryService
+{
+    private const long MaxFileSize = 5 * 1024 * 1024;
+    private const int DailyLimit = 10;
+    private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png" };
+
+    public async Task<ServiceResult<int>> CreateAsync(string userId, CreateStoryViewModel model)
+    {
+        if (model.StoryType != "image" && model.StoryType != "text")
+            return ServiceResult<int>.Failure("Invalid story type.");
+
+        if (model.StoryType == "image")
+        {
+            var imageResult = await ValidateImageAsync(model.Image);
+            if (!imageResult.IsSuccess) return ServiceResult<int>.Failure(imageResult.Error!);
+        }
+        else
+        {
+            var textResult = ValidateTextStory(model);
+            if (!textResult.IsSuccess) return ServiceResult<int>.Failure(textResult.Error!);
+        }
+
+        var today = DateTime.UtcNow.AddDays(-1);
+        var userStoriesToday = await unitOfWork.Stories.FindAsync(s => s.UserId == userId && s.CreatedAt >= today && !s.IsDeleted);
+        if (userStoriesToday.Count() >= DailyLimit)
+            return ServiceResult<int>.Failure("Daily limit reached (10 stories).", 429);
+
+        string? mediaUrl = null;
+        if (model.StoryType == "image")
+        {
+            mediaUrl = await SaveImageAsync(model.Image!);
+        }
+
+        var story = new Story
+        {
+            UserId = userId,
+            StoryType = model.StoryType,
+            MediaUrl = mediaUrl ?? "",
+            TextContent = model.StoryType == "image" ? model.CaptionOverlay : model.TextContent,
+            BgColor = model.StoryType == "text" ? model.BgColor : null,
+            TextColor = model.StoryType == "text" ? model.TextColor : null,
+            CreatedAt = DateTime.UtcNow,
+            ExpiresAt = DateTime.UtcNow.AddHours(24)
+        };
+
+        await unitOfWork.Stories.AddAsync(story);
+        await unitOfWork.CompleteAsync();
+
+        return ServiceResult<int>.Success(story.Id, 201);
+    }
+
+    public async Task<ServiceResult<List<StoryUserViewModel>>> GetFeedStoriesAsync(string currentUserId)
+    {
+        var now = DateTime.UtcNow;
+        var following = await unitOfWork.Follows.FindAsync(f => f.FollowerId == currentUserId);
+        var followingIds = following.Select(f => f.FollowingId).ToList();
+        followingIds.Add(currentUserId);
+
+        var activeStories = await unitOfWork.Stories.FindAsync(
+            s => followingIds.Contains(s.UserId) && s.ExpiresAt > now && !s.IsDeleted,
+            new[] { "User", "Views", "Views.Viewer", "Reactions" }
+        );
+
+        var grouped = activeStories
+            .OrderByDescending(s => s.CreatedAt)
+            .GroupBy(s => s.UserId)
+            .Select(g => new StoryUserViewModel
+            {
+                UserId = g.Key,
+                Username = g.First().User.UserName ?? "User",
+                AvatarUrl = g.First().User.ProfilePictureUrl,
+                Stories = g.OrderBy(s => s.CreatedAt).Select(s => new StoryItemViewModel
+                {
+                    StoryId = s.Id,
+                    MediaUrl = s.MediaUrl,
+                    StoryType = s.StoryType,
+                    TextContent = s.TextContent,
+                    BgColor = s.BgColor,
+                    TextColor = s.TextColor,
+                    TimeLeft = GetTimeLeft(s.ExpiresAt),
+                    TimeAgo = GetTimeAgo(s.CreatedAt),
+                    HasSeen = s.Views.Any(v => v.ViewerId == currentUserId),
+                    ViewCount = g.Key == currentUserId ? s.Views.Count(v => v.ViewerId != currentUserId) : 0,
+                    Viewers = g.Key == currentUserId ? s.Views
+                        .Where(v => v.ViewerId != currentUserId)
+                        .OrderByDescending(v => v.ViewedAt)
+                        .Select(v => new ViewerItemViewModel
+                        {
+                            UserId = v.ViewerId,
+                            Username = v.Viewer?.UserName ?? "User",
+                            AvatarUrl = v.Viewer?.ProfilePictureUrl,
+                            ViewedAt = v.ViewedAt
+                        }).ToList() : new List<ViewerItemViewModel>(),
+                    Reactions = g.Key == currentUserId ? s.Reactions
+                        .GroupBy(r => r.Emoji)
+                        .Select(rg => new ReactionGroupItem
+                        {
+                            Emoji = rg.Key,
+                            Count = rg.Count()
+                        })
+                        .OrderByDescending(rg => rg.Count)
+                        .ToList() : new List<ReactionGroupItem>()
+                }).ToList()
+            })
+            .OrderBy(u => u.UserId == currentUserId ? 0 : 1)
+            .ThenBy(u => u.Stories.All(s => s.HasSeen) ? 1 : 0)
+            .ToList();
+
+        return ServiceResult<List<StoryUserViewModel>>.Success(grouped);
+    }
+
+    public async Task<ServiceResult<bool>> MarkAsSeenAsync(string currentUserId, int storyId)
+    {
+        var existing = await unitOfWork.StoryViews.FirstOrDefaultAsync(v => v.StoryId == storyId && v.ViewerId == currentUserId);
+        if (existing != null) return ServiceResult<bool>.Success(true);
+
+        var view = new StoryView { StoryId = storyId, ViewerId = currentUserId, ViewedAt = DateTime.UtcNow };
+        await unitOfWork.StoryViews.AddAsync(view);
+        await unitOfWork.CompleteAsync();
+        return ServiceResult<bool>.Success(true);
+    }
+
+    public async Task<ServiceResult<bool>> ReactAsync(string currentUserId, int storyId, string emoji)
+    {
+        var reaction = new StoryReaction { StoryId = storyId, UserId = currentUserId, Emoji = emoji, ReactedAt = DateTime.UtcNow };
+        await unitOfWork.StoryReactions.AddAsync(reaction);
+        await unitOfWork.CompleteAsync();
+        return ServiceResult<bool>.Success(true);
+    }
+
+    private string GetTimeLeft(DateTime expiresAt)
+    {
+        var span = expiresAt - DateTime.UtcNow;
+        if (span.TotalHours >= 1) return $"Expires in {(int)span.TotalHours} hours";
+        if (span.TotalMinutes >= 1) return $"Expires in {(int)span.TotalMinutes} minutes";
+        return "Expired";
+    }
+
+    private string GetTimeAgo(DateTime createdAt)
+    {
+        var span = DateTime.UtcNow - createdAt;
+        if (span.TotalHours >= 1) return $"{(int)span.TotalHours}h";
+        if (span.TotalMinutes >= 1) return $"{(int)span.TotalMinutes}m";
+        return "Just now";
+    }
+
+    private async Task<ServiceResult<bool>> ValidateImageAsync(IFormFile? file)
+    {
+        if (file == null || file.Length == 0) return ServiceResult<bool>.Failure("Image file is required.");
+        if (file.Length > MaxFileSize) return ServiceResult<bool>.Failure("File size exceeds 5 MB.");
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (!AllowedExtensions.Contains(ext)) return ServiceResult<bool>.Failure("Only JPG and PNG are allowed.");
+
+        using var stream = file.OpenReadStream();
+        byte[] buffer = new byte[8];
+        await stream.ReadAsync(buffer, 0, 8);
+        bool isJpeg = buffer[0] == 0xFF && buffer[1] == 0xD8 && buffer[2] == 0xFF;
+        bool isPng = buffer[0] == 0x89 && buffer[1] == 0x50 && buffer[2] == 0x4E && buffer[3] == 0x47;
+        if (!isJpeg && !isPng) return ServiceResult<bool>.Failure("Invalid image file content.");
+        return ServiceResult<bool>.Success(true);
+    }
+
+    private ServiceResult<bool> ValidateTextStory(CreateStoryViewModel model)
+    {
+        if (string.IsNullOrWhiteSpace(model.TextContent)) return ServiceResult<bool>.Failure("Text content is required.");
+        if (model.TextContent.Length > 200) return ServiceResult<bool>.Failure("Text content cannot exceed 200 chars.");
+        if (string.IsNullOrEmpty(model.BgColor) || !Regex.IsMatch(model.BgColor, "^#[0-9A-Fa-f]{6}$")) return ServiceResult<bool>.Failure("Invalid BgColor.");
+        if (string.IsNullOrEmpty(model.TextColor) || !Regex.IsMatch(model.TextColor, "^#[0-9A-Fa-f]{6}$")) return ServiceResult<bool>.Failure("Invalid TextColor.");
+        return ServiceResult<bool>.Success(true);
+    }
+
+    private async Task<string> SaveImageAsync(IFormFile file)
+    {
+        var uploads = Path.Combine(environment.WebRootPath, "uploads", "stories");
+        if (!Directory.Exists(uploads)) Directory.CreateDirectory(uploads);
+        var fileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
+        var filePath = Path.Combine(uploads, fileName);
+        using var stream = new FileStream(filePath, FileMode.Create);
+        await file.CopyToAsync(stream);
+        return $"/uploads/stories/{fileName}";
+    }
+}
