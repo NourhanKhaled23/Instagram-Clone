@@ -187,6 +187,9 @@ namespace InstagramClone.Controllers
 
             var user = await _context.Users
                                     .Include(u => u.Posts)
+                                        .ThenInclude(p => p.Likes)
+                                    .Include(u => u.Posts)
+                                        .ThenInclude(p => p.Comments)
                                     .Include(u => u.Followers)
                                     .Include(u => u.Following)
                                     .FirstOrDefaultAsync(u => u.UserName == targetUserName || u.Id == username);

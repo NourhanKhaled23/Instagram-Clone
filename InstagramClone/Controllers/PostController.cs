@@ -72,46 +72,62 @@ public class PostController(
     [AllowAnonymous]
     public async Task<IActionResult> Details(int id)
     {
-        var post = await context.Posts
-            .Include(p => p.User)
-            .Include(p => p.Likes)
-                .ThenInclude(l => l.User)
-            .Include(p => p.Comments)
-                .ThenInclude(c => c.User)
-            .FirstOrDefaultAsync(p => p.Id == id);
+        var vm = await context.Posts
+            .AsNoTracking()
+            .Where(p => p.Id == id)
+            .Select(p => new PostDetailsViewModel
+            {
+                Id = p.Id,
+                Caption = p.Caption,
+                MediaUrl = p.MediaUrl,
+                MediaType = p.MediaType,
+                OwnerId = p.UserId,
+                OwnerUserName = p.User.UserName ?? string.Empty,
+                OwnerProfilePictureUrl = p.User.ProfilePictureUrl,
+                LikesCount = p.Likes.Count,
+                Comments = p.Comments
+                    .OrderBy(c => c.CreatedAt)
+                    .Select(c => new PostCommentViewModel
+                    {
+                        Id = c.Id,
+                        Content = c.Content,
+                        UserId = c.UserId,
+                        UserName = c.User.UserName ?? string.Empty,
+                        ProfilePictureUrl = c.User.ProfilePictureUrl,
+                        CreatedAt = c.CreatedAt
+                    })
+                    .ToList(),
+                CreatedAt = p.CreatedAt
+            })
+            .FirstOrDefaultAsync();
 
-        if (post == null)
+        if (vm == null)
             return NotFound();
 
-        var vm = new ViewModels.Post.PostDetailsViewModel
-        {
-            Id = post.Id,
-            Caption = post.Caption,
-            MediaUrl = post.MediaUrl,
-            MediaType = post.MediaType,
-            OwnerId = post.UserId,
-            OwnerUserName = post.User.UserName ?? string.Empty,
-            OwnerProfilePictureUrl = post.User.ProfilePictureUrl,
-            LikesCount = post.Likes.Count,
-            LikedUsers = post.Likes.Select(l => new ViewModels.Post.LikedUserViewModel
+        return View(vm);
+    }
+
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<IActionResult> Likes(int id)
+    {
+        var postExists = await context.Posts.AsNoTracking().AnyAsync(p => p.Id == id);
+        if (!postExists)
+            return NotFound();
+
+        var likedUsers = await context.Likes
+            .AsNoTracking()
+            .Where(l => l.PostId == id)
+            .OrderByDescending(l => l.CreatedAt)
+            .Select(l => new LikedUserViewModel
             {
                 UserId = l.UserId,
                 UserName = l.User.UserName ?? string.Empty,
                 ProfilePictureUrl = l.User.ProfilePictureUrl
-            }).ToList(),
-            Comments = post.Comments.OrderBy(c => c.CreatedAt).Select(c => new PostCommentViewModel
-            {
-                Id = c.Id,
-                Content = c.Content,
-                UserId = c.UserId,
-                UserName = c.User.UserName ?? string.Empty,
-                ProfilePictureUrl = c.User.ProfilePictureUrl,
-                CreatedAt = c.CreatedAt
-            }).ToList(),
-            CreatedAt = post.CreatedAt
-        };
+            })
+            .ToListAsync();
 
-        return View(vm);
+        return PartialView("_LikedUsersList", likedUsers);
     }
 
     [HttpGet]
