@@ -78,5 +78,21 @@ namespace InstagramClone.Controllers
 
             return View("Register", model);
         }
+
+        [HttpPost]
+        [Authorize(Roles = "SuperAdmin")]
+        public async Task<IActionResult> Delete(string id)
+        {
+            var admin = await userManager.FindByIdAsync(id);
+            if (admin == null)
+            {
+                TempData["Error"] = "Admin Is Not Found";
+                return RedirectToAction("Dashboard");
+            }
+            await userManager.DeleteAsync(admin);
+            await unit.CompleteAsync();
+            TempData["Success"] = "Admin deleted successfully";
+            return RedirectToAction("Dashboard");
+        }
     }
 }
