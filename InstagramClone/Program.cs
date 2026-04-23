@@ -18,7 +18,9 @@ builder.Services.AddScoped<IFollowService, FollowService>();
 builder.Services.AddScoped<IStoryService, StoryService>();
 builder.Services.AddScoped<IStoryValidator, StoryValidator>();
 builder.Services.AddScoped<IBlockService, BlockService>();
+builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddSingleton<ChatConnectionManager>();
 builder.Services.AddSignalR();
 builder.Services.AddAutoMapper(opt=>opt.AddProfile<AccountProfile>());
 builder.Services.AddAuthentication().AddGoogle(googleOptions =>
@@ -71,6 +73,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapHub<NotificationHub>("/notificationHub");
+app.MapHub<ChatHub>("/chatHub");
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
