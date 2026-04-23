@@ -103,7 +103,7 @@
                         else
                         {
                             @await Html.PartialAsync("_FollowButton", Model)
-                            <button type="button" class="btn profile-btn profile-btn-secondary">Message</button>
+                            <a class="btn profile-btn profile-btn-secondary" asp-controller="Chat" asp-action="With" asp-route-userId="@Model.UserId">Message</a>
                             @await Html.PartialAsync("_UserProfileActionsDropdown", Model)
                         }
                     </div>
@@ -339,6 +339,26 @@
                 panel.classList.toggle('d-none', panel.getAttribute('data-profile-panel') !== target);
             });
         });
-    });
-})();
+
+<script>
+    (() => {
+        const tabs = document.querySelectorAll('[data-profile-tab]');
+        const panels = document.querySelectorAll('[data-profile-panel]');
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const target = tab.getAttribute('data-profile-tab');
+
+                tabs.forEach((item) => {
+                    const isActive = item === tab;
+                    item.classList.toggle('active', isActive);
+                    item.setAttribute('aria-selected', String(isActive));
+                });
+
+                panels.forEach((panel) => {
+                    panel.classList.toggle('d-none', panel.getAttribute('data-profile-panel') !== target);
+                });
+            });
+        });
+    })();
 </script>
