@@ -16,6 +16,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<StoryView> StoryViews { get; set; }
     public DbSet<StoryReaction> StoryReactions { get; set; }
 
+    // Chat Feature (SignalR)
+    public DbSet<Conversation> Conversations { get; set; }
+    public DbSet<Message> Messages { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -77,7 +80,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<Story>()
             .ToTable(tb => tb.HasCheckConstraint("CK_Stories_StoryType", "StoryType IN ('image', 'text')"));
-            
+
         modelBuilder.Entity<Story>()
             .HasIndex(s => new { s.UserId, s.ExpiresAt });
 
