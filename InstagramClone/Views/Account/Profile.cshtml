@@ -8,6 +8,16 @@
         : Model.UserName[..1].ToUpperInvariant();
     var isOwner = User.Identity?.Name == Model.UserName;
     var canViewPrivateContent = !Model.IsPrivate || isOwner || Model.IsFollowingByCurrentUser;
+
+    static string ResolveMediaUrl(string? mediaUrl)
+    {
+        if (string.IsNullOrWhiteSpace(mediaUrl))
+            return string.Empty;
+
+        return mediaUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) || mediaUrl.StartsWith("/")
+            ? mediaUrl
+            : "/" + mediaUrl.TrimStart('/');
+    }
 }
 
 <div class="container profile-shell">
@@ -204,6 +214,7 @@
                 {
                     @foreach (var post in Model.Posts)
                     {
+                        var mediaUrl = ResolveMediaUrl(post.MediaUrl);
                         <a asp-controller="Post"
                            asp-action="Details"
                            asp-route-id="@post.Id"
@@ -212,12 +223,12 @@
                             <article class="profile-grid-tile tile-real" title="@post.Caption">
                                 @if (post.IsVideo)
                                 {
-                                    <video class="profile-grid-media" src="@post.MediaUrl" muted preload="metadata"></video>
+                                    <video class="profile-grid-media" src="@mediaUrl" muted preload="metadata"></video>
                                     <span class="profile-media-type" aria-label="Video"><i class="bi bi-play-fill"></i></span>
                                 }
                                 else
                                 {
-                                    <img class="profile-grid-media" src="@post.MediaUrl" alt="Post @post.Id" loading="lazy" />
+                                    <img class="profile-grid-media" src="@mediaUrl" alt="Post @post.Id" loading="lazy" />
                                 }
                                 <span class="profile-grid-overlay" aria-hidden="true">
                                     <span><i class="bi bi-heart-fill"></i> @post.LikesCount</span>
@@ -243,12 +254,13 @@
                 {
                     @foreach (var reel in Model.Reels)
                     {
+                        var mediaUrl = ResolveMediaUrl(reel.MediaUrl);
                         <a asp-controller="Post"
                            asp-action="Details"
                            asp-route-id="@reel.Id"
                            class="profile-grid-link">
                         <article class="profile-grid-tile tile-real" title="@reel.Caption">
-                            <video class="profile-grid-media" src="@reel.MediaUrl" muted preload="metadata"></video>
+                            <video class="profile-grid-media" src="@mediaUrl" muted preload="metadata"></video>
                             <span class="profile-media-type" aria-label="Video"><i class="bi bi-play-fill"></i></span>
                             <span class="profile-grid-overlay" aria-hidden="true">
                                 <span><i class="bi bi-heart-fill"></i> @reel.LikesCount</span>
