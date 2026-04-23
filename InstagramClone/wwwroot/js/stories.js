@@ -14,6 +14,7 @@ const storyViewer = {
         $('#btnEditStoryOption').on('click', () => this.openEditModal());
         $('#btnCancelEditStory').on('click', () => this.closeEditModal());
         $('#btnSaveEditStory').on('click', () => this.saveEdit());
+        $('#btnDeleteStoryOption').on('click', () => this.deleteStory());
 
         // Edit live preview bindings
         $('#editCaptionInput').on('input', (e) => { $('#editCaptionOverlayDisplay').text($(e.target).val()).toggle(!!$(e.target).val()); });
@@ -24,6 +25,35 @@ const storyViewer = {
     showOptions() { clearTimeout(this.timer); $('#storyOptionsSheet').css('display', 'flex'); },
     hideOptions() { $('#storyOptionsSheet').css('display', 'none'); if (this.isOpen) this.startTimer(this.stories[this.storyIndex]); },
     updateEditCharCounter(len) { const counter = $('#editCharCounter'); counter.text(`${len} / 200`).css('color', len >= 180 ? '#ed4956' : '#8e8e8e'); },
+    deleteStory() {
+        this.hideOptions();
+        clearTimeout(this.timer);
+        const story = this.stories[this.storyIndex];
+        
+        if (!confirm('Delete this story? This cannot be undone.')) {
+            this.startTimer(story);
+            return;
+        }
+
+        const token = $('input[name="__RequestVerificationToken"]').val();
+        
+        $.ajax({
+            url: `/stories/${story.storyId}`, type: 'DELETE',
+            headers: { 'RequestVerificationToken': token },
+            success: (data) => {
+                if (data.hasMore) {
+                    this.fetchStories(); // Refetch to get updated list
+                    this.stories.splice(this.storyIndex, 1);
+                    if (this.storyIndex >= this.stories.length) this.storyIndex = this.stories.length - 1;
+                    this.showCurrent();
+                } else {
+                    this.close();
+                    this.fetchStories();
+                }
+            },
+            error: (err) => { alert('Could not delete story. Try again.'); this.startTimer(story); }
+        });
+    },
     openEditModal() {
         this.hideOptions();
         clearTimeout(this.timer);

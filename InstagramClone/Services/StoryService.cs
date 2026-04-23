@@ -170,6 +170,26 @@ public class StoryService(
         return ServiceResult<bool>.Success(true);
     }
 
+    public async Task<ServiceResult<object>> DeleteAsync(string currentUserId, int storyId)
+    {
+        var story = await unitOfWork.Stories.GetByIdAsync(storyId);
+        
+        if (story == null || story.IsDeleted) return ServiceResult<object>.Failure("Story not found or already deleted", 404);
+        if (story.UserId != currentUserId) return ServiceResult<object>.Failure("Forbidden", 403);
+
+        story.IsDeleted = true;
+        story.UpdatedAt = DateTime.UtcNow;
+        unitOfWork.Stories.Update(story);
+        await unitOfWork.CompleteAsync();
+
+        var hasMore = (await unitOfWork.Stories.FindAsync(s => 
+            s.UserId == currentUserId && 
+            !s.IsDeleted && 
+            s.ExpiresAt > DateTime.UtcNow)).Any();
+
+        return ServiceResult<object>.Success(new { hasMore = hasMore });
+    }
+
     private string GetTimeLeft(DateTime expiresAt)
     {
         var span = expiresAt - DateTime.UtcNow;

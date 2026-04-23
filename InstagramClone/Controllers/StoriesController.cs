@@ -77,4 +77,21 @@ public class StoriesController(
 
         return Ok();
     }
+
+    [HttpDelete("/stories/{id}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var userId = userManager.GetUserId(User);
+        if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+        var result = await storyService.DeleteAsync(userId, id);
+        if (!result.IsSuccess)
+        {
+            if (result.StatusCode == 404) return NotFound(new { message = result.Error });
+            if (result.StatusCode == 403) return Forbid();
+            return BadRequest(new { message = result.Error });
+        }
+
+        return Ok(result.Data);
+    }
 }
