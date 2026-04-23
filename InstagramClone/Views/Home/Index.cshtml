@@ -54,7 +54,9 @@
                                 <div class="ig-post-time text-secondary">@post.CreatedAtText</div>
                             </div>
                         </a>
-                        <button type="button" class="ig-post-more" aria-label="More options">...</button>
+                       
+                        @await Html.PartialAsync("_PostOptionsDropdown", post)
+ 
                     </header>
 
                     <div class="ig-post-media-wrap position-relative">
@@ -108,7 +110,8 @@
                             })
                         }
                     </div>
-
+                    @if (User.IsInRole("User"))
+                    {
                     <div class="ig-post-comment-form border-top">
                         <div class="ig-emoji-picker px-3 py-1 d-flex gap-3 border-bottom" style="font-size: 1.1rem; background: #fafafa;">
                             <span class="js-emoji" style="cursor: pointer;" data-emoji="❤️">❤️</span>
@@ -133,14 +136,15 @@
                                     disabled
                                     style="font-size: 0.9rem;">Post</button>
                         </div>
-                    </div>
+                    </div>        
+                    }
                 </article>
             }
         }
     </div>
 
     <div class="ig-sidebar-col d-none d-lg-block">
-        @if (User.Identity?.IsAuthenticated == true)
+        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("User"))
         {
             <div class="ig-sidebar-user mb-4">
                 @{
@@ -167,22 +171,25 @@
             </div>
         }
 
-        <div class="ig-suggestions-card">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="text-secondary fw-bold extra-small uppercase ls-1">Suggested for you</span>
-                <button type="button" class="btn btn-link btn-sm p-0 text-dark js-refresh-suggestions" title="Refresh suggestions">
-                    <i class="bi bi-arrow-clockwise"></i>
-                </button>
+        @if (User.IsInRole("User"))
+        {
+            <div class="ig-suggestions-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary fw-bold extra-small uppercase ls-1">Suggested for you</span>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-dark js-refresh-suggestions" title="Refresh suggestions">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+                <div id="suggestions-container">
+                    @await Html.PartialAsync("../Follow/_SuggestedUsersList", Model.SuggestedUsers)
+                </div>
             </div>
 
-            <div id="suggestions-container">
-                @await Html.PartialAsync("../Follow/_SuggestedUsersList", Model.SuggestedUsers)
-            </div>
-        </div>
 
-        <div class="mt-5 text-secondary opacity-50" style="font-size: 0.7rem; line-height: 1.4;">
-            About &bull; Help &bull; Press &bull; API &bull; Jobs &bull; Privacy &bull; Terms &bull; Locations &bull; Language &bull; Meta Verified
-            <div class="mt-3 letter-spacing-1 font-monospace">&copy; 2024 INSTAGRAM FROM MVC</div>
-        </div>
+            <div class="mt-5 text-secondary opacity-50" style="font-size: 0.7rem; line-height: 1.4;">
+                About &bull; Help &bull; Press &bull; API &bull; Jobs &bull; Privacy &bull; Terms &bull; Locations &bull; Language &bull; Meta Verified
+                <div class="mt-3 letter-spacing-1 font-monospace">&copy; 2024 INSTAGRAM FROM MVC</div>
+            </div>
+        }
     </div>
 </div>

@@ -4,6 +4,7 @@ using InstagramClone.Hubs;
 
 namespace InstagramClone.Controllers;
 
+[Authorize(Roles = "User")]
 public class FollowController(
     IFollowService followService,
     UserManager<ApplicationUser> userManager,

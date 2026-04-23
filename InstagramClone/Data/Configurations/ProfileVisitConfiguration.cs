@@ -18,12 +18,12 @@ public class ProfileVisitConfiguration : IEntityTypeConfiguration<ProfileVisit>
         builder.HasOne(f => f.UserVisitor)
             .WithMany(u => u.VisitsMade)
             .HasForeignKey(f => f.VisitorId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasOne(f => f.UserProfile)
             .WithMany(u => u.VisitsReceived)
             .HasForeignKey(f => f.ProfileId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(f => f.ProfileId);
         builder.HasIndex(f => f.VisitorId);

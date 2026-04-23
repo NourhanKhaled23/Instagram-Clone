@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace InstagramClone.Controllers;
 
-[Authorize]
+[Authorize(Roles = "User")]
 public class PostInteractionsController(
     IPostInteractionService interactionService,
     UserManager<ApplicationUser> userManager,

@@ -1,0 +1,96 @@
+﻿@model HomePostItemViewModel
+
+<div class="modal-header border-0 pb-2">
+    <div class="d-flex align-items-center gap-2">
+        <div class="ig-post-avatar-wrapper" style="width:40px; height:40px;">
+            @if (!string.IsNullOrEmpty(Model.UserProfilePictureUrl))
+            {
+                <img src="@Model.UserProfilePictureUrl"
+                     class="rounded-circle w-100 h-100"
+                     style="object-fit:cover;" />
+            }
+            else
+            {
+                <div class="ig-post-avatar w-100 h-100">
+                    @Model.UserInitial
+                </div>
+            }
+        </div>
+
+        <div>
+            <div class="fw-bold">@Model.UserName</div>
+            <div class="text-secondary" style="font-size:12px;">
+                @Model.CreatedAtText
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal-body p-0">
+
+    <!-- Media -->
+    <div class="bg-black text-center">
+        @if (Model.IsImage)
+        {
+            <img src="@Model.MediaUrl"
+                 class="w-100"
+                 style="max-height:500px; object-fit:contain;" />
+        }
+        else if (Model.IsVideo)
+        {
+            <video src="@Model.MediaUrl"
+                   controls
+                   class="w-100"
+                   style="max-height:500px;"></video>
+        }
+    </div>
+
+    <!-- Actions -->
+    <div class="p-3 border-top">
+
+        <div class="d-flex gap-3 mb-2">
+            <button class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-heart"></i> @Model.LikeCount
+            </button>
+
+            <button class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-chat"></i> @Model.CommentCount
+            </button>
+
+            <button class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-send"></i>
+            </button>
+        </div>
+
+        <!-- Caption -->
+        @if (!string.IsNullOrWhiteSpace(Model.Caption))
+        {
+            <div class="mb-3">
+                <span class="fw-bold">@Model.UserName</span>
+                <span>@Model.Caption</span>
+            </div>
+        }
+
+        <!-- Comments -->
+        <div>
+            <h6 class="text-secondary mb-2">Comments</h6>
+
+            @if (Model.Comments != null && Model.Comments.Any())
+            {
+                @foreach (var c in Model.Comments)
+                {
+                    <div class="d-flex gap-2 mb-2">
+                        <strong>@c.UserName</strong>
+                        <span>@c.Content</span>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-muted">No comments yet</div>
+            }
+        </div>
+
+    </div>
+</div>

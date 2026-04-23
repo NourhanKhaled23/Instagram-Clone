@@ -1,6 +1,6 @@
 ﻿namespace InstagramClone.Controllers;
 
-[Authorize]
+
 public class PostController(
     ApplicationDbContext context,
     IMediaService mediaService,
@@ -12,6 +12,7 @@ public class PostController(
     }
 
     [HttpPost]
+    [Authorize(Roles = "User")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreatePostViewModel model)
     {
@@ -67,5 +68,57 @@ public class PostController(
         }
 
         return RedirectToAction("Index", "Home");
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> PostDetails(int id)
+    {
+        var post = await context.Posts
+            .Include(p => p.User)
+            .Include(p => p.Likes)
+            .Include(p => p.Comments)
+                .ThenInclude(c => c.User)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (post == null)
+            return NotFound();
+
+        var model = new HomePostItemViewModel
+        {
+            Id = post.Id,
+            UserId = post.UserId,
+            UserName = post.User?.UserName ?? "unknown",
+            UserInitial = post.User?.UserName?[0].ToString().ToUpper() ?? "U",
+            UserProfilePictureUrl = post.User?.ProfilePictureUrl,
+            MediaUrl = post.MediaUrl,
+            IsImage = post.MediaType == MediaType.Image,
+            IsVideo = post.MediaType == MediaType.Video,
+            Caption = post.Caption,
+            CreatedAtText = DateTimeHelper.GetTimeAgo(post.CreatedAt),
+            LikeCount = post.Likes.Count,
+            CommentCount = post.Comments.Count,
+
+            Comments = post.Comments
+                .OrderBy(c => c.CreatedAt)
+                .Select(c => new CommentViewModel
+                {
+                    Id = c.Id,
+                    UserId = c.UserId,
+                    UserName = c.User?.UserName ?? "user",
+                    Content = c.Content,
+                    CreatedAtText = DateTimeHelper.GetTimeAgo(c.CreatedAt)
+                })
+                .ToList()
+        };
+
+        return View("PostDetails", model);
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Admin,SuperAdmin")]
+    public async Task<IActionResult> DeleteByReport(int id)
+    {
+       
+        return RedirectToAction("Index", "Reports");
     }
 }
