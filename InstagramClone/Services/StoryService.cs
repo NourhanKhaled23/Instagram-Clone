@@ -11,7 +11,8 @@ namespace InstagramClone.Services;
 
 public class StoryService(
     IUnitOfWork unitOfWork,
-    IWebHostEnvironment environment) : IStoryService
+    IWebHostEnvironment environment,
+    UserManager<ApplicationUser> userManager) : IStoryService
 {
     private const long MaxFileSize = 5 * 1024 * 1024;
     private const int DailyLimit = 10;
@@ -32,6 +33,10 @@ public class StoryService(
             var textResult = ValidateTextStory(model);
             if (!textResult.IsSuccess) return ServiceResult<int>.Failure(textResult.Error!);
         }
+
+        var lastStory = (await unitOfWork.Stories.FindAsync(s => s.UserId == userId && !s.IsDeleted)).OrderByDescending(s => s.CreatedAt).FirstOrDefault();
+        if (lastStory != null && (DateTime.UtcNow - lastStory.CreatedAt).TotalSeconds < 30)
+            return ServiceResult<int>.Failure("Wait 30 seconds before posting again.", 429);
 
         var today = DateTime.UtcNow.AddDays(-1);
         var userStoriesToday = await unitOfWork.Stories.FindAsync(s => s.UserId == userId && s.CreatedAt >= today && !s.IsDeleted);
@@ -60,6 +65,60 @@ public class StoryService(
         await unitOfWork.CompleteAsync();
 
         return ServiceResult<int>.Success(story.Id, 201);
+    }
+
+    public async Task<ServiceResult<StoryUserViewModel>> GetStoriesByUserAsync(string currentUserId, string targetUserId)
+    {
+        var now = DateTime.UtcNow;
+
+        // Block check
+        var isBlocked = (await unitOfWork.Blocks.FindAsync(b => 
+            (b.BlockerId == currentUserId && b.BlockedId == targetUserId) || 
+            (b.BlockerId == targetUserId && b.BlockedId == currentUserId))).Any();
+        
+        if (isBlocked) return ServiceResult<StoryUserViewModel>.Failure("Blocked", 403);
+
+        // Fetch target user and check privacy
+        var targetUser = await userManager.FindByIdAsync(targetUserId);
+        if (targetUser == null) return ServiceResult<StoryUserViewModel>.Failure("User not found", 404);
+
+        if (targetUser.IsPrivate && currentUserId != targetUserId)
+        {
+            var isFollowing = (await unitOfWork.Follows.FindAsync(f => 
+                f.FollowerId == currentUserId && f.FollowingId == targetUserId && f.Status == "accepted")).Any();
+            
+            if (!isFollowing) return ServiceResult<StoryUserViewModel>.Failure("Follow user to see their stories", 403);
+        }
+
+        var stories = await unitOfWork.Stories.FindAsync(
+            s => s.UserId == targetUserId && s.ExpiresAt > now && !s.IsDeleted,
+            new[] { "User", "Views", "Reactions" }
+        );
+
+        if (!stories.Any()) return ServiceResult<StoryUserViewModel>.Failure("No active stories", 404);
+
+        var user = stories.First().User;
+        var vm = new StoryUserViewModel
+        {
+            UserId = targetUserId,
+            Username = user.UserName ?? "User",
+            AvatarUrl = user.ProfilePictureUrl,
+            Stories = stories.OrderBy(s => s.CreatedAt).Select(s => new StoryItemViewModel
+            {
+                StoryId = s.Id,
+                MediaUrl = s.MediaUrl,
+                StoryType = s.StoryType,
+                TextContent = s.TextContent,
+                BgColor = s.BgColor,
+                TextColor = s.TextColor,
+                IsEdited = s.IsEdited,
+                TimeLeft = GetTimeLeft(s.ExpiresAt),
+                TimeAgo = GetTimeAgo(s.CreatedAt),
+                HasSeen = s.Views.Any(v => v.ViewerId == currentUserId)
+            }).ToList()
+        };
+
+        return ServiceResult<StoryUserViewModel>.Success(vm);
     }
 
     public async Task<ServiceResult<List<StoryUserViewModel>>> GetFeedStoriesAsync(string currentUserId)

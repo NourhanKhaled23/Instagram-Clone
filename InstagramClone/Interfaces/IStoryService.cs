@@ -11,4 +11,5 @@ public interface IStoryService
     Task<ServiceResult<bool>> ReactAsync(string currentUserId, int storyId, string emoji);
     Task<ServiceResult<bool>> UpdateAsync(string currentUserId, int storyId, UpdateStoryViewModel model);
     Task<ServiceResult<object>> DeleteAsync(string currentUserId, int storyId);
+    Task<ServiceResult<StoryUserViewModel>> GetStoriesByUserAsync(string currentUserId, string targetUserId);
 }

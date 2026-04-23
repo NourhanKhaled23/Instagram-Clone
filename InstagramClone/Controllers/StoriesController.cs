@@ -94,4 +94,20 @@ public class StoriesController(
 
         return Ok(result.Value);
     }
+
+    [HttpGet("/stories/user/{targetUserId}")]
+    public async Task<IActionResult> GetStoriesByUser(string targetUserId)
+    {
+        var currentUserId = userManager.GetUserId(User);
+        if (string.IsNullOrEmpty(currentUserId)) return Unauthorized();
+
+        var result = await storyService.GetStoriesByUserAsync(currentUserId, targetUserId);
+        if (!result.IsSuccess)
+        {
+            if (result.StatusCode == 404) return NotFound(new { message = result.Error });
+            if (result.StatusCode == 403) return Forbid();
+            return BadRequest(new { message = result.Error });
+        }
+        return Ok(result.Value);
+    }
 }
