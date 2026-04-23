@@ -250,7 +250,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.34);
+  background: rgba(0, 0, 0, 0.08);
   opacity: 0;
   transition: opacity 180ms ease;
   z-index: 2;
@@ -264,28 +264,6 @@
   object-fit: cover;
   display: block;
   transition: transform 220ms ease;
-}
-
-.profile-grid-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-  color: #fff;
-  font-weight: 700;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 180ms ease, transform 180ms ease;
-}
-
-.profile-grid-overlay span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
 }
 
 .profile-media-type {
@@ -339,13 +317,8 @@
   background: linear-gradient(135deg, #ddd6fe, #a78bfa, #4f46e5);
 }
 
-.profile-grid-tile:hover::after,
-.profile-grid-tile:hover .profile-grid-overlay {
+.profile-grid-tile:hover::after {
   opacity: 1;
-}
-
-.profile-grid-tile:hover .profile-grid-overlay {
-  transform: translateY(0);
 }
 
 .profile-grid-tile:hover .profile-grid-media {
