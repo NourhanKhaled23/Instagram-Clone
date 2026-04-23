@@ -18,7 +18,11 @@ public class VerificationController : Controller
     }
 
     // ── Verification page ─────────────────────────────
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        return View(user);
+    }
 
     // ── User clicked "Get Verified" ───────────────────
     [HttpPost]
@@ -42,7 +46,7 @@ public class VerificationController : Controller
         return Redirect(checkoutUrl);
     }
 
-    // ── Stripe redirects user here after payment ──────
+    // ── Success page ──────────────────────────────────
     public async Task<IActionResult> Success()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -54,7 +58,42 @@ public class VerificationController : Controller
         return View();
     }
 
-    // ── Webhook: Stripe calls this directly ───────────
+    [HttpPost]
+    public async Task<IActionResult> Cancel()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return RedirectToAction("Login", "Account");
+
+        if (!string.IsNullOrEmpty(user.StripeSubscriptionId))
+        {
+            var subscriptionService = new SubscriptionService();
+            var subscription = await subscriptionService.GetAsync(
+                user.StripeSubscriptionId);
+
+            var invoiceService = new InvoiceService();
+            var invoice = await invoiceService.GetAsync(
+                subscription.LatestInvoiceId,
+                new InvoiceGetOptions
+                {
+                    Expand = ["payments"]
+                });
+
+            // جيب الـ PaymentIntent من الـ Payments
+            var payment = invoice.Payments?.Data?.FirstOrDefault();
+            if (payment != null)
+            {
+                var refundService = new RefundService();
+                await refundService.CreateAsync(new RefundCreateOptions
+                {
+                    PaymentIntent = payment.Payment.PaymentIntentId,
+                });
+            }
+
+            await subscriptionService.CancelAsync(user.StripeSubscriptionId);
+        }
+
+        return RedirectToAction("Index", "Home");
+    }
     [AllowAnonymous]
     [HttpPost("/stripe/webhook")]
     public async Task<IActionResult> Webhook()
@@ -72,19 +111,36 @@ public class VerificationController : Controller
             return BadRequest("Invalid signature");
         }
 
-        if (stripeEvent.Type == "checkout.session.completed")
+        switch (stripeEvent.Type)
         {
-            var session = stripeEvent.Data.Object as Stripe.Checkout.Session;
-
-            if (session?.Metadata.TryGetValue("userId", out var userId) == true)
-            {
-                var user = await _userManager.FindByIdAsync(userId);
-                if (user != null)
+            case "checkout.session.completed":
+                var session = stripeEvent.Data.Object as Stripe.Checkout.Session;
+                if (session?.Metadata.TryGetValue("userId", out var userId) == true)
                 {
-                    user.IsVerified = true;
-                    await _userManager.UpdateAsync(user);
+                    var user = await _userManager.FindByIdAsync(userId);
+                    if (user != null)
+                    {
+                        user.IsVerified = true;
+                        user.StripeSubscriptionId = session.SubscriptionId; // ← مهم
+                        await _userManager.UpdateAsync(user);
+                    }
                 }
-            }
+                break;
+
+            case "customer.subscription.deleted":
+                var subscription = stripeEvent.Data.Object as Subscription;
+                if (subscription != null)
+                {
+                    var user = _userManager.Users
+                        .FirstOrDefault(u => u.StripeSubscriptionId == subscription.Id);
+                    if (user != null)
+                    {
+                        user.IsVerified = false;
+                        user.StripeSubscriptionId = null;
+                        await _userManager.UpdateAsync(user);
+                    }
+                }
+                break;
         }
 
         return Ok();

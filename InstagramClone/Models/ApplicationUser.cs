@@ -8,7 +8,10 @@ public class ApplicationUser : IdentityUser
     public string? Gender { get; set; }
     public bool IsPrivate { get; set; } = false;
     public DateTime CreatedAt { get; set; }
+
+    //for verfiy
     public bool IsVerified { get; set; } = false;
+    public string? StripeSubscriptionId { get; set; }
 
 
     // Navigation properties

@@ -20,32 +20,24 @@ public class StripeService
     {
         var options = new SessionCreateOptions
         {
-            Mode = "payment",
+            Mode = "subscription",
             CustomerEmail = userEmail,
             SuccessUrl = successUrl,
             CancelUrl = cancelUrl,
             LineItems =
             [
+
                 new SessionLineItemOptions
-            {
-                Quantity  = 1,
-                PriceData = new SessionLineItemPriceDataOptions
                 {
-                    Currency    = "usd",
-                    UnitAmount  = 99,
-                    ProductData = new SessionLineItemPriceDataProductDataOptions
-                    {
-                        Name        = "Account Verification",
-                        Description = "Get your verified badge ✅"
-                    }
+                    Price    = _settings.VerificationPriceId, // ← من الـ settings
+                    Quantity = 1
                 }
-            }
             ],
             Metadata = new Dictionary<string, string>
-        {
-            { "userId", userId }  
-        }
-        };
+                {
+                    { "userId", userId }  
+                }
+             };
 
         var service = new SessionService();
         var session = await service.CreateAsync(options);
