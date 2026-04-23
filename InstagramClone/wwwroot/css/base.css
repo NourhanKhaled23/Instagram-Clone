@@ -12,6 +12,7 @@ html {
 :root {
   --sidebar-width: 280px;
   --sidebar-collapsed-width: 88px;
+  --mobile-nav-height: 68px;
   --shell-border: #dbdbdb;
   --shell-text: #262626;
   --shell-muted: #6a717a;
