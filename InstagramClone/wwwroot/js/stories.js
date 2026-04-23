@@ -1,0 +1,228 @@
+const storyViewer = {
+    stories: [], storyIndex: 0, userIndex: 0, users: [], timer: null, isOpen: false,
+    init() { this.fetchStories(); this.bindEvents(); storyCreator.init(); },
+    bindEvents() {
+        $('#closeStoryBtn').on('click', () => this.close());
+        $('#navPrev').on('click', () => this.prev());
+        $('#navNext').on('click', () => this.next());
+        $('#storyViewsBtn').on('click', () => this.openInsights());
+        $('#btnCloseInsights').on('click', () => this.closeInsights());
+    },
+    fetchStories() {
+        $.get('/stories/GetFeedStories', (data) => { this.renderStoryBar(data); });
+    },
+    renderStoryBar(usersWithStories) {
+        const container = $('#story-bar-container');
+        const currentUserId = $('body').data('current-user-id');
+        let html = '<div class="story-bar-scroll"><div class="story-bar-items">';
+        const currentUserData = usersWithStories.find(u => (u.userId || u.userID || u.UserID) === currentUserId);
+        const ownRingClass = currentUserData && currentUserData.stories.some(s => !s.hasSeen) ? 'story-ring-active' : 'story-ring-seen';
+        html += `
+            <div class="story-item add-story-item" onclick="${currentUserData ? `storyViewer.open('${currentUserId}', ${JSON.stringify(usersWithStories).replace(/"/g, '&quot;')})` : 'storyCreator.show()'}">
+                <div class="story-avatar-wrapper ${ownRingClass}">
+                    <img src="${currentUserData?.avatarUrl || '/images/default-avatar.png'}" class="story-avatar-img" />
+                    ${!currentUserData ? '<div class="add-story-btn-overlay" onclick="event.stopPropagation(); storyCreator.show()">+</div>' : ''}
+                </div>
+                <span class="story-username">Your story</span>
+            </div>
+        `;
+        usersWithStories.forEach(user => {
+            const userId = user.userId || user.userID || user.UserID;
+            if (userId === currentUserId) return;
+            const hasUnseen = user.stories.some(s => !s.hasSeen);
+            const ringClass = hasUnseen ? 'story-ring-active' : 'story-ring-seen';
+            html += `
+                <div class="story-item" onclick="storyViewer.open('${userId}', ${JSON.stringify(usersWithStories).replace(/"/g, '&quot;')})">
+                    <div class="story-avatar-wrapper ${ringClass}"><img src="${user.avatarUrl || '/images/default-avatar.png'}" class="story-avatar-img" /></div>
+                    <span class="story-username">${user.username}</span>
+                </div>`;
+        });
+        html += '</div></div>';
+        container.html(html);
+    },
+    open(userId, usersArray) {
+        this.users = usersArray;
+        this.userIndex = usersArray.findIndex(u => (u.userId || u.userID || u.UserID) === userId);
+        if (this.userIndex === -1) return;
+        this.stories = this.users[this.userIndex].stories;
+        this.storyIndex = this.stories.findIndex(s => !s.hasSeen);
+        if (this.storyIndex === -1) this.storyIndex = 0;
+        $('#storyViewer').prop('hidden', false).css('display', 'flex');
+        $('body').css('overflow', 'hidden');
+        this.isOpen = true; this.showCurrent();
+    },
+    close() { $('#storyViewer').prop('hidden', true).css('display', 'none'); $('body').css('overflow', ''); this.isOpen = false; clearTimeout(this.timer); this.closeInsights(); },
+    showCurrent() {
+        this.closeInsights(); // Ensure panel is closed when switching
+        const story = this.stories[this.storyIndex];
+        if (!story) { this.close(); return; }
+        this.updateHeader(story); this.updateContent(story); this.updateProgressBars(); this.startTimer(story);
+        
+        const currentUserId = $('body').data('current-user-id');
+        const user = this.users[this.userIndex];
+        const isOwner = (user.userId || user.userID || user.UserID) === currentUserId;
+        
+        if (isOwner) {
+            $('#storyViewsBtn').prop('hidden', false);
+            $('#storyReactionBar').prop('hidden', true);
+            $('#storyViewsCount').text(`${story.viewCount || 0} Views`);
+        } else {
+            $('#storyViewsBtn').prop('hidden', true);
+            $('#storyReactionBar').prop('hidden', false);
+            $.post('/stories/MarkAsSeen', { storyId: story.storyId });
+        }
+    },
+    react(emoji) {
+        const story = this.stories[this.storyIndex];
+        if (!story) return;
+        
+        // Show floating emoji animation
+        const anim = $(`<div class="emoji-anim">${emoji}</div>`);
+        $('#storyViewer').append(anim);
+        setTimeout(() => anim.remove(), 1000);
+        
+        // Send to backend
+        $.post('/stories/React', { storyId: story.storyId, emoji: emoji });
+    },
+    updateHeader(story) {
+        const user = this.users[this.userIndex];
+        const isOwner = (user.userId || user.userID || user.UserID) === $('body').data('current-user-id');
+        $('#posterAvatar').attr('src', user.avatarUrl || '/images/default-avatar.png');
+        $('#posterName').text(user.username);
+        $('#storyTimeAgo').text(isOwner ? story.timeAgo : story.timeLeft);
+    },
+    updateContent(story) {
+        if (story.storyType === 'image') {
+            $('#storyImage').attr('src', story.mediaUrl).prop('hidden', false);
+            $('#storyTextCard').prop('hidden', true);
+        } else {
+            $('#storyImage').prop('hidden', true);
+            $('#storyTextCard').prop('hidden', false).css('background-color', story.bgColor || '#000').css('color', story.textColor || '#fff');
+            $('#storyTextContent').text(story.textContent);
+        }
+    },
+    updateProgressBars() {
+        const container = $('#progressBars'); container.empty();
+        this.stories.forEach((_, i) => {
+            const segment = $('<div class="progress-segment"></div>');
+            const fill = $('<div class="progress-fill"></div>');
+            if (i < this.storyIndex) fill.css('width', '100%');
+            if (i === this.storyIndex) fill.addClass('active');
+            segment.append(fill); container.append(segment);
+        });
+    },
+    startTimer(story) {
+        clearTimeout(this.timer);
+        const duration = 5000;
+        const fill = $('.progress-fill.active');
+        fill.css('transition', `width ${duration}ms linear`).css('width', '100%');
+        this.timer = setTimeout(() => this.next(), duration);
+    },
+    openInsights() {
+        clearTimeout(this.timer); // Pause story
+        $('.progress-fill.active').css('animation-play-state', 'paused'); // Optional if using CSS anims
+        
+        const story = this.stories[this.storyIndex];
+        
+        // Render reactions
+        const reactionsContainer = $('#insightsReactions');
+        reactionsContainer.empty();
+        if (story.reactions && story.reactions.length > 0) {
+            story.reactions.forEach(r => {
+                reactionsContainer.append(`<span class="reaction-badge">${r.emoji} ${r.count}</span>`);
+            });
+        } else {
+            reactionsContainer.append('<span class="text-secondary small">No reactions yet</span>');
+        }
+
+        // Render viewers
+        const viewersContainer = $('#insightsViewersList');
+        viewersContainer.empty();
+        if (story.viewers && story.viewers.length > 0) {
+            story.viewers.forEach(v => {
+                const timeAgo = new Date(v.viewedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}); // simple format
+                viewersContainer.append(`
+                    <div class="viewer-item">
+                        <img src="${v.avatarUrl || '/images/default-avatar.png'}" class="viewer-avatar" />
+                        <div class="viewer-info">
+                            <span class="viewer-name">${v.username}</span>
+                            <span class="viewer-time">${timeAgo}</span>
+                        </div>
+                    </div>
+                `);
+            });
+        } else {
+            viewersContainer.append('<div class="text-center p-3 text-secondary">No views yet</div>');
+        }
+
+        $('#storyInsightsPanel').addClass('open');
+    },
+    closeInsights() {
+        $('#storyInsightsPanel').removeClass('open');
+        if (this.isOpen) {
+            const story = this.stories[this.storyIndex];
+            if (story) this.startTimer(story); // Resume
+        }
+    },
+    next() {
+        if (this.storyIndex < this.stories.length - 1) { this.storyIndex++; this.showCurrent(); }
+        else if (this.userIndex < this.users.length - 1) { this.userIndex++; this.stories = this.users[this.userIndex].stories; this.storyIndex = 0; this.showCurrent(); }
+        else { this.close(); }
+    },
+    prev() {
+        if (this.storyIndex > 0) { this.storyIndex--; this.showCurrent(); }
+        else if (this.userIndex > 0) { this.userIndex--; this.stories = this.users[this.userIndex].stories; this.storyIndex = this.stories.length - 1; this.showCurrent(); }
+        else { this.storyIndex = 0; this.showCurrent(); }
+    }
+};
+
+const storyCreator = {
+    currentType: 'image', selectedFile: null,
+    init() { this.bindEvents(); },
+    bindEvents() {
+        $('.tab-btn').on('click', (e) => { this.switchType($(e.currentTarget).data('type')); });
+        $('#storyImageInput').on('change', (e) => { this.handleFileSelect(e.target.files[0]); });
+        $('#captionInput').on('input', (e) => { $('#captionOverlayDisplay').text($(e.target).val()).toggle(!!$(e.target).val()); });
+        $('#textContentInput').on('input', (e) => { const text = $(e.target).val(); $('#textPreviewDisplay').text(text); this.updateCharCounter(text.length); });
+        $('#bgColorInput').on('input', (e) => { $('#textPreviewArea').css('background-color', $(e.target).val()); });
+        $('#textColorInput').on('input', (e) => { $('#textPreviewArea').css('color', $(e.target).val()); });
+        $('#btnCancelCreateStory').on('click', () => this.hide());
+        $('#btnShareStory').on('click', () => this.share());
+    },
+    switchType(type) {
+        this.currentType = type; $('.tab-btn').removeClass('active'); $(`.tab-btn[data-type="${type}"]`).addClass('active');
+        $('.story-section').removeClass('active'); $(`#${type}StorySection`).addClass('active');
+    },
+    handleFileSelect(file) {
+        if (!file) return;
+        if (!['image/jpeg', 'image/png'].includes(file.type)) { alert('JPG/PNG only.'); return; }
+        if (file.size > 5 * 1024 * 1024) { alert('Max 5MB.'); return; }
+        this.selectedFile = file;
+        const reader = new FileReader(); reader.onload = (e) => { $('#previewImg').attr('src', e.target.result).show(); $('.empty-preview').hide(); };
+        reader.readAsDataURL(file);
+    },
+    updateCharCounter(len) { const counter = $('#charCounter'); counter.text(`${len} / 200`).css('color', len >= 180 ? '#ed4956' : '#8e8e8e'); },
+    show() { $('#createStoryModal').fadeIn(200).css('display', 'flex'); $('body').css('overflow', 'hidden'); },
+    hide() { $('#createStoryModal').fadeOut(200); $('body').css('overflow', ''); this.reset(); },
+    reset() {
+        this.selectedFile = null; $('#previewImg').hide(); $('.empty-preview').show();
+        $('#captionInput, #textContentInput').val(''); $('#captionOverlayDisplay, #textPreviewDisplay').text('').hide();
+        $('#charCounter').text('0 / 200'); this.switchType('image');
+    },
+    share() {
+        const formData = new FormData(); formData.append('StoryType', this.currentType);
+        if (this.currentType === 'image') { if (!this.selectedFile) return; formData.append('Image', this.selectedFile); formData.append('CaptionOverlay', $('#captionInput').val()); }
+        else { const text = $('#textContentInput').val(); if (!text) return; formData.append('TextContent', text); formData.append('BgColor', $('#bgColorInput').val()); formData.append('TextColor', $('#textColorInput').val()); }
+        const token = $('input[name="__RequestVerificationToken"]').val();
+        $('#btnShareStory').prop('disabled', true).text('Sharing...');
+        $.ajax({
+            url: '/stories/create', type: 'POST', data: formData, processData: false, contentType: false,
+            headers: { 'RequestVerificationToken': token },
+            success: () => { this.hide(); storyViewer.fetchStories(); },
+            error: (err) => { alert('Error: ' + (err.responseJSON?.error || 'Failed')); },
+            complete: () => { $('#btnShareStory').prop('disabled', false).text('Share'); }
+        });
+    }
+};
+
+$(document).ready(() => { storyViewer.init(); });

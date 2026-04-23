@@ -1,0 +1,54 @@
+<div id="createStoryModal" class="ig-modal-overlay" style="display: none;">
+    <div class="ig-modal-content create-story-modal">
+        <div class="modal-header">
+            <button class="btn-close-modal" id="btnCancelCreateStory">&times;</button>
+            <h5 class="fw-bold m-0">Create Story</h5>
+            <button class="btn-share-story" id="btnShareStory">Share</button>
+        </div>
+
+        <div class="modal-body p-0">
+            <div class="story-type-tabs">
+                <button class="tab-btn active" data-type="image"><i class="bi bi-image"></i> Photo</button>
+                <button class="tab-btn" data-type="text"><i class="bi bi-fonts"></i> Text</button>
+            </div>
+            <div class="story-creation-container">
+                <div id="imageStorySection" class="story-section active">
+                    <div class="story-preview-area" id="imagePreviewArea">
+                        <div class="empty-preview">
+                            <i class="bi bi-cloud-upload"></i>
+                            <p>Select a photo to preview</p>
+                            <button class="ig-btn-secondary" onclick="document.getElementById('storyImageInput').click()">Select from computer</button>
+                        </div>
+                        <img id="previewImg" src="" style="display: none;" />
+                        <div id="captionOverlayDisplay" class="caption-overlay"></div>
+                    </div>
+                    <div class="story-inputs p-3">
+                        <input type="file" id="storyImageInput" accept="image/png, image/jpeg" style="display: none;" />
+                        <textarea id="captionInput" class="form-control ig-input" placeholder="Add a caption..." maxlength="200"></textarea>
+                    </div>
+                </div>
+                <div id="textStorySection" class="story-section">
+                    <div class="story-preview-area" id="textPreviewArea" style="background-color: #000000; color: #ffffff;">
+                        <p id="textPreviewDisplay"></p>
+                    </div>
+                    <div class="story-inputs p-3">
+                        <textarea id="textContentInput" class="form-control ig-input" placeholder="Type something..." maxlength="200"></textarea>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <span id="charCounter" class="small text-secondary">0 / 200</span>
+                            <div class="color-pickers d-flex gap-2">
+                                <div class="picker-group">
+                                    <label class="small text-secondary d-block">BG</label>
+                                    <input type="color" id="bgColorInput" value="#000000" />
+                                </div>
+                                <div class="picker-group">
+                                    <label class="small text-secondary d-block">Text</label>
+                                    <input type="color" id="textColorInput" value="#ffffff" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
