@@ -58,4 +58,23 @@ public class StoriesController(
         await storyService.ReactAsync(userId, storyId, emoji);
         return Ok();
     }
+
+    [HttpPatch("/stories/{id}")]
+    public async Task<IActionResult> Update(int id, [FromForm] UpdateStoryViewModel model)
+    {
+        var userId = userManager.GetUserId(User);
+        if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+        if (!ModelState.IsValid) return BadRequest(ModelState);
+
+        var result = await storyService.UpdateAsync(userId, id, model);
+        if (!result.IsSuccess)
+        {
+            if (result.StatusCode == 404) return NotFound();
+            if (result.StatusCode == 403) return Forbid();
+            return BadRequest(result.Error);
+        }
+
+        return Ok();
+    }
 }

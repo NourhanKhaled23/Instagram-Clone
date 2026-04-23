@@ -7,6 +7,87 @@ const storyViewer = {
         $('#navNext').on('click', () => this.next());
         $('#storyViewsBtn').on('click', () => this.openInsights());
         $('#btnCloseInsights').on('click', () => this.closeInsights());
+        
+        // Options & Edit
+        $('#storyOptionsBtn').on('click', () => this.showOptions());
+        $('#btnCancelOptions').on('click', () => this.hideOptions());
+        $('#btnEditStoryOption').on('click', () => this.openEditModal());
+        $('#btnCancelEditStory').on('click', () => this.closeEditModal());
+        $('#btnSaveEditStory').on('click', () => this.saveEdit());
+
+        // Edit live preview bindings
+        $('#editCaptionInput').on('input', (e) => { $('#editCaptionOverlayDisplay').text($(e.target).val()).toggle(!!$(e.target).val()); });
+        $('#editTextInput').on('input', (e) => { const text = $(e.target).val(); $('#editTextPreviewDisplay').text(text); this.updateEditCharCounter(text.length); });
+        $('#editBgColorInput').on('input', (e) => { $('#editTextPreviewArea').css('background-color', $(e.target).val()); });
+        $('#editTextColorInput').on('input', (e) => { $('#editTextPreviewArea').css('color', $(e.target).val()); });
+    },
+    showOptions() { clearTimeout(this.timer); $('#storyOptionsSheet').css('display', 'flex'); },
+    hideOptions() { $('#storyOptionsSheet').css('display', 'none'); if (this.isOpen) this.startTimer(this.stories[this.storyIndex]); },
+    updateEditCharCounter(len) { const counter = $('#editCharCounter'); counter.text(`${len} / 200`).css('color', len >= 180 ? '#ed4956' : '#8e8e8e'); },
+    openEditModal() {
+        this.hideOptions();
+        clearTimeout(this.timer);
+        const story = this.stories[this.storyIndex];
+        
+        $('.story-section').removeClass('active');
+        if (story.storyType === 'image') {
+            $('#editImageStorySection').addClass('active');
+            $('#editPreviewImg').attr('src', story.mediaUrl);
+            $('#editCaptionInput').val(story.textContent || '');
+            $('#editCaptionOverlayDisplay').text(story.textContent || '').toggle(!!story.textContent);
+        } else {
+            $('#editTextStorySection').addClass('active');
+            $('#editTextInput').val(story.textContent || '');
+            $('#editTextPreviewDisplay').text(story.textContent || '');
+            $('#editBgColorInput').val(story.bgColor || '#000000');
+            $('#editTextColorInput').val(story.textColor || '#ffffff');
+            $('#editTextPreviewArea').css('background-color', story.bgColor || '#000000').css('color', story.textColor || '#ffffff');
+            this.updateEditCharCounter(story.textContent ? story.textContent.length : 0);
+        }
+        
+        $('#editStoryModal').fadeIn(200).css('display', 'flex');
+    },
+    closeEditModal() {
+        $('#editStoryModal').fadeOut(200);
+        if (this.isOpen) this.startTimer(this.stories[this.storyIndex]);
+    },
+    saveEdit() {
+        const story = this.stories[this.storyIndex];
+        const formData = new FormData();
+        
+        if (story.storyType === 'image') {
+            formData.append('CaptionOverlay', $('#editCaptionInput').val());
+        } else {
+            const text = $('#editTextInput').val();
+            if (!text) return;
+            formData.append('TextContent', text);
+            formData.append('BgColor', $('#editBgColorInput').val());
+            formData.append('TextColor', $('#editTextColorInput').val());
+        }
+        
+        const token = $('input[name="__RequestVerificationToken"]').val();
+        $('#btnSaveEditStory').prop('disabled', true).text('Saving...');
+        
+        $.ajax({
+            url: `/stories/${story.storyId}`, type: 'PATCH', data: formData, processData: false, contentType: false,
+            headers: { 'RequestVerificationToken': token },
+            success: () => {
+                // Update local model
+                if (story.storyType === 'image') {
+                    story.textContent = $('#editCaptionInput').val();
+                } else {
+                    story.textContent = $('#editTextInput').val();
+                    story.bgColor = $('#editBgColorInput').val();
+                    story.textColor = $('#editTextColorInput').val();
+                }
+                story.isEdited = true;
+                
+                this.closeEditModal();
+                this.showCurrent(); // re-render
+            },
+            error: (err) => { alert('Error updating story'); },
+            complete: () => { $('#btnSaveEditStory').prop('disabled', false).text('Save'); }
+        });
     },
     fetchStories() {
         $.get('/stories/GetFeedStories', (data) => { this.renderStoryBar(data); });
@@ -65,9 +146,11 @@ const storyViewer = {
         if (isOwner) {
             $('#storyViewsBtn').prop('hidden', false);
             $('#storyReactionBar').prop('hidden', true);
+            $('#storyOptionsBtn').prop('hidden', false);
             $('#storyViewsCount').text(`${story.viewCount || 0} Views`);
         } else {
             $('#storyViewsBtn').prop('hidden', true);
+            $('#storyOptionsBtn').prop('hidden', true);
             $('#storyReactionBar').prop('hidden', false);
             $.post('/stories/MarkAsSeen', { storyId: story.storyId });
         }
@@ -90,6 +173,12 @@ const storyViewer = {
         $('#posterAvatar').attr('src', user.avatarUrl || '/images/default-avatar.png');
         $('#posterName').text(user.username);
         $('#storyTimeAgo').text(isOwner ? story.timeAgo : story.timeLeft);
+        
+        if (story.isEdited) {
+            $('#storyEditedLabel').prop('hidden', false);
+        } else {
+            $('#storyEditedLabel').prop('hidden', true);
+        }
     },
     updateContent(story) {
         if (story.storyType === 'image') {

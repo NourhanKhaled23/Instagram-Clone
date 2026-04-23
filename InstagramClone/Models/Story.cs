@@ -27,7 +27,9 @@ public class Story
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime ExpiresAt { get; set; } = DateTime.UtcNow.AddHours(24);
+    public DateTime? UpdatedAt { get; set; }
 
+    public bool IsEdited { get; set; } = false;
     public bool IsDeleted { get; set; } = false;
 
     public ICollection<StoryView> Views { get; set; } = new List<StoryView>();

@@ -9,4 +9,5 @@ public interface IStoryService
     Task<ServiceResult<List<StoryUserViewModel>>> GetFeedStoriesAsync(string currentUserId);
     Task<ServiceResult<bool>> MarkAsSeenAsync(string currentUserId, int storyId);
     Task<ServiceResult<bool>> ReactAsync(string currentUserId, int storyId, string emoji);
+    Task<ServiceResult<bool>> UpdateAsync(string currentUserId, int storyId, UpdateStoryViewModel model);
 }

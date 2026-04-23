@@ -19,6 +19,7 @@ public class StoryItemViewModel
     public string TimeLeft { get; set; } = string.Empty;
     public string TimeAgo { get; set; } = string.Empty;
     public bool HasSeen { get; set; }
+    public bool IsEdited { get; set; }
     
     // Insights (only populated for owner)
     public int ViewCount { get; set; }

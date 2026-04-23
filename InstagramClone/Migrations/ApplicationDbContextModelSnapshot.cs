@@ -713,6 +713,9 @@ namespace InstagramClone.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsEdited")
+                        .HasColumnType("bit");
+
                     b.Property<string>("MediaUrl")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -729,6 +732,9 @@ namespace InstagramClone.Migrations
 
                     b.Property<string>("TextContent")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("UserId")
                         .IsRequired()

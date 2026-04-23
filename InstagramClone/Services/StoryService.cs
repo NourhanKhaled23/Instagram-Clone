@@ -90,6 +90,7 @@ public class StoryService(
                     TextContent = s.TextContent,
                     BgColor = s.BgColor,
                     TextColor = s.TextColor,
+                    IsEdited = s.IsEdited,
                     TimeLeft = GetTimeLeft(s.ExpiresAt),
                     TimeAgo = GetTimeAgo(s.CreatedAt),
                     HasSeen = s.Views.Any(v => v.ViewerId == currentUserId),
@@ -138,6 +139,34 @@ public class StoryService(
         var reaction = new StoryReaction { StoryId = storyId, UserId = currentUserId, Emoji = emoji, ReactedAt = DateTime.UtcNow };
         await unitOfWork.StoryReactions.AddAsync(reaction);
         await unitOfWork.CompleteAsync();
+        return ServiceResult<bool>.Success(true);
+    }
+
+    public async Task<ServiceResult<bool>> UpdateAsync(string currentUserId, int storyId, UpdateStoryViewModel model)
+    {
+        var story = await unitOfWork.Stories.GetByIdAsync(storyId);
+        
+        if (story == null || story.IsDeleted) return ServiceResult<bool>.Failure("Story not found", 404);
+        if (story.ExpiresAt < DateTime.UtcNow) return ServiceResult<bool>.Failure("Story has expired", 400);
+        if (story.UserId != currentUserId) return ServiceResult<bool>.Failure("Forbidden", 403);
+
+        if (story.StoryType == "text")
+        {
+            story.TextContent = model.TextContent;
+            story.BgColor = model.BgColor;
+            story.TextColor = model.TextColor;
+        }
+        else
+        {
+            story.TextContent = model.CaptionOverlay; // Note: Caption overlay uses TextContent column
+        }
+
+        story.IsEdited = true;
+        story.UpdatedAt = DateTime.UtcNow;
+
+        unitOfWork.Stories.Update(story);
+        await unitOfWork.CompleteAsync();
+
         return ServiceResult<bool>.Success(true);
     }
 
