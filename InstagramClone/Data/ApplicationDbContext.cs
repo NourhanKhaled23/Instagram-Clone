@@ -61,7 +61,28 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .HasOne(r => r.User)
             .WithMany()
             .HasForeignKey(r => r.UserId)
-            .OnDelete(DeleteBehavior.Restrict); // Prevent multiple cascade paths
+            .OnDelete(DeleteBehavior.Restrict); // Prevent cycle with User -> Story -> Reaction
+
+        // Constraints and Indexes
+        modelBuilder.Entity<StoryView>()
+            .HasIndex(v => new { v.StoryId, v.ViewerId })
+            .IsUnique();
+
+        modelBuilder.Entity<StoryReaction>()
+            .HasIndex(r => new { r.StoryId, r.UserId })
+            .IsUnique();
+
+        modelBuilder.Entity<StoryReaction>()
+            .ToTable(tb => tb.HasCheckConstraint("CK_StoryReactions_Emoji", "Emoji IN ('😂', '❤️', '🔥', '😮', '😢', '👏', '😍', '😡')"));
+
+        modelBuilder.Entity<Story>()
+            .ToTable(tb => tb.HasCheckConstraint("CK_Stories_StoryType", "StoryType IN ('image', 'text')"));
+            
+        modelBuilder.Entity<Story>()
+            .HasIndex(s => new { s.UserId, s.ExpiresAt });
+
+        modelBuilder.Entity<Story>()
+            .HasIndex(s => s.ExpiresAt);
 
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
     }

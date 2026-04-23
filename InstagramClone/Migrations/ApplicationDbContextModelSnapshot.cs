@@ -742,9 +742,14 @@ namespace InstagramClone.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("ExpiresAt");
 
-                    b.ToTable("Stories");
+                    b.HasIndex("UserId", "ExpiresAt");
+
+                    b.ToTable("Stories", t =>
+                        {
+                            t.HasCheckConstraint("CK_Stories_StoryType", "StoryType IN ('image', 'text')");
+                        });
                 });
 
             modelBuilder.Entity("InstagramClone.Models.StoryReaction", b =>
@@ -772,11 +777,15 @@ namespace InstagramClone.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StoryId");
-
                     b.HasIndex("UserId");
 
-                    b.ToTable("StoryReactions");
+                    b.HasIndex("StoryId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("StoryReactions", t =>
+                        {
+                            t.HasCheckConstraint("CK_StoryReactions_Emoji", "Emoji IN ('😂', '❤️', '🔥', '😮', '😢', '👏', '😍', '😡')");
+                        });
                 });
 
             modelBuilder.Entity("InstagramClone.Models.StoryView", b =>
@@ -799,9 +808,10 @@ namespace InstagramClone.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StoryId");
-
                     b.HasIndex("ViewerId");
+
+                    b.HasIndex("StoryId", "ViewerId")
+                        .IsUnique();
 
                     b.ToTable("StoryViews");
                 });

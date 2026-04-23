@@ -92,6 +92,6 @@ public class StoriesController(
             return BadRequest(new { message = result.Error });
         }
 
-        return Ok(result.Data);
+        return Ok(result.Value);
     }
 }

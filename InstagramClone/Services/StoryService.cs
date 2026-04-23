@@ -136,8 +136,39 @@ public class StoryService(
 
     public async Task<ServiceResult<bool>> ReactAsync(string currentUserId, int storyId, string emoji)
     {
-        var reaction = new StoryReaction { StoryId = storyId, UserId = currentUserId, Emoji = emoji, ReactedAt = DateTime.UtcNow };
-        await unitOfWork.StoryReactions.AddAsync(reaction);
+        var story = await unitOfWork.Stories.GetByIdAsync(storyId);
+        
+        if (story == null || story.IsDeleted) return ServiceResult<bool>.Failure("Story not found", 404);
+        if (story.ExpiresAt <= DateTime.UtcNow) return ServiceResult<bool>.Failure("This story has expired", 400);
+        if (story.UserId == currentUserId) return ServiceResult<bool>.Failure("Cannot react to own story", 400);
+
+        var allowedEmojis = new[] { "😂", "❤️", "🔥", "😮", "😢", "👏", "😍", "😡" };
+        if (!allowedEmojis.Contains(emoji)) return ServiceResult<bool>.Failure("Invalid emoji", 400);
+
+        var existingReactions = await unitOfWork.StoryReactions.FindAsync(r => r.StoryId == storyId && r.UserId == currentUserId);
+        var existingReaction = existingReactions.FirstOrDefault();
+        
+        if (existingReaction != null)
+        {
+            if (existingReaction.Emoji == emoji)
+            {
+                unitOfWork.StoryReactions.Remove(existingReaction);
+            }
+            else
+            {
+                existingReaction.Emoji = emoji;
+                existingReaction.ReactedAt = DateTime.UtcNow;
+                unitOfWork.StoryReactions.Update(existingReaction);
+            }
+        }
+        else
+        {
+            var reaction = new StoryReaction { StoryId = storyId, UserId = currentUserId, Emoji = emoji, ReactedAt = DateTime.UtcNow };
+            await unitOfWork.StoryReactions.AddAsync(reaction);
+            
+            // Optionally, create a notification here, but StoryId is not supported in Notification model.
+        }
+        
         await unitOfWork.CompleteAsync();
         return ServiceResult<bool>.Success(true);
     }
