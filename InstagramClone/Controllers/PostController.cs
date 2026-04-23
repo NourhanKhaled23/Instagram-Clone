@@ -139,19 +139,6 @@ public class PostController(
         return PartialView("_LikedUsersList", likedUsers);
     }
 
-    [HttpGet]
-    public async Task<IActionResult> Delete(int id)
-    {
-        var userId = userManager.GetUserId(User);
-        var post = await context.Posts.Include(p => p.User).FirstOrDefaultAsync(p => p.Id == id);
-        if (post == null)
-            return NotFound();
-        if (post.UserId != userId)
-            return Forbid();
-
-        // Optionally show a confirmation view
-        return View(post);
-    }
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
@@ -159,17 +146,29 @@ public class PostController(
     {
         var userId = userManager.GetUserId(User);
         var post = await context.Posts.FirstOrDefaultAsync(p => p.Id == id);
+
         if (post == null)
             return NotFound();
-        if (post.UserId != userId)
+
+        bool isOwner = post.UserId == userId;
+        bool isAdmin = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+
+        if (!isOwner && !isAdmin) 
+        {
             return Forbid();
+        }
 
         context.Posts.Remove(post);
         await context.SaveChangesAsync(HttpContext.RequestAborted);
 
-        // Redirect to profile page (assuming Account/Profile)
-        return RedirectToAction("Profile", "Account", new { username = User.Identity?.Name });
+        if (isAdmin && !isOwner)
+        {
+            return RedirectToAction("Dashboard", "Admin");
+        }
+
+        return RedirectToAction("MyProfile", "Account");
     }
+
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {

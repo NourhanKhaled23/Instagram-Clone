@@ -317,7 +317,7 @@ namespace InstagramClone.Controllers
 
             if (await _userManager.IsInRoleAsync(user, "User"))
             {
-                return RedirectToAction("Profile", "Account");
+                return RedirectToAction("MyProfile", "Account");
             }
             return RedirectToAction("Dashboard", "Admin");
         }
