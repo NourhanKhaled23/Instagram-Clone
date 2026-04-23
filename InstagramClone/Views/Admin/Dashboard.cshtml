@@ -246,9 +246,12 @@
         <button type="button" class="profile-tab active px-4 py-3 border-0 bg-transparent fw-semibold text-secondary" data-profile-tab="reports">
             <i class="bi bi-flag me-1"></i> REPORTS
         </button>
-        <button type="button" class="profile-tab px-4 py-3 border-0 bg-transparent text-secondary fw-semibold" data-profile-tab="admins">
-            <i class="bi bi-shield-lock me-1"></i> ADMINS
-        </button>
+        @if (User.IsInRole("SuperAdmin"))
+        {
+            <button type="button" class="profile-tab px-4 py-3 border-0 bg-transparent text-secondary fw-semibold" data-profile-tab="admins">
+                <i class="bi bi-shield-lock me-1"></i> ADMINS
+            </button>            
+        }
     </section>
 
     <section class="profile-tab-panel mt-3" data-profile-panel="reports">
@@ -287,15 +290,16 @@
                         <span class="r-badge @GetBadgeClass(report.Reason)">@report.Reason</span>
                         <span class="r-count"><i class="bi bi-flag-fill"></i> @report.ReportCount</span>
                         <span class="text-secondary" style="font-size:11px;">@report.CreatedAt.ToString()</span>
-                        <a asp-controller="Post" asp-action="PostDetails" asp-route-id="@report.PostId" class="ig-action-btn">View</a>
+                        <a asp-controller="Post" asp-action="Details" asp-route-id="@report.PostId" class="ig-action-btn">View</a>
                         <button class="ig-action-btn danger js-delete-report" data-report-id="@report.Id">Delete</button>
                     </div>
                 }
             </div>
         }
     </section>
-
-    <section class="profile-tab-panel mt-3 d-none" data-profile-panel="admins">
+    @if(User.IsInRole("SuperAdmin"))
+    { 
+         <section class="profile-tab-panel mt-3 d-none" data-profile-panel="admins">
         <div class="card shadow-sm" style="border-radius:12px; overflow:hidden; border:1px solid #dbdbdb;">
             <div class="filter-bar">
                 <input type="text" id="adminSearch" class="search-input-sm" placeholder="Search admins...">
@@ -338,6 +342,7 @@
             </div>
         </div>
     </section>
+    }
 </div>
 
 <script>

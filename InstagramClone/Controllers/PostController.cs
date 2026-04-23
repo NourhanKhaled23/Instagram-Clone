@@ -1,4 +1,5 @@
-﻿namespace InstagramClone.Controllers;
+﻿using InstagramClone.ViewModels.Post;
+namespace InstagramClone.Controllers;
 
 
 public class PostController(
@@ -70,50 +71,6 @@ public class PostController(
         return RedirectToAction("Index", "Home");
     }
 
-    [HttpGet]
-    public async Task<IActionResult> PostDetails(int id)
-    {
-        var post = await context.Posts
-            .Include(p => p.User)
-            .Include(p => p.Likes)
-            .Include(p => p.Comments)
-                .ThenInclude(c => c.User)
-            .FirstOrDefaultAsync(p => p.Id == id);
-
-        if (post == null)
-            return NotFound();
-
-        var model = new HomePostItemViewModel
-        {
-            Id = post.Id,
-            UserId = post.UserId,
-            UserName = post.User?.UserName ?? "unknown",
-            UserInitial = post.User?.UserName?[0].ToString().ToUpper() ?? "U",
-            UserProfilePictureUrl = post.User?.ProfilePictureUrl,
-            MediaUrl = post.MediaUrl,
-            IsImage = post.MediaType == MediaType.Image,
-            IsVideo = post.MediaType == MediaType.Video,
-            Caption = post.Caption,
-            CreatedAtText = DateTimeHelper.GetTimeAgo(post.CreatedAt),
-            LikeCount = post.Likes.Count,
-            CommentCount = post.Comments.Count,
-
-            Comments = post.Comments
-                .OrderBy(c => c.CreatedAt)
-                .Select(c => new CommentViewModel
-                {
-                    Id = c.Id,
-                    UserId = c.UserId,
-                    UserName = c.User?.UserName ?? "user",
-                    Content = c.Content,
-                    CreatedAtText = DateTimeHelper.GetTimeAgo(c.CreatedAt)
-                })
-                .ToList()
-        };
-
-        return View("PostDetails", model);
-    }
-
     [HttpPost]
     [Authorize(Roles = "Admin,SuperAdmin")]
     public async Task<IActionResult> DeleteByReport(int id)
@@ -121,4 +78,136 @@ public class PostController(
        
         return RedirectToAction("Index", "Reports");
     }
+    [AllowAnonymous]
+    public async Task<IActionResult> Details(int id)
+    {
+        var vm = await context.Posts
+            .AsNoTracking()
+            .Where(p => p.Id == id)
+            .Select(p => new PostDetailsViewModel
+            {
+                Id = p.Id,
+                Caption = p.Caption,
+                MediaUrl = p.MediaUrl,
+                MediaType = p.MediaType,
+                OwnerId = p.UserId,
+                OwnerUserName = p.User.UserName ?? string.Empty,
+                OwnerProfilePictureUrl = p.User.ProfilePictureUrl,
+                LikesCount = p.Likes.Count,
+                Comments = p.Comments
+                    .OrderBy(c => c.CreatedAt)
+                    .Select(c => new PostCommentViewModel
+                    {
+                        Id = c.Id,
+                        Content = c.Content,
+                        UserId = c.UserId,
+                        UserName = c.User.UserName ?? string.Empty,
+                        ProfilePictureUrl = c.User.ProfilePictureUrl,
+                        CreatedAt = c.CreatedAt
+                    })
+                    .ToList(),
+                CreatedAt = p.CreatedAt
+            })
+            .FirstOrDefaultAsync();
+
+        if (vm == null)
+            return NotFound();
+
+        return View(vm);
+    }
+
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<IActionResult> Likes(int id)
+    {
+        var postExists = await context.Posts.AsNoTracking().AnyAsync(p => p.Id == id);
+        if (!postExists)
+            return NotFound();
+
+        var likedUsers = await context.Likes
+            .AsNoTracking()
+            .Where(l => l.PostId == id)
+            .OrderByDescending(l => l.CreatedAt)
+            .Select(l => new LikedUserViewModel
+            {
+                UserId = l.UserId,
+                UserName = l.User.UserName ?? string.Empty,
+                ProfilePictureUrl = l.User.ProfilePictureUrl
+            })
+            .ToListAsync();
+
+        return PartialView("_LikedUsersList", likedUsers);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var userId = userManager.GetUserId(User);
+        var post = await context.Posts.Include(p => p.User).FirstOrDefaultAsync(p => p.Id == id);
+        if (post == null)
+            return NotFound();
+        if (post.UserId != userId)
+            return Forbid();
+
+        // Optionally show a confirmation view
+        return View(post);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var userId = userManager.GetUserId(User);
+        var post = await context.Posts.FirstOrDefaultAsync(p => p.Id == id);
+        if (post == null)
+            return NotFound();
+        if (post.UserId != userId)
+            return Forbid();
+
+        context.Posts.Remove(post);
+        await context.SaveChangesAsync(HttpContext.RequestAborted);
+
+        // Redirect to profile page (assuming Account/Profile)
+        return RedirectToAction("Profile", "Account", new { username = User.Identity?.Name });
+    }
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var userId = userManager.GetUserId(User);
+        var post = await context.Posts.FirstOrDefaultAsync(p => p.Id == id);
+        if (post == null)
+            return NotFound();
+        if (post.UserId != userId)
+            return Forbid();
+
+        var vm = new ViewModels.Post.EditPostViewModel
+        {
+            Id = post.Id,
+            Caption = post.Caption ?? string.Empty
+        };
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(ViewModels.Post.EditPostViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var userId = userManager.GetUserId(User);
+        var post = await context.Posts.FirstOrDefaultAsync(p => p.Id == model.Id);
+        if (post == null)
+            return NotFound();
+        if (post.UserId != userId)
+            return Forbid();
+
+        post.Caption = model.Caption;
+        post.UpdatedAt = DateTime.UtcNow;
+        await context.SaveChangesAsync(HttpContext.RequestAborted);
+
+        return RedirectToAction("Details", new { id = post.Id });
+    }
+
+
 }

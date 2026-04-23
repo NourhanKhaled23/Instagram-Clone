@@ -64,6 +64,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 const html = await response.text();
                 const list = document.getElementById(`comments-list-${postId}`);
                 if (list) {
+                    list.querySelector('.ig-details-empty-comments')?.remove();
+
                     const tempDiv = document.createElement('div');
                     tempDiv.innerHTML = html.trim();
                     const newCommentEl = tempDiv.firstElementChild;

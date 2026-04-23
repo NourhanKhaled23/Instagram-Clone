@@ -8,18 +8,28 @@
         : Model.UserName[..1].ToUpperInvariant();
     var isOwner = User.Identity?.Name == Model.UserName;
     var canViewPrivateContent = !Model.IsPrivate || isOwner || Model.IsFollowingByCurrentUser;
+
+    static string ResolveMediaUrl(string? mediaUrl)
+    {
+        if (string.IsNullOrWhiteSpace(mediaUrl))
+            return string.Empty;
+
+        return mediaUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) || mediaUrl.StartsWith("/")
+            ? mediaUrl
+            : "/" + mediaUrl.TrimStart('/');
+    }
 }
 
 <div class="container profile-shell">
     <section class="profile-header card shadow-sm">
         <div class="profile-hero">
-            
+
             @if (!string.IsNullOrEmpty(Model.ProfilePictureUrl))
             {
-               <div class="profile-avatar-wrap">
-                <img src="@(Model.ProfilePictureUrl)"
-                     alt="@Model.UserName"
-                     class="profile-avatar" />
+                <div class="profile-avatar-wrap">
+                    <img src="@(Model.ProfilePictureUrl)"
+                         alt="@Model.UserName"
+                         class="profile-avatar" />
                 </div>
             }
             else
@@ -204,16 +214,25 @@
                 {
                     @foreach (var post in Model.Posts)
                     {
-                        <article class="profile-grid-tile tile-real" title="@post.Caption">
-                            @if (post.IsVideo)
-                            {
-                                <video class="profile-grid-media" src="@post.MediaUrl" muted preload="metadata"></video>
-                            }
-                            else
-                            {
-                                <img class="profile-grid-media" src="@post.MediaUrl" alt="Post @post.Id" loading="lazy" />
-                            }
-                        </article>
+                        var mediaUrl = ResolveMediaUrl(post.MediaUrl);
+                        <a asp-controller="Post"
+                           asp-action="Details"
+                           asp-route-id="@post.Id"
+                           class="profile-grid-link">
+
+                            <article class="profile-grid-tile tile-real" title="@post.Caption">
+                                @if (post.IsVideo)
+                                {
+                                    <video class="profile-grid-media" src="@mediaUrl" muted preload="metadata"></video>
+                                    <span class="profile-media-type" aria-label="Video"><i class="bi bi-play-fill"></i></span>
+                                }
+                                else
+                                {
+                                    <img class="profile-grid-media" src="@mediaUrl" alt="Post @post.Id" loading="lazy" />
+                                }
+                            </article>
+
+                        </a>
                     }
                 }
                 else
@@ -231,9 +250,16 @@
                 {
                     @foreach (var reel in Model.Reels)
                     {
+                        var mediaUrl = ResolveMediaUrl(reel.MediaUrl);
+                        <a asp-controller="Post"
+                           asp-action="Details"
+                           asp-route-id="@reel.Id"
+                           class="profile-grid-link">
                         <article class="profile-grid-tile tile-real" title="@reel.Caption">
-                            <video class="profile-grid-media" src="@reel.MediaUrl" muted preload="metadata"></video>
+                            <video class="profile-grid-media" src="@mediaUrl" muted preload="metadata"></video>
+                            <span class="profile-media-type" aria-label="Video"><i class="bi bi-play-fill"></i></span>
                         </article>
+                        </a>
                     }
                 }
                 else
@@ -256,33 +282,60 @@
 </div>
 
 <style>
-.ig-avatar { border-radius:50%; object-fit:cover; flex-shrink:0; }
-.ig-avatar-ph {height:9rem; width:9rem; border-radius:50%; background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045); display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; font-weight:600; flex-shrink:0; }
-.profile-tab-panel { margin-top:16px; }
-.tile-real { position:relative; overflow:hidden; border-radius:12px; }
-.profile-grid-media { width:100%; height:100%; object-fit:cover; display:block; }
-.profile-empty-posts { grid-column:1 / -1; text-align:center; color:#8e8e8e; padding:32px 16px; border:1px dashed #d9d9d9; border-radius:12px; background:#fff; }
+    .ig-avatar {
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .ig-avatar-ph {
+        height: 9rem;
+        width: 9rem;
+        border-radius: 50%;
+        background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 20px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .profile-tab-panel {
+        margin-top: 16px;
+    }
+
+    .profile-empty-posts {
+        grid-column: 1 / -1;
+        text-align: center;
+        color: #8e8e8e;
+        padding: 32px 16px;
+        border: 1px dashed #d9d9d9;
+        border-radius: 12px;
+        background: #fff;
+    }
 </style>
 
 <script>
-(() => {
-    const tabs = document.querySelectorAll('[data-profile-tab]');
-    const panels = document.querySelectorAll('[data-profile-panel]');
+    (() => {
+        const tabs = document.querySelectorAll('[data-profile-tab]');
+        const panels = document.querySelectorAll('[data-profile-panel]');
 
-    tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-            const target = tab.getAttribute('data-profile-tab');
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const target = tab.getAttribute('data-profile-tab');
 
-            tabs.forEach((item) => {
-                const isActive = item === tab;
-                item.classList.toggle('active', isActive);
-                item.setAttribute('aria-selected', String(isActive));
-            });
+                tabs.forEach((item) => {
+                    const isActive = item === tab;
+                    item.classList.toggle('active', isActive);
+                    item.setAttribute('aria-selected', String(isActive));
+                });
 
-            panels.forEach((panel) => {
-                panel.classList.toggle('d-none', panel.getAttribute('data-profile-panel') !== target);
+                panels.forEach((panel) => {
+                    panel.classList.toggle('d-none', panel.getAttribute('data-profile-panel') !== target);
+                });
             });
         });
-    });
-})();
+    })();
 </script>

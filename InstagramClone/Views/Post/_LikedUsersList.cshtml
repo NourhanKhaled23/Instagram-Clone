@@ -1,0 +1,25 @@
+@model IReadOnlyList<InstagramClone.ViewModels.Post.LikedUserViewModel>
+
+@if (!Model.Any())
+{
+    <div class="ig-likes-empty">
+        <i class="bi bi-heart"></i>
+        <p>No likes yet.</p>
+    </div>
+}
+else
+{
+    <div class="ig-liked-users-list">
+        @foreach (var user in Model)
+        {
+            var avatar = string.IsNullOrWhiteSpace(user.ProfilePictureUrl)
+                ? "/images/default-avatar.svg"
+                : user.ProfilePictureUrl;
+
+            <a href="/Account/Profile/@user.UserName" class="ig-liked-user">
+                <img src="@avatar" alt="@user.UserName" class="ig-liked-user-avatar" />
+                <span>@user.UserName</span>
+            </a>
+        }
+    </div>
+}

@@ -29,7 +29,7 @@ public class PostInteractionsController(
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
         var result = await interactionService.ToggleLikeAsync(postId, userId);
-        
+
         // Broadcast new like count to everyone watching this post
         await hubContext.Clients.All.SendAsync("UpdateLikeCount", postId, result.count);
 
@@ -40,7 +40,7 @@ public class PostInteractionsController(
             if (postOwnerId != null && postOwnerId != userId)
             {
                 var user = await userManager.FindByIdAsync(userId);
-                await hubContext.Clients.User(postOwnerId).SendAsync("NotifyNewNotification", 
+                await hubContext.Clients.User(postOwnerId).SendAsync("NotifyNewNotification",
                     $"{user?.FullName ?? user?.UserName ?? "Someone"} liked your post.");
             }
         }
@@ -75,17 +75,17 @@ public class PostInteractionsController(
         ViewData["PostId"] = postId;
 
         var count = await interactionService.GetCommentCountAsync(postId);
-        
+
         // 1. Render HTML for the comment
         var html = await RenderPartialViewToString("_CommentItem", model);
 
         // 2. Broadcast comment to all clients
         await hubContext.Clients.All.SendAsync("ReceiveNewComment", postId, html, count);
-        
+
         // 3. Notify post owner specifically (for the toast and badge)
         if (postOwnerId != null && postOwnerId != userId)
         {
-            await hubContext.Clients.User(postOwnerId).SendAsync("NotifyNewNotification", 
+            await hubContext.Clients.User(postOwnerId).SendAsync("NotifyNewNotification",
                 $"{model.FullName} commented on your post.");
         }
 
@@ -98,7 +98,7 @@ public class PostInteractionsController(
     public async Task<IActionResult> EditComment(int commentId, string content)
     {
         if (string.IsNullOrWhiteSpace(content)) return BadRequest("Content cannot be empty.");
-        
+
         var userId = userManager.GetUserId(User);
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
 

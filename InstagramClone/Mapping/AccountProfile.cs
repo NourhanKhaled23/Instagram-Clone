@@ -28,7 +28,9 @@ namespace InstagramClone.Mapping
                             Id = p.Id,
                             MediaUrl = p.MediaUrl,
                             IsVideo = p.MediaType == MediaType.Video,
-                            Caption = p.Caption
+                            Caption = p.Caption,
+                            LikesCount = p.Likes.Count,
+                            CommentsCount = p.Comments.Count
                         })
                         .ToList();
 
@@ -40,7 +42,9 @@ namespace InstagramClone.Mapping
                             Id = p.Id,
                             MediaUrl = p.MediaUrl,
                             IsVideo = true,
-                            Caption = p.Caption
+                            Caption = p.Caption,
+                            LikesCount = p.Likes.Count,
+                            CommentsCount = p.Comments.Count
                         })
                         .ToList();
                 });
