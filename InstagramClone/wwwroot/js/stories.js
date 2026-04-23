@@ -22,9 +22,25 @@ const storyViewer = {
         $('#editTextInput').on('input', (e) => { const text = $(e.target).val(); $('#editTextPreviewDisplay').text(text); this.updateEditCharCounter(text.length); });
         $('#editBgColorInput').on('input', (e) => { $('#editTextPreviewArea').css('background-color', $(e.target).val()); });
         $('#editTextColorInput').on('input', (e) => { $('#editTextPreviewArea').css('color', $(e.target).val()); });
+
+        // Keyboard navigation
+        $(document).on('keydown', (e) => {
+            if (!this.isOpen) return;
+            if (e.key === 'ArrowRight') this.next();
+            if (e.key === 'ArrowLeft') this.prev();
+            if (e.key === 'Escape') this.close();
+        });
+
+        // Pause on hold
+        $('#storyContent').on('mousedown touchstart', () => { this.paused = true; });
+        $('#storyContent').on('mouseup touchend', () => { this.paused = false; });
+
+        // Auto-refresh story bar every 5 minutes
+        setInterval(() => { if (!this.isOpen) this.fetchStories(); }, 5 * 60 * 1000);
     },
+    paused: false,
     showOptions() { 
-        clearTimeout(this.timer); 
+        this.clearTimer(); 
         $('#storyOptionsSheet').css('display', 'flex').hide().fadeIn(200); 
     },
     hideOptions() { 
@@ -37,7 +53,7 @@ const storyViewer = {
     updateEditCharCounter(len) { const counter = $('#editCharCounter'); counter.text(`${len} / 200`).css('color', len >= 180 ? '#ed4956' : '#8e8e8e'); },
     deleteStory() {
         this.hideOptions();
-        clearTimeout(this.timer);
+        this.clearTimer();
         const story = this.stories[this.storyIndex];
         
         if (!confirm('Delete this story? This cannot be undone.')) {
@@ -66,7 +82,7 @@ const storyViewer = {
     },
     openEditModal() {
         this.hideOptions();
-        clearTimeout(this.timer);
+        this.clearTimer();
         const story = this.stories[this.storyIndex];
         
         $('.story-section').removeClass('active');
@@ -174,7 +190,7 @@ const storyViewer = {
         $('body').css('overflow', 'hidden');
         this.isOpen = true; this.showCurrent();
     },
-    close() { $('#storyViewer').prop('hidden', true).css('display', 'none'); $('body').css('overflow', ''); this.isOpen = false; clearTimeout(this.timer); this.closeInsights(); },
+    close() { $('#storyViewer').prop('hidden', true).css('display', 'none'); $('body').css('overflow', ''); this.isOpen = false; this.clearTimer(); this.closeInsights(); this.fetchStories(); },
     showCurrent() {
         this.closeInsights(); // Ensure panel is closed when switching
         const story = this.stories[this.storyIndex];
@@ -232,26 +248,54 @@ const storyViewer = {
             $('#storyTextContent').text(story.textContent);
         }
     },
+    DURATION_IMAGE: 5000,
+    DURATION_TEXT: 3000,
+    startTime: null,
+    elapsed: 0,
     updateProgressBars() {
         const container = $('#progressBars'); container.empty();
         this.stories.forEach((_, i) => {
             const segment = $('<div class="progress-segment"></div>');
-            const fill = $('<div class="progress-fill"></div>');
+            const fill = $(`<div class="progress-fill" id="pf-${i}"></div>`);
             if (i < this.storyIndex) fill.css('width', '100%');
-            if (i === this.storyIndex) fill.addClass('active');
             segment.append(fill); container.append(segment);
         });
     },
     startTimer(story) {
-        clearTimeout(this.timer);
-        const duration = 5000;
-        const fill = $('.progress-fill.active');
-        fill.css('transition', `width ${duration}ms linear`).css('width', '100%');
-        this.timer = setTimeout(() => this.next(), duration);
+        this.clearTimer();
+        const duration = story.storyType === 'image' ? this.DURATION_IMAGE : this.DURATION_TEXT;
+        const fill = $(`#pf-${this.storyIndex}`);
+        this.startTime = performance.now();
+        this.elapsed = 0;
+
+        const animate = (now) => {
+            if (!this.isOpen) return;
+            if (this.paused) {
+                this.startTime = now - this.elapsed; // Shift start time to account for pause
+                this.timer = requestAnimationFrame(animate);
+                return;
+            }
+            this.elapsed = now - this.startTime;
+            const pct = Math.min((this.elapsed / duration) * 100, 100);
+            fill.css('width', `${pct}%`);
+
+            if (this.elapsed >= duration) {
+                fill.css('width', '100%');
+                this.next();
+            } else {
+                this.timer = requestAnimationFrame(animate);
+            }
+        };
+        this.timer = requestAnimationFrame(animate);
+    },
+    clearTimer() {
+        if (this.timer) {
+            cancelAnimationFrame(this.timer);
+            this.timer = null;
+        }
     },
     openInsights() {
-        clearTimeout(this.timer); // Pause story
-        $('.progress-fill.active').css('animation-play-state', 'paused'); // Optional if using CSS anims
+        this.clearTimer(); // Pause story
         
         const story = this.stories[this.storyIndex];
         

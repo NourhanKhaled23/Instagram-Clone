@@ -65,12 +65,17 @@ public class StoryService(
     public async Task<ServiceResult<List<StoryUserViewModel>>> GetFeedStoriesAsync(string currentUserId)
     {
         var now = DateTime.UtcNow;
-        var following = await unitOfWork.Follows.FindAsync(f => f.FollowerId == currentUserId);
+
+        // Exclude blocked users (both directions)
+        var blockedUsers = await unitOfWork.Blocks.FindAsync(b => b.BlockerId == currentUserId || b.BlockedId == currentUserId);
+        var blockedIds = blockedUsers.Select(b => b.BlockerId == currentUserId ? b.BlockedId : b.BlockerId).ToList();
+
+        var following = await unitOfWork.Follows.FindAsync(f => f.FollowerId == currentUserId && !blockedIds.Contains(f.FollowingId));
         var followingIds = following.Select(f => f.FollowingId).ToList();
         followingIds.Add(currentUserId);
 
         var activeStories = await unitOfWork.Stories.FindAsync(
-            s => followingIds.Contains(s.UserId) && s.ExpiresAt > now && !s.IsDeleted,
+            s => followingIds.Contains(s.UserId) && s.ExpiresAt > now && !s.IsDeleted && !blockedIds.Contains(s.UserId),
             new[] { "User", "Views", "Views.Viewer", "Reactions" }
         );
 
