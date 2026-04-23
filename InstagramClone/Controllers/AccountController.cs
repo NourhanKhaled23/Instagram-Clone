@@ -18,8 +18,9 @@ namespace InstagramClone.Controllers
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly IBlockService _blockService;
         private readonly IUnitOfWork _unit;
+        private readonly RoleManager<IdentityRole> roleManager;
 
-        public AccountController(Interfaces.IEmailSender emailSender, IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment, IBlockService blockService, IUnitOfWork unit)
+        public AccountController(Interfaces.IEmailSender emailSender, IMediaService mediaService, ApplicationDbContext context, IMapper mapper, UserManager<ApplicationUser> userManager1, SignInManager<ApplicationUser> signInManager, IWebHostEnvironment webHostEnvironment, IBlockService blockService, IUnitOfWork unit, RoleManager<IdentityRole> _roleManager)
         {
             _emailSender = emailSender;
             _mediaService = mediaService;
@@ -30,6 +31,7 @@ namespace InstagramClone.Controllers
             _webHostEnvironment = webHostEnvironment;
             _blockService = blockService;
             _unit = unit;
+            roleManager = _roleManager;
         }
         [HttpGet]
         public IActionResult Register()
@@ -313,7 +315,11 @@ namespace InstagramClone.Controllers
                 return View(profile);
             }
 
-            return RedirectToAction("Profile", "Account");
+            if (await _userManager.IsInRoleAsync(user, "User"))
+            {
+                return RedirectToAction("Profile", "Account");
+            }
+            return RedirectToAction("Dashboard", "Admin");
         }
         [HttpGet]
         [Authorize]
@@ -488,9 +494,11 @@ namespace InstagramClone.Controllers
                 return Json(Array.Empty<object>());
 
             var normalizedTerm = term.Trim();
+            var userRoleId = roleManager.Roles.FirstOrDefault(r => r.Name == "User")?.Id;
 
             var users = _userManager.Users
                 .Where(u => u.UserName != null && u.UserName.Contains(normalizedTerm))
+                .Where(u => _context.UserRoles.Any(ur => ur.UserId == u.Id && ur.RoleId == userRoleId))
                 .Take(10)
                 .Select(u => new
                 {

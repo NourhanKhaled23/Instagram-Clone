@@ -50,6 +50,7 @@ namespace InstagramClone.Mapping
                 });
 
             CreateMap<EditProfileViewModel, ApplicationUser>().ReverseMap();
+            CreateMap<AdminUserViewModel, ApplicationUser>().ReverseMap();
 
         }
     }

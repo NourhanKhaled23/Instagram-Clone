@@ -10,6 +10,7 @@ public interface IUnitOfWork : IDisposable
     IGenericRepository<Notification> Notifications { get; }
     IGenericRepository<Block> Blocks { get; }
     IGenericRepository<ProfileVisit> ProfileVisits { get; }
+    IGenericRepository<PostReport> PostReports { get; }
     
     Task<int> CompleteAsync();
 }

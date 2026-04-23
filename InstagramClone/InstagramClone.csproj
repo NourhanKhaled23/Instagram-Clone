@@ -11,6 +11,7 @@
 		<PackageReference Include="AutoMapper" Version="16.1.1" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.6" />
 		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.6" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="10.0.7" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.6" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.6" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.6">

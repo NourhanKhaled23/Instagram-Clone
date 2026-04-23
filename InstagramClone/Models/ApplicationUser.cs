@@ -35,5 +35,8 @@ public class ApplicationUser : IdentityUser
     // Visit counter Navigation properties
     public ICollection<ProfileVisit> VisitsMade { get; set; } = new List<ProfileVisit>();
     public ICollection<ProfileVisit> VisitsReceived { get; set; } = new List<ProfileVisit>();
+
+    // Post Report Navigation properties
+    public ICollection<PostReport> PostReports { get; set; } = new List<PostReport>();
 }
 

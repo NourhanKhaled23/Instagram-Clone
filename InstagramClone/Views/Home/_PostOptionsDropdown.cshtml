@@ -1,0 +1,91 @@
+@model HomePostItemViewModel
+@{
+    string userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+@if (TempData["ReportSuccess"] != null || TempData["ReportError"] != null)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const app = window.InstagramCloneApp;
+            if (!app) return;
+
+            @if (TempData["ReportSuccess"] != null)
+            {
+                    <text>app.showToast("@TempData["ReportSuccess"]");</text>
+            }
+            @if (TempData["ReportError"] != null)
+            {
+                    <text>app.showToast("@TempData["ReportError"]");</text>
+            }
+        });
+    </script>
+}
+<div class="dropdown">
+    <button type="button" class="btn profile-btn profile-btn-icon dropdown-toggle"
+            data-bs-toggle="dropdown" aria-expanded="false" aria-label="More options">
+        ...
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end profile-more-menu">
+        @if (userId != Model.UserId && User.IsInRole("User"))
+        {
+            <li>
+                <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#reportModal-@Model.Id">
+                    Report
+                </button>
+            </li>
+        }
+    </ul>
+</div>
+
+<!-- Report Modal -->
+<div class="modal fade" id="reportModal-@Model.Id" tabindex="-1" aria-labelledby="reportModalLabel-@Model.Id" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-semibold" id="reportModalLabel-@Model.Id">Report Post</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form asp-controller="Reports" asp-action="Create" method="post">
+                <div class="modal-body pt-2">
+
+                    @* Hidden Fields *@
+                    <input type="hidden" name="PostId" value="@Model.Id" />
+
+                    @* Reason *@
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Reason <span class="text-danger">*</span></label>
+                        <select class="form-select" name="Reason" required>
+                            <option value="" disabled selected>Select a reason...</option>
+                            <option value="Spam">Spam</option>
+                            <option value="Harassment">Harassment or Bullying</option>
+                            <option value="HateSpeech">Hate Speech</option>
+                            <option value="Violence">Violence or Dangerous Content</option>
+                            <option value="Nudity">Nudity or Sexual Content</option>
+                            <option value="FalseInfo">False Information</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    @* Description *@
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Additional Details <span class="text-muted small">(optional)</span></label>
+                        <textarea class="form-control" name="Description" rows="3"
+                                  placeholder="Provide more context about your report..."></textarea>
+                    </div>
+
+                    <p class="text-muted small mb-0">
+                        Your report is confidential. We'll review it and take appropriate action.
+                    </p>
+                </div>
+
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger px-4">Submit Report</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>

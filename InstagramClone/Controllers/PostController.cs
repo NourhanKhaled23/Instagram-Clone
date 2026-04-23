@@ -1,7 +1,7 @@
 ﻿using InstagramClone.ViewModels.Post;
 namespace InstagramClone.Controllers;
 
-[Authorize]
+
 public class PostController(
     ApplicationDbContext context,
     IMediaService mediaService,
@@ -13,6 +13,7 @@ public class PostController(
     }
 
     [HttpPost]
+    [Authorize(Roles = "User")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreatePostViewModel model)
     {
@@ -68,6 +69,14 @@ public class PostController(
         }
 
         return RedirectToAction("Index", "Home");
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Admin,SuperAdmin")]
+    public async Task<IActionResult> DeleteByReport(int id)
+    {
+       
+        return RedirectToAction("Index", "Reports");
     }
     [AllowAnonymous]
     public async Task<IActionResult> Details(int id)

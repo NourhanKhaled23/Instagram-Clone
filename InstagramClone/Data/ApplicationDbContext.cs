@@ -11,6 +11,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Notification> Notifications { get; set; }
     public DbSet<Block> Blocks { get; set; }
     public DbSet<ProfileVisit> ProfileVisits { get; set; }
+    public DbSet<PostReport> PostReports { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

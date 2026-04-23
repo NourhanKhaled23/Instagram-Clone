@@ -1,0 +1,59 @@
+﻿@using InstagramClone.ViewModels.Account
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Add New Admin";
+}
+
+<link rel="stylesheet" href="~/css/auth.css" />
+
+<section class="auth-register-wrap">
+    <div class="auth-card-container mx-auto">
+        <div class="card auth-instagram-card auth-register-card">
+            <h1 class="auth-wordmark mb-2">Instagram</h1>
+            <p class="auth-tagline text-center mb-4">Create a new administrator account to manage the platform.</p>
+
+            <form asp-action="AddAdmin" asp-controller="Admin" method="post" class="auth-form">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                <div class="mb-2">
+                    <input asp-for="Email" class="form-control auth-input" placeholder="Admin Email" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-2">
+                    <input asp-for="FullName" class="form-control auth-input" placeholder="Full Name" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-2">
+                    <input asp-for="UserName" class="form-control auth-input" placeholder="Username" />
+                    <span asp-validation-for="UserName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-2">
+                    <input asp-for="Password" type="password" class="form-control auth-input" placeholder="Password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <input asp-for="ConfirmPassword" type="password" class="form-control auth-input" placeholder="Confirm Password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn auth-login-btn w-100">Create Admin Account</button>
+            </form>
+        </div>
+
+        <div class="card auth-meta-card mt-3">
+            <p class="mb-0 text-center auth-secondary-text">
+                Changed your mind?
+                <a asp-action="Dashboard" asp-controller="Admin" class="auth-signup-link">Back to Dashboard</a>
+            </p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+}

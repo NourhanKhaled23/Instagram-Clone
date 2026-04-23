@@ -624,6 +624,43 @@ namespace InstagramClone.Migrations
                         });
                 });
 
+            modelBuilder.Entity("InstagramClone.Models.PostReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PostId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReporterId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostId");
+
+                    b.HasIndex("ReporterId");
+
+                    b.HasIndex("ReporterId", "PostId")
+                        .IsUnique();
+
+                    b.ToTable("PostReports");
+                });
+
             modelBuilder.Entity("InstagramClone.Models.ProfileVisit", b =>
                 {
                     b.Property<int>("Id")
@@ -919,18 +956,37 @@ namespace InstagramClone.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("InstagramClone.Models.PostReport", b =>
+                {
+                    b.HasOne("InstagramClone.Models.Post", "Post")
+                        .WithMany("PostReports")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "Reporter")
+                        .WithMany("PostReports")
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Post");
+
+                    b.Navigation("Reporter");
+                });
+
             modelBuilder.Entity("InstagramClone.Models.ProfileVisit", b =>
                 {
                     b.HasOne("InstagramClone.Models.ApplicationUser", "UserProfile")
                         .WithMany("VisitsReceived")
                         .HasForeignKey("ProfileId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("InstagramClone.Models.ApplicationUser", "UserVisitor")
                         .WithMany("VisitsMade")
                         .HasForeignKey("VisitorId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("UserProfile");
@@ -1003,6 +1059,8 @@ namespace InstagramClone.Migrations
 
                     b.Navigation("Likes");
 
+                    b.Navigation("PostReports");
+
                     b.Navigation("Posts");
 
                     b.Navigation("ReceivedFollowRequests");
@@ -1019,6 +1077,8 @@ namespace InstagramClone.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("Likes");
+
+                    b.Navigation("PostReports");
                 });
 #pragma warning restore 612, 618
         }

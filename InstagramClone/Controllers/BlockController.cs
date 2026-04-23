@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InstagramClone.Controllers;
 
-[Authorize]
+[Authorize(Roles = "User")]
 public class BlockController(IBlockService blockService, UserManager<ApplicationUser> userManager) : Controller
 {
     [HttpPost]

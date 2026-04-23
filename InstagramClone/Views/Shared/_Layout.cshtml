@@ -121,12 +121,28 @@
                     </span>
                     <span class="sidebar-label">Create</span>
                 </a>
-                <a class="sidebar-link" asp-area="" asp-controller="Account" asp-action="MyProfile">
-                    <span class="sidebar-icon" aria-hidden="true">
-                        @await Component.InvokeAsync("SidebarProfile")
-                    </span>
-                    <span class="sidebar-label">Profile</span>
-                </a>
+
+                @if(User.IsInRole("User"))
+                {
+                        
+                    <a class="sidebar-link" asp-area="" asp-controller="Account" asp-action="MyProfile">
+                        <span class="sidebar-icon" aria-hidden="true">
+                            @await Component.InvokeAsync("SidebarProfile")
+                        </span>
+                        <span class="sidebar-label">Profile</span>
+                    </a>
+                }else
+                {          
+                    <a class="sidebar-link" asp-area="" asp-controller="Admin" asp-action="Dashboard">
+                        <span class="sidebar-icon" aria-hidden="true">
+                            @await Component.InvokeAsync("SidebarProfile")
+                        </span>
+                        <span class="sidebar-label">Profile</span>
+                     </a>
+                 }
+
+                
+                    
                 <div class="dropdown dropup sidebar-link-more">
                     <button class="sidebar-link w-100 border-0 bg-transparent text-start dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <span class="sidebar-icon" aria-hidden="true">
