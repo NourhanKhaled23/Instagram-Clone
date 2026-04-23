@@ -11,6 +11,7 @@ const storyViewer = {
         // Options & Edit
         $('#storyOptionsBtn').on('click', () => this.showOptions());
         $('#btnCancelOptions').on('click', () => this.hideOptions());
+        $('#btnAddMoreStoryOption').on('click', () => { this.hideOptions(); this.close(); storyCreator.show(); });
         $('#btnEditStoryOption').on('click', () => this.openEditModal());
         $('#btnCancelEditStory').on('click', () => this.closeEditModal());
         $('#btnSaveEditStory').on('click', () => this.saveEdit());
@@ -22,8 +23,17 @@ const storyViewer = {
         $('#editBgColorInput').on('input', (e) => { $('#editTextPreviewArea').css('background-color', $(e.target).val()); });
         $('#editTextColorInput').on('input', (e) => { $('#editTextPreviewArea').css('color', $(e.target).val()); });
     },
-    showOptions() { clearTimeout(this.timer); $('#storyOptionsSheet').css('display', 'flex'); },
-    hideOptions() { $('#storyOptionsSheet').css('display', 'none'); if (this.isOpen) this.startTimer(this.stories[this.storyIndex]); },
+    showOptions() { 
+        clearTimeout(this.timer); 
+        $('#storyOptionsSheet').css('display', 'flex').hide().fadeIn(200); 
+    },
+    hideOptions() { 
+        $('#storyOptionsSheet').fadeOut(200); 
+        if (this.isOpen) {
+            const story = this.stories[this.storyIndex];
+            if (story) this.startTimer(story);
+        }
+    },
     updateEditCharCounter(len) { const counter = $('#editCharCounter'); counter.text(`${len} / 200`).css('color', len >= 180 ? '#ed4956' : '#8e8e8e'); },
     deleteStory() {
         this.hideOptions();
@@ -126,13 +136,15 @@ const storyViewer = {
         const container = $('#story-bar-container');
         const currentUserId = $('body').data('current-user-id');
         let html = '<div class="story-bar-scroll"><div class="story-bar-items">';
+        
         const currentUserData = usersWithStories.find(u => (u.userId || u.userID || u.UserID) === currentUserId);
         const ownRingClass = currentUserData && currentUserData.stories.some(s => !s.hasSeen) ? 'story-ring-active' : 'story-ring-seen';
+        
         html += `
-            <div class="story-item add-story-item" onclick="${currentUserData ? `storyViewer.open('${currentUserId}', ${JSON.stringify(usersWithStories).replace(/"/g, '&quot;')})` : 'storyCreator.show()'}">
-                <div class="story-avatar-wrapper ${ownRingClass}">
-                    <img src="${currentUserData?.avatarUrl || '/images/default-avatar.png'}" class="story-avatar-img" />
-                    ${!currentUserData ? '<div class="add-story-btn-overlay" onclick="event.stopPropagation(); storyCreator.show()">+</div>' : ''}
+            <div class="story-item add-story-item">
+                <div class="story-avatar-wrapper ${currentUserData ? ownRingClass : 'no-ring'}" onclick="${currentUserData ? `storyViewer.open('${currentUserId}', ${JSON.stringify(usersWithStories).replace(/"/g, '&quot;')})` : 'storyCreator.show()'}">
+                    <img src="${$('body').data('current-user-avatar') || '/images/default-avatar.png'}" class="story-avatar-img" />
+                    <div class="add-story-btn-overlay" onclick="event.stopPropagation(); storyCreator.show()">+</div>
                 </div>
                 <span class="story-username">Your story</span>
             </div>

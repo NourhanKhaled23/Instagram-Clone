@@ -135,8 +135,9 @@
         </div>
 
         <!-- Options Action Sheet -->
-        <div class="ig-modal-overlay" id="storyOptionsSheet" style="display: none; align-items: flex-end; pb-4">
+        <div class="ig-modal-overlay" id="storyOptionsSheet" style="display: none; align-items: flex-end; pb-4; z-index: 10002;">
             <div class="bg-white w-100 rounded-top" style="max-width: 450px; padding: 20px;">
+                <button class="btn btn-light w-100 mb-2 py-3 fw-bold text-primary" id="btnAddMoreStoryOption">Add to your story</button>
                 <button class="btn btn-light w-100 mb-2 py-3 fw-bold" id="btnEditStoryOption">Edit Story</button>
                 <button class="btn btn-light w-100 mb-2 py-3 fw-bold text-danger" id="btnDeleteStoryOption">Delete Story</button>
                 <button class="btn btn-light w-100 py-3 text-secondary fw-bold" id="btnCancelOptions">Cancel</button>
@@ -300,27 +301,7 @@
             About &bull; Help &bull; Press &bull; API &bull; Jobs &bull; Privacy &bull; Terms &bull; Locations &bull; Language &bull; Meta Verified
             <div class="mt-3 letter-spacing-1 font-monospace">&copy; 2024 INSTAGRAM FROM MVC</div>
         </div>
-        </div>
     </div>
-</div>
-
-<!-- Story Viewer Overlay -->
-<div class="story-viewer-overlay" id="storyViewer" hidden>
-    <div class="story-progress-bar-container" id="progressBars"></div>
-    <div class="story-viewer-header">
-        <img class="story-poster-avatar" id="posterAvatar" src="" onerror="this.src='/images/default-avatar.png'" />
-        <span class="story-poster-name"  id="posterName"></span>
-        <span class="story-time-ago"     id="storyTimeAgo"></span>
-        <button class="story-close-btn"  id="closeStoryBtn">&times;</button>
-    </div>
-    <div class="story-content" id="storyContent">
-        <img id="storyImage" src="" alt="" hidden onerror="this.style.display='none'; document.getElementById('storyTextCard').hidden=false; document.getElementById('storyTextContent').innerText='Image failed to load (Bad Link)';" />
-        <div id="storyTextCard" hidden>
-            <p id="storyTextContent"></p>
-        </div>
-    </div>
-    <div class="nav-zone nav-prev" id="navPrev"></div>
-    <div class="nav-zone nav-next" id="navNext"></div>
 </div>
 
 
