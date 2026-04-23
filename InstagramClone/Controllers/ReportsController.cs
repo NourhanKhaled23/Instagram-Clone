@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InstagramClone.Controllers
 {
-    //[Authorize(Roles = "Admin,SuperAdmin")]
     public class ReportsController : Controller
     {
         private readonly IUnitOfWork unit;
@@ -36,19 +35,6 @@ namespace InstagramClone.Controllers
             await unit.CompleteAsync();
             TempData["ReportSuccess"] = "Report submitted successfully.";
             return RedirectToAction("Index", "Home");
-        }
-
-        [HttpGet]
-        [Authorize(Roles = "Admin,SuperAdmin")]
-        public async Task<IActionResult> Index()
-        {
-            var results = await unit.PostReports.GetAllAsync();
-            var reports = mapper.Map<List<PostReportViewModel>>(results);
-            foreach (var vm in reports)
-            {
-                vm.ReportCount = reports.Count(r => r.PostId == vm.PostId);
-            }
-            return View(reports);
         }
     }
 }
