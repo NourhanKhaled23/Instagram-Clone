@@ -18,8 +18,8 @@ builder.Services.AddSignalR();
 builder.Services.AddAutoMapper(opt=>opt.AddProfile<AccountProfile>());
 builder.Services.AddAuthentication().AddGoogle(googleOptions =>
 {
-    googleOptions.ClientId = builder.Configuration["Auth:Google:ClientID"];
-    googleOptions.ClientSecret = builder.Configuration["Auth:Google:ClientSecret"];
+    googleOptions.ClientId = builder.Configuration["Auth:Google:ClientID"]!;
+    googleOptions.ClientSecret = builder.Configuration["Auth:Google:ClientSecret"]!;
 });
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>

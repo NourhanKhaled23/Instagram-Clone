@@ -6,7 +6,7 @@ public class NotificationItemViewModel
     public string? ActorProfilePictureUrl { get; set; }
     public string ActorUserName { get; set; } = "";
     public string ActorInitial { get; set; } = "";
-    public string Message { get; set; } = ""; // liked your post, etc.
+    public string Message { get; set; } = ""; 
     public int? PostId { get; set; }
     public string PostThumbnailUrl { get; set; } = "";
     public string CreatedAtText { get; set; } = "";
