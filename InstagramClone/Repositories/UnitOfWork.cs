@@ -1,4 +1,5 @@
 using InstagramClone.Data;
+using InstagramClone.Models;
 
 namespace InstagramClone.Repositories;
 
@@ -18,6 +19,9 @@ public class UnitOfWork : IUnitOfWork
         Blocks = new GenericRepository<Block>(_context);
         ProfileVisits = new GenericRepository<ProfileVisit>(_context);
         PostReports = new GenericRepository<PostReport>(_context);
+        Stories = new GenericRepository<Story>(_context);
+        StoryViews = new GenericRepository<StoryView>(_context);
+        StoryReactions = new GenericRepository<StoryReaction>(_context);
     }
 
     public IGenericRepository<Post> Posts { get; private set; }
@@ -29,6 +33,9 @@ public class UnitOfWork : IUnitOfWork
     public IGenericRepository<Block> Blocks { get; private set; }
     public IGenericRepository<ProfileVisit> ProfileVisits { get; private set; }
     public IGenericRepository<PostReport> PostReports { get; private set; }
+    public IGenericRepository<Story> Stories { get; private set; }
+    public IGenericRepository<StoryView> StoryViews { get; private set; }
+    public IGenericRepository<StoryReaction> StoryReactions { get; private set; }
 
     public async Task<int> CompleteAsync()
     {

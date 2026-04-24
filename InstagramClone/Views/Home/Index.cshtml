@@ -1,5 +1,4 @@
 @model HomeFeedViewModel
-@inject UserManager<ApplicationUser> userManager
 
 @{
     ViewData["Title"] = "Home";
@@ -8,23 +7,163 @@
 
 <div class="ig-page">
     <div class="ig-feed-col">
-        <div class="ig-stories">
-            @foreach (var story in Model.Stories)
-            {
-                <div class="ig-story-item">
-                    <div class="ig-story-ring">
-                        @if (!string.IsNullOrEmpty(story.ProfilePictureUrl))
-                        {
-                            <img src="@story.ProfilePictureUrl" alt="@story.UserName" class="ig-story-avatar" style="object-fit: cover; border: 2px solid #fff;" />
-                        }
-                        else
-                        {
-                            <div class="ig-story-avatar">@story.Initial</div>
-                        }
-                    </div>
-                    <span class="ig-story-name">@story.UserName</span>
+        <div id="story-bar-container" class="mb-4 bg-white border border-light rounded-4 shadow-sm overflow-hidden" style="background: rgba(255, 255, 255, 0.9) !important; backdrop-filter: blur(15px);">
+            <div id="story-bar">
+                <div class="d-flex px-3 py-3 gap-3">
+                    <div class="placeholder-glow"><div class="placeholder rounded-circle" style="width: 66px; height: 66px;"></div></div>
+                    <div class="placeholder-glow"><div class="placeholder rounded-circle" style="width: 66px; height: 66px;"></div></div>
+                    <div class="placeholder-glow"><div class="placeholder rounded-circle" style="width: 66px; height: 66px;"></div></div>
                 </div>
-            }
+            </div>
+        </div>
+
+        <partial name="_CreateStoryModal" />
+
+        <!-- Story Viewer Overlay (Hidden by default) -->
+        <div class="story-viewer-overlay" id="storyViewer" hidden>
+
+            <!-- Progress bars -->
+            <div class="story-progress-bar-container" id="progressBars">
+                <!-- Dynamically rendered: one segment per story -->
+            </div>
+
+            <!-- Header -->
+            <div class="story-viewer-header">
+                <img class="story-poster-avatar" id="posterAvatar" src="" />
+                <div class="d-flex flex-column">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="story-poster-name" id="posterName"></span>
+                        <span class="story-time-ago" id="storyTimeAgo"></span>
+                    </div>
+                    <span class="story-edited-label" id="storyEditedLabel" hidden>Edited</span>
+                </div>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <button class="story-options-btn" id="storyOptionsBtn" hidden><i class="bi bi-three-dots"></i></button>
+                    <button class="story-close-btn" id="closeStoryBtn">&times;</button>
+                </div>
+            </div>
+
+            <!-- Story content -->
+            <div class="story-content" id="storyContent">
+                <!-- Swapped by JS -->
+                <img id="storyImage" src="" alt="" hidden />
+                <div id="storyTextCard" hidden>
+                    <p id="storyTextContent"></p>
+                </div>
+            </div>
+
+            <!-- Navigation zones (invisible tap targets) -->
+            <div class="nav-zone nav-prev" id="navPrev"></div>
+            <div class="nav-zone nav-next" id="navNext"></div>
+
+            <!-- Owner Mode: Views Button -->
+            <button class="story-views-btn" id="storyViewsBtn" hidden>
+                <i class="bi bi-eye"></i> <span id="storyViewsCount">0 Views</span>
+            </button>
+
+            <!-- Insights Panel (Slide up) -->
+            <div class="story-insights-panel" id="storyInsightsPanel">
+                <div class="insights-header">
+                    <button class="btn-close-insights" id="btnCloseInsights">&times;</button>
+                    <h6>Story Insights</h6>
+                </div>
+                <div class="insights-reactions" id="insightsReactions">
+                    <!-- e.g. <span class="reaction-badge">❤️ 5</span> -->
+                </div>
+                <div class="insights-viewers-list" id="insightsViewersList">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Non-Owner Mode: Reaction Bar -->
+            <div class="story-reaction-bar" id="storyReactionBar" hidden>
+                <input type="text" class="reaction-input" placeholder="Reply..." readonly />
+                <div class="reaction-emojis">
+                    <button class="emoji-btn" onclick="storyViewer.react('😂')">😂</button>
+                    <button class="emoji-btn" onclick="storyViewer.react('😮')">😮</button>
+                    <button class="emoji-btn" onclick="storyViewer.react('😍')">😍</button>
+                    <button class="emoji-btn" onclick="storyViewer.react('😢')">😢</button>
+                    <button class="emoji-btn" onclick="storyViewer.react('👏')">👏</button>
+                    <button class="emoji-btn" onclick="storyViewer.react('🔥')">🔥</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Edit Story Modal -->
+        <div class="ig-modal-overlay" id="editStoryModal" style="display: none;">
+            <div class="create-story-modal">
+                <div class="modal-header">
+                    <button class="btn-close-modal" id="btnCancelEditStory">&times;</button>
+                    <h5 class="m-0 fw-bold">Edit Story</h5>
+                    <button class="btn-share-story" id="btnSaveEditStory">Save</button>
+                </div>
+                <div class="modal-body p-0 position-relative">
+                    
+                    <!-- Edit Image Story -->
+                    <div id="editImageStorySection" class="story-section">
+                        <div class="preview-area position-relative" style="height: 400px; background: #000; display: flex; align-items: center; justify-content: center;">
+                            <img id="editPreviewImg" src="" style="max-height: 100%; max-width: 100%;" />
+                            <div id="editCaptionOverlayDisplay" class="caption-overlay"></div>
+                        </div>
+                        <div class="p-3 border-top">
+                            <textarea id="editCaptionInput" class="form-control ig-input" rows="2" placeholder="Add a caption..." maxlength="200"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Edit Text Story -->
+                    <div id="editTextStorySection" class="story-section">
+                        <div class="preview-area position-relative" id="editTextPreviewArea" style="height: 300px; display: flex; align-items: center; justify-content: center;">
+                            <h3 id="editTextPreviewDisplay" class="text-center p-3 m-0" style="word-break: break-word;"></h3>
+                        </div>
+                        <div class="p-3 border-top">
+                            <textarea id="editTextInput" class="form-control ig-input mb-3" rows="3" placeholder="Type something..." maxlength="200"></textarea>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="color-options-container d-flex flex-column gap-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="small text-secondary" style="min-width: 25px;">BG:</span>
+                                        <div class="d-flex gap-1" id="editBgColPresets">
+                                            <div class="color-preset active" data-color="#000000" style="background:#000000;"></div>
+                                            <div class="color-preset" data-color="#833ab4" style="background:#833ab4;"></div>
+                                            <div class="color-preset" data-color="#fd1d1d" style="background:#fd1d1d;"></div>
+                                            <div class="color-preset" data-color="#405de6" style="background:#405de6;"></div>
+                                            <div class="color-preset" data-color="#5851db" style="background:#5851db;"></div>
+                                            <input type="hidden" id="editBgColorInput" value="#000000" />
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="small text-secondary" style="min-width: 25px;">TXT:</span>
+                                        <div class="d-flex gap-1" id="editTextColPresets">
+                                            <div class="color-preset active" data-color="#ffffff" style="background:#ffffff; border: 1px solid #dbdbdb;"></div>
+                                            <div class="color-preset" data-color="#000000" style="background:#000000;"></div>
+                                            <div class="color-preset" data-color="#f09433" style="background:#f09433;"></div>
+                                            <div class="color-preset" data-color="#bc1888" style="background:#bc1888;"></div>
+                                            <div class="color-preset" data-color="#0095f6" style="background:#0095f6;"></div>
+                                            <input type="hidden" id="editTextColorInput" value="#ffffff" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="small text-muted" id="editCharCounter">0 / 200</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Options Action Sheet -->
+        <div class="ig-modal-overlay" id="storyOptionsSheet" style="display: none; align-items: flex-end; z-index: 12000; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);">
+            <div class="action-sheet-content">
+                <div class="action-sheet-handle"></div>
+                <div class="action-sheet-items">
+                    <button class="action-item primary" id="btnAddMoreStoryOption">Add to your story</button>
+                    <button class="action-item" id="btnEditStoryOption">Edit Story</button>
+                    <button class="action-item danger" id="btnDeleteStoryOption">Delete Story</button>
+                    <div class="action-divider"></div>
+                    <button class="action-item secondary" id="btnCancelOptions">Cancel</button>
+                </div>
+            </div>
         </div>
 
         @if (!Model.Posts.Any())
@@ -54,9 +193,7 @@
                                 <div class="ig-post-time text-secondary">@post.CreatedAtText</div>
                             </div>
                         </a>
-                       
-                        @await Html.PartialAsync("_PostOptionsDropdown", post)
- 
+                        <button type="button" class="ig-post-more" aria-label="More options">...</button>
                     </header>
 
                     <div class="ig-post-media-wrap position-relative">
@@ -110,8 +247,7 @@
                             })
                         }
                     </div>
-                    @if (User.IsInRole("User"))
-                    {
+
                     <div class="ig-post-comment-form border-top">
                         <div class="ig-emoji-picker px-3 py-1 d-flex gap-3 border-bottom" style="font-size: 1.1rem; background: #fafafa;">
                             <span class="js-emoji" style="cursor: pointer;" data-emoji="❤️">❤️</span>
@@ -136,15 +272,14 @@
                                     disabled
                                     style="font-size: 0.9rem;">Post</button>
                         </div>
-                    </div>        
-                    }
+                    </div>
                 </article>
             }
         }
     </div>
 
     <div class="ig-sidebar-col d-none d-lg-block">
-        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("User"))
+        @if (User.Identity?.IsAuthenticated == true)
         {
             <div class="ig-sidebar-user mb-4">
                 @{
@@ -171,25 +306,31 @@
             </div>
         }
 
-        @if (User.IsInRole("User"))
-        {
-            <div class="ig-suggestions-card">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-secondary fw-bold extra-small uppercase ls-1">Suggested for you</span>
-                    <button type="button" class="btn btn-link btn-sm p-0 text-dark js-refresh-suggestions" title="Refresh suggestions">
-                        <i class="bi bi-arrow-clockwise"></i>
-                    </button>
-                </div>
-                <div id="suggestions-container">
-                    @await Html.PartialAsync("../Follow/_SuggestedUsersList", Model.SuggestedUsers)
-                </div>
+        <div class="ig-suggestions-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-secondary fw-bold extra-small uppercase ls-1">Suggested for you</span>
+                <button type="button" class="btn btn-link btn-sm p-0 text-dark js-refresh-suggestions" title="Refresh suggestions">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
             </div>
 
-
-            <div class="mt-5 text-secondary opacity-50" style="font-size: 0.7rem; line-height: 1.4;">
-                About &bull; Help &bull; Press &bull; API &bull; Jobs &bull; Privacy &bull; Terms &bull; Locations &bull; Language &bull; Meta Verified
-                <div class="mt-3 letter-spacing-1 font-monospace">&copy; 2024 INSTAGRAM FROM MVC</div>
+            <div id="suggestions-container">
+                @await Html.PartialAsync("../Follow/_SuggestedUsersList", Model.SuggestedUsers)
             </div>
-        }
+        </div>
+
+        <div class="mt-5 text-secondary opacity-50" style="font-size: 0.7rem; line-height: 1.4;">
+            About &bull; Help &bull; Press &bull; API &bull; Jobs &bull; Privacy &bull; Terms &bull; Locations &bull; Language &bull; Meta Verified
+            <div class="mt-3 letter-spacing-1 font-monospace">&copy; 2024 INSTAGRAM FROM MVC</div>
+        </div>
     </div>
 </div>
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/stories.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/stories.js" asp-append-version="true"></script>
+}

@@ -27,7 +27,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         {
             foreach (var include in includes) query = query.Include(include);
         }
-        return await query.Where(predicate).ToListAsync();
+        return await query.AsNoTracking().Where(predicate).ToListAsync();
     }
 
     public async Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate, string[]? includes = null)
@@ -48,4 +48,5 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
     public async Task<int> CountAsync(Expression<Func<T, bool>> predicate) => await _dbSet.CountAsync(predicate);
     public async Task<bool> AnyAsync(Expression<Func<T, bool>> predicate) => await _dbSet.AnyAsync(predicate);
+    public IQueryable<T> Query() => _dbSet.AsNoTracking();
 }

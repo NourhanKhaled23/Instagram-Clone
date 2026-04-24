@@ -1,9 +1,11 @@
 using InstagramClone.Hubs;
 using InstagramClone.Mapping;
+using InstagramClone.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddMemoryCache();
 builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
 
 
@@ -12,9 +14,12 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<IPostInteractionService, PostInteractionService>();
 builder.Services.AddScoped<IFollowService, FollowService>();
+builder.Services.AddScoped<IStoryService, StoryService>();
+builder.Services.AddScoped<IStoryValidator, StoryValidator>();
 builder.Services.AddScoped<IBlockService, BlockService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddSignalR();
+builder.Services.AddHostedService<StoryMaintenanceService>();
 builder.Services.AddAutoMapper(opt=> { opt.AddProfile<AccountProfile>(); opt.AddProfile<PostReportProfile>();  });
 builder.Services.AddAuthentication().AddGoogle(googleOptions =>
 {

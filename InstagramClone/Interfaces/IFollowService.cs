@@ -131,6 +131,11 @@ public interface IFollowService
     /// </summary>
     [Obsolete("Use FollowAsync or UnfollowAsync instead")]
     Task<FollowResult> ToggleFollowAsync(string currentUserId, string targetUserId);
+
+    /// <summary>
+    /// Get a list of IDs of users who follow the given user.
+    /// </summary>
+    Task<List<string>> GetFollowerIdsAsync(string userId);
 }
 
 /// <summary>
