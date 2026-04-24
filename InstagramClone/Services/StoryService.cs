@@ -6,6 +6,7 @@ using InstagramClone.Utilities;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 
 namespace InstagramClone.Services;
 
@@ -125,27 +126,44 @@ public class StoryService(
     {
         var now = DateTime.UtcNow;
 
-        // Exclude blocked users (both directions)
+        // Get blocked users
         var blockedUsers = await unitOfWork.Blocks.FindAsync(b => b.BlockerId == currentUserId || b.BlockedId == currentUserId);
         var blockedIds = blockedUsers.Select(b => b.BlockerId == currentUserId ? b.BlockedId : b.BlockerId).ToList();
 
+        // Get following users
         var following = await unitOfWork.Follows.FindAsync(f => f.FollowerId == currentUserId && !blockedIds.Contains(f.FollowingId));
         var followingIds = following.Select(f => f.FollowingId).ToList();
         followingIds.Add(currentUserId);
 
-        var activeStories = await unitOfWork.Stories.FindAsync(
-            s => followingIds.Contains(s.UserId) && s.ExpiresAt > now && !s.IsDeleted && !blockedIds.Contains(s.UserId),
-            new[] { "User", "Views", "Views.Viewer", "Reactions" }
-        );
+        // Optimize query using projection
+        var activeStoriesData = await unitOfWork.Stories.Query()
+            .Where(s => followingIds.Contains(s.UserId) && s.ExpiresAt > now && !s.IsDeleted && !blockedIds.Contains(s.UserId))
+            .Select(s => new
+            {
+                s.Id,
+                s.UserId,
+                s.User.UserName,
+                s.User.ProfilePictureUrl,
+                s.MediaUrl,
+                s.StoryType,
+                s.TextContent,
+                s.BgColor,
+                s.TextColor,
+                s.IsEdited,
+                s.CreatedAt,
+                s.ExpiresAt,
+                HasSeen = s.Views.Any(v => v.ViewerId == currentUserId),
+                ViewCount = s.UserId == currentUserId ? s.Views.Count(v => v.ViewerId != currentUserId) : 0
+            })
+            .ToListAsync();
 
-        var grouped = activeStories
-            .OrderByDescending(s => s.CreatedAt)
+        var grouped = activeStoriesData
             .GroupBy(s => s.UserId)
             .Select(g => new StoryUserViewModel
             {
                 UserId = g.Key,
-                Username = g.First().User.UserName ?? "User",
-                AvatarUrl = g.First().User.ProfilePictureUrl,
+                Username = g.First().UserName ?? "User",
+                AvatarUrl = g.First().ProfilePictureUrl,
                 Stories = g.OrderBy(s => s.CreatedAt).Select(s => new StoryItemViewModel
                 {
                     StoryId = s.Id,
@@ -157,27 +175,10 @@ public class StoryService(
                     IsEdited = s.IsEdited,
                     TimeLeft = GetTimeLeft(s.ExpiresAt),
                     TimeAgo = GetTimeAgo(s.CreatedAt),
-                    HasSeen = s.Views.Any(v => v.ViewerId == currentUserId),
-                    ViewCount = g.Key == currentUserId ? s.Views.Count(v => v.ViewerId != currentUserId) : 0,
-                    Viewers = g.Key == currentUserId ? s.Views
-                        .Where(v => v.ViewerId != currentUserId)
-                        .OrderByDescending(v => v.ViewedAt)
-                        .Select(v => new ViewerItemViewModel
-                        {
-                            UserId = v.ViewerId,
-                            Username = v.Viewer?.UserName ?? "User",
-                            AvatarUrl = v.Viewer?.ProfilePictureUrl,
-                            ViewedAt = v.ViewedAt
-                        }).ToList() : new List<ViewerItemViewModel>(),
-                    Reactions = g.Key == currentUserId ? s.Reactions
-                        .GroupBy(r => r.Emoji)
-                        .Select(rg => new ReactionGroupItem
-                        {
-                            Emoji = rg.Key,
-                            Count = rg.Count()
-                        })
-                        .OrderByDescending(rg => rg.Count)
-                        .ToList() : new List<ReactionGroupItem>()
+                    HasSeen = s.HasSeen,
+                    ViewCount = s.ViewCount,
+                    Viewers = new List<ViewerItemViewModel>(),
+                    Reactions = new List<ReactionGroupItem>()
                 }).ToList()
             })
             .OrderBy(u => u.UserId == currentUserId ? 0 : 1)

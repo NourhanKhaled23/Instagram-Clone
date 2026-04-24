@@ -35,14 +35,28 @@
                         <textarea id="textContentInput" class="form-control ig-input" placeholder="Type something..." maxlength="200"></textarea>
                         <div class="d-flex justify-content-between align-items-center mt-2">
                             <span id="charCounter" class="small text-secondary">0 / 200</span>
-                            <div class="color-pickers d-flex gap-2">
-                                <div class="picker-group">
-                                    <label class="small text-secondary d-block">BG</label>
-                                    <input type="color" id="bgColorInput" value="#000000" />
+                            <div class="color-options-container d-flex flex-column gap-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="small text-secondary" style="min-width: 25px;">BG:</span>
+                                    <div class="d-flex gap-1" id="bgColPresets">
+                                        <div class="color-preset active" data-color="#000000" style="background:#000000;"></div>
+                                        <div class="color-preset" data-color="#833ab4" style="background:#833ab4;"></div>
+                                        <div class="color-preset" data-color="#fd1d1d" style="background:#fd1d1d;"></div>
+                                        <div class="color-preset" data-color="#405de6" style="background:#405de6;"></div>
+                                        <div class="color-preset" data-color="#5851db" style="background:#5851db;"></div>
+                                        <input type="hidden" id="bgColorInput" value="#000000" />
+                                    </div>
                                 </div>
-                                <div class="picker-group">
-                                    <label class="small text-secondary d-block">Text</label>
-                                    <input type="color" id="textColorInput" value="#ffffff" />
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="small text-secondary" style="min-width: 25px;">TXT:</span>
+                                    <div class="d-flex gap-1" id="textColPresets">
+                                        <div class="color-preset active" data-color="#ffffff" style="background:#ffffff; border: 1px solid #dbdbdb;"></div>
+                                        <div class="color-preset" data-color="#000000" style="background:#000000;"></div>
+                                        <div class="color-preset" data-color="#f09433" style="background:#f09433;"></div>
+                                        <div class="color-preset" data-color="#bc1888" style="background:#bc1888;"></div>
+                                        <div class="color-preset" data-color="#0095f6" style="background:#0095f6;"></div>
+                                        <input type="hidden" id="textColorInput" value="#ffffff" />
+                                    </div>
                                 </div>
                             </div>
                         </div>

@@ -119,14 +119,28 @@
                         <div class="p-3 border-top">
                             <textarea id="editTextInput" class="form-control ig-input mb-3" rows="3" placeholder="Type something..." maxlength="200"></textarea>
                             <div class="d-flex justify-content-between align-items-center">
-                                <div class="color-pickers d-flex gap-3">
-                                    <div class="d-flex flex-column align-items-center">
-                                        <label class="small text-muted mb-1">Background</label>
-                                        <input type="color" id="editBgColorInput" value="#000000" />
+                                <div class="color-options-container d-flex flex-column gap-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="small text-secondary" style="min-width: 25px;">BG:</span>
+                                        <div class="d-flex gap-1" id="editBgColPresets">
+                                            <div class="color-preset active" data-color="#000000" style="background:#000000;"></div>
+                                            <div class="color-preset" data-color="#833ab4" style="background:#833ab4;"></div>
+                                            <div class="color-preset" data-color="#fd1d1d" style="background:#fd1d1d;"></div>
+                                            <div class="color-preset" data-color="#405de6" style="background:#405de6;"></div>
+                                            <div class="color-preset" data-color="#5851db" style="background:#5851db;"></div>
+                                            <input type="hidden" id="editBgColorInput" value="#000000" />
+                                        </div>
                                     </div>
-                                    <div class="d-flex flex-column align-items-center">
-                                        <label class="small text-muted mb-1">Text</label>
-                                        <input type="color" id="editTextColorInput" value="#ffffff" />
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="small text-secondary" style="min-width: 25px;">TXT:</span>
+                                        <div class="d-flex gap-1" id="editTextColPresets">
+                                            <div class="color-preset active" data-color="#ffffff" style="background:#ffffff; border: 1px solid #dbdbdb;"></div>
+                                            <div class="color-preset" data-color="#000000" style="background:#000000;"></div>
+                                            <div class="color-preset" data-color="#f09433" style="background:#f09433;"></div>
+                                            <div class="color-preset" data-color="#bc1888" style="background:#bc1888;"></div>
+                                            <div class="color-preset" data-color="#0095f6" style="background:#0095f6;"></div>
+                                            <input type="hidden" id="editTextColorInput" value="#ffffff" />
+                                        </div>
                                     </div>
                                 </div>
                                 <span class="small text-muted" id="editCharCounter">0 / 200</span>
@@ -139,12 +153,16 @@
         </div>
 
         <!-- Options Action Sheet -->
-        <div class="ig-modal-overlay" id="storyOptionsSheet" style="display: none; align-items: flex-end; pb-4; z-index: 10002;">
-            <div class="bg-white w-100 rounded-top" style="max-width: 450px; padding: 20px;">
-                <button class="btn btn-light w-100 mb-2 py-3 fw-bold text-primary" id="btnAddMoreStoryOption">Add to your story</button>
-                <button class="btn btn-light w-100 mb-2 py-3 fw-bold" id="btnEditStoryOption">Edit Story</button>
-                <button class="btn btn-light w-100 mb-2 py-3 fw-bold text-danger" id="btnDeleteStoryOption">Delete Story</button>
-                <button class="btn btn-light w-100 py-3 text-secondary fw-bold" id="btnCancelOptions">Cancel</button>
+        <div class="ig-modal-overlay" id="storyOptionsSheet" style="display: none; align-items: flex-end; z-index: 12000; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);">
+            <div class="action-sheet-content">
+                <div class="action-sheet-handle"></div>
+                <div class="action-sheet-items">
+                    <button class="action-item primary" id="btnAddMoreStoryOption">Add to your story</button>
+                    <button class="action-item" id="btnEditStoryOption">Edit Story</button>
+                    <button class="action-item danger" id="btnDeleteStoryOption">Delete Story</button>
+                    <div class="action-divider"></div>
+                    <button class="action-item secondary" id="btnCancelOptions">Cancel</button>
+                </div>
             </div>
         </div>
 

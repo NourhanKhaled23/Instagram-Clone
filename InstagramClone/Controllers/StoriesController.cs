@@ -140,8 +140,7 @@ public class StoriesController(
 
         // This action should ideally check if 'userId' has permission to view the story linked to this fileName.
         // For simplicity, we ensure the file is in the stories directory and serve it.
-        // In a real 'Signed URL' implementation, we would validate a token.
-        
+       
         var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "stories", fileName);
         if (!System.IO.File.Exists(path)) return NotFound();
 

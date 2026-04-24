@@ -20,9 +20,9 @@ const storyViewer = {
         // Edit live preview bindings
         $('#editCaptionInput').on('input', (e) => { $('#editCaptionOverlayDisplay').text($(e.target).val()).toggle(!!$(e.target).val()); });
         $('#editTextInput').on('input', (e) => { const text = $(e.target).val(); $('#editTextPreviewDisplay').text(text); this.updateEditCharCounter(text.length); });
-        $('#editBgColorInput').on('input', (e) => { $('#editTextPreviewArea').css('background-color', $(e.target).val()); });
-        $('#editTextColorInput').on('input', (e) => { $('#editTextPreviewArea').css('color', $(e.target).val()); });
-
+        
+        this.setupColorPresets('#editBgColPresets', '#editBgColorInput', '#editTextPreviewArea', 'background-color');
+        this.setupColorPresets('#editTextColPresets', '#editTextColorInput', '#editTextPreviewArea', 'color');
         // Keyboard navigation
         $(document).on('keydown', (e) => {
             if (!this.isOpen) return;
@@ -46,13 +46,23 @@ const storyViewer = {
             });
         }
     },
+    setupColorPresets(containerId, inputId, previewId, property) {
+        $(`${containerId} .color-preset`).on('click', function() {
+            const color = $(this).data('color');
+            $(this).siblings().removeClass('active');
+            $(this).addClass('active');
+            $(inputId).val(color);
+            if (previewId) $(previewId).css(property, color);
+        });
+    },
     paused: false,
     showOptions() { 
         this.clearTimer(); 
-        $('#storyOptionsSheet').css('display', 'flex').hide().fadeIn(200); 
+        $('#storyOptionsSheet').show().addClass('open'); 
     },
     hideOptions() { 
-        $('#storyOptionsSheet').fadeOut(200); 
+        $('#storyOptionsSheet').removeClass('open');
+        setTimeout(() => $('#storyOptionsSheet').hide(), 300);
         if (this.isOpen) {
             const story = this.stories[this.storyIndex];
             if (story) this.startTimer(story);
@@ -107,9 +117,17 @@ const storyViewer = {
             $('#editTextColorInput').val(story.textColor || '#ffffff');
             $('#editTextPreviewArea').css('background-color', story.bgColor || '#000000').css('color', story.textColor || '#ffffff');
             this.updateEditCharCounter(story.textContent ? story.textContent.length : 0);
+            
+            // Sync presets
+            this.syncPresets('#editBgColPresets', story.bgColor || '#000000');
+            this.syncPresets('#editTextColPresets', story.textColor || '#ffffff');
         }
         
         $('#editStoryModal').fadeIn(200).css('display', 'flex');
+    },
+    syncPresets(containerId, color) {
+        $(containerId).find('.color-preset').removeClass('active');
+        $(containerId).find(`.color-preset[data-color="${color}"]`).addClass('active');
     },
     closeEditModal() {
         $('#editStoryModal').fadeOut(200);
@@ -157,6 +175,7 @@ const storyViewer = {
         $.get('/stories/GetFeedStories', (data) => { this.renderStoryBar(data); });
     },
     renderStoryBar(usersWithStories) {
+        this.users = usersWithStories; // Store globally
         const container = $('#story-bar-container');
         const currentUserId = $('body').data('current-user-id');
         let html = '<div class="story-bar-scroll"><div class="story-bar-items">';
@@ -166,7 +185,7 @@ const storyViewer = {
         
         html += `
             <div class="story-item add-story-item">
-                <div class="story-avatar-wrapper ${currentUserData ? ownRingClass : 'no-ring'}" onclick="${currentUserData ? `storyViewer.open('${currentUserId}', ${JSON.stringify(usersWithStories).replace(/"/g, '&quot;')})` : 'storyCreator.show()'}">
+                <div class="story-avatar-wrapper ${currentUserData ? ownRingClass : 'no-ring'}" onclick="${currentUserData ? `storyViewer.open('${currentUserId}')` : 'storyCreator.show()'}">
                     <img src="${$('body').data('current-user-avatar') || '/images/default-avatar.png'}" class="story-avatar-img" />
                     <div class="add-story-btn-overlay" onclick="event.stopPropagation(); storyCreator.show()">+</div>
                 </div>
@@ -179,7 +198,7 @@ const storyViewer = {
             const hasUnseen = user.stories.some(s => !s.hasSeen);
             const ringClass = hasUnseen ? 'story-ring-active' : 'story-ring-seen';
             html += `
-                <div class="story-item" onclick="storyViewer.open('${userId}', ${JSON.stringify(usersWithStories).replace(/"/g, '&quot;')})">
+                <div class="story-item" onclick="storyViewer.open('${userId}')">
                     <div class="story-avatar-wrapper ${ringClass}"><img src="${user.avatarUrl || '/images/default-avatar.png'}" class="story-avatar-img" /></div>
                     <span class="story-username">${user.username}</span>
                 </div>`;
@@ -187,9 +206,8 @@ const storyViewer = {
         html += '</div></div>';
         container.html(html);
     },
-    open(userId, usersArray) {
-        this.users = usersArray;
-        this.userIndex = usersArray.findIndex(u => (u.userId || u.userID || u.UserID) === userId);
+    open(userId) {
+        this.userIndex = this.users.findIndex(u => (u.userId || u.userID || u.UserID) === userId);
         if (this.userIndex === -1) return;
         this.stories = this.users[this.userIndex].stories;
         this.storyIndex = this.stories.findIndex(s => !s.hasSeen);
@@ -375,8 +393,10 @@ const storyCreator = {
         $('#storyImageInput').on('change', (e) => { this.handleFileSelect(e.target.files[0]); });
         $('#captionInput').on('input', (e) => { $('#captionOverlayDisplay').text($(e.target).val()).toggle(!!$(e.target).val()); });
         $('#textContentInput').on('input', (e) => { const text = $(e.target).val(); $('#textPreviewDisplay').text(text); this.updateCharCounter(text.length); });
-        $('#bgColorInput').on('input', (e) => { $('#textPreviewArea').css('background-color', $(e.target).val()); });
-        $('#textColorInput').on('input', (e) => { $('#textPreviewArea').css('color', $(e.target).val()); });
+        
+        storyViewer.setupColorPresets('#bgColPresets', '#bgColorInput', '#textPreviewArea', 'background-color');
+        storyViewer.setupColorPresets('#textColPresets', '#textColorInput', '#textPreviewArea', 'color');
+
         $('#btnCancelCreateStory').on('click', () => this.hide());
         $('#btnShareStory').on('click', () => this.share());
     },
