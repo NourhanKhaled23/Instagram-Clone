@@ -1,3 +1,4 @@
+using InstagramClone;
 using InstagramClone.Hubs;
 using InstagramClone.Mapping;
 using InstagramClone.Services;
@@ -19,8 +20,7 @@ builder.Services.AddScoped<IStoryValidator, StoryValidator>();
 builder.Services.AddScoped<IBlockService, BlockService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddSignalR();
-builder.Services.AddHostedService<StoryMaintenanceService>();
-builder.Services.AddAutoMapper(opt=> { opt.AddProfile<AccountProfile>(); opt.AddProfile<PostReportProfile>();  });
+builder.Services.AddAutoMapper(opt=>opt.AddProfile<AccountProfile>());
 builder.Services.AddAuthentication().AddGoogle(googleOptions =>
 {
     googleOptions.ClientId = builder.Configuration["Auth:Google:ClientID"]!;

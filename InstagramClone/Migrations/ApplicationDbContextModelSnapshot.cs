@@ -58,6 +58,9 @@ namespace InstagramClone.Migrations
                     b.Property<bool>("IsPrivate")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsVerified")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
@@ -86,6 +89,9 @@ namespace InstagramClone.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StripeSubscriptionId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("TwoFactorEnabled")
@@ -119,6 +125,7 @@ namespace InstagramClone.Migrations
                             EmailConfirmed = false,
                             FullName = "John Doe",
                             IsPrivate = false,
+                            IsVerified = false,
                             LockoutEnabled = false,
                             NormalizedEmail = "JOHN@EXAMPLE.COM",
                             NormalizedUserName = "JOHN_DOE",
@@ -139,6 +146,7 @@ namespace InstagramClone.Migrations
                             EmailConfirmed = false,
                             FullName = "Jane Smith",
                             IsPrivate = false,
+                            IsVerified = false,
                             LockoutEnabled = false,
                             NormalizedEmail = "JANE@EXAMPLE.COM",
                             NormalizedUserName = "JANE_SMITH",
@@ -159,6 +167,7 @@ namespace InstagramClone.Migrations
                             EmailConfirmed = false,
                             FullName = "Alex Creative",
                             IsPrivate = false,
+                            IsVerified = false,
                             LockoutEnabled = false,
                             NormalizedEmail = "ALEX@EXAMPLE.COM",
                             NormalizedUserName = "ALEX_CREATIVE",
