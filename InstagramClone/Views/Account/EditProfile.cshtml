@@ -1,7 +1,11 @@
 @model InstagramClone.ViewModels.Account.EditProfileViewModel
 @{
     ViewData["Title"] = "Edit Profile";
-    Layout = "_Layout";
+    if(User.IsInRole("User"))
+        Layout = "_Layout";
+    else
+        Layout = "_AdminLayout";
+    
 }
 
 <div class="container" style="max-width:580px; margin-top:32px;">

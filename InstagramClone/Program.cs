@@ -22,7 +22,7 @@ builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddSingleton<ChatConnectionManager>();
 builder.Services.AddSignalR();
-builder.Services.AddAutoMapper(opt=>opt.AddProfile<AccountProfile>());
+builder.Services.AddAutoMapper(opt => { opt.AddProfile<AccountProfile>(); opt.AddProfile<PostReportProfile>(); });
 builder.Services.AddAuthentication().AddGoogle(googleOptions =>
 {
     googleOptions.ClientId = builder.Configuration["Auth:Google:ClientID"]!;

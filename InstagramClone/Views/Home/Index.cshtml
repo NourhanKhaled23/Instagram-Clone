@@ -193,7 +193,7 @@
                                 <div class="ig-post-time text-secondary">@post.CreatedAtText</div>
                             </div>
                         </a>
-                        <button type="button" class="ig-post-more" aria-label="More options">...</button>
+                        @await Html.PartialAsync("_PostOptionsDropdown", post)
                     </header>
 
                     <div class="ig-post-media-wrap position-relative">

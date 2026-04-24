@@ -6,6 +6,11 @@ public class HomeController(
 {
     public async Task<IActionResult> Index()
     {
+        bool isAdmin = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+        if (isAdmin)
+        {
+            return RedirectToAction("Dashboard", "Admin");
+        }
         var currentUserId = userManager.GetUserId(User);
 
         var postsQuery = context.Posts.AsQueryable();

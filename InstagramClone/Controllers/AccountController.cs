@@ -3,6 +3,7 @@ using InstagramClone.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 using System.Security.Claims;
 
 namespace InstagramClone.Controllers
@@ -98,7 +99,11 @@ namespace InstagramClone.Controllers
 
             if (result.Succeeded)
             {
-
+                bool isAdmin = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+                if (isAdmin)
+                {
+                    return RedirectToAction("Dashboard", "Admin");
+                }
                 return RedirectToAction("Index", "Home");
             }
 
@@ -132,8 +137,14 @@ namespace InstagramClone.Controllers
                 return View("Login", loginvm);
             }
             var signInResult = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, false, true);
+            bool isAdmin = false;
             if (signInResult.Succeeded)
             {
+                isAdmin = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+                if (isAdmin)
+                {
+                    return RedirectToAction("Dashboard", "Admin");
+                }
                 return RedirectToAction("Index", "Home");
             }
             else
@@ -155,6 +166,11 @@ namespace InstagramClone.Controllers
                         await _userManager.AddToRoleAsync(user, SystemRoles.User.ToString());
                     }
                     await _signInManager.SignInAsync(user, false);
+                    isAdmin = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+                    if (isAdmin)
+                    {
+                        return RedirectToAction("Dashboard", "Admin");
+                    }
                     return RedirectToAction("Index", "Home");
                 }
 
@@ -371,7 +387,12 @@ namespace InstagramClone.Controllers
             if (result.Succeeded)
             {
                 await _signInManager.RefreshSignInAsync(user);
-                return RedirectToAction("Profile");
+                bool isAdmin = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+                if (isAdmin)
+                {
+                    return RedirectToAction("Dashboard", "Admin");
+                }
+                return RedirectToAction("MyProfile");
             }
 
             foreach (var error in result.Errors)

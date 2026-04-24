@@ -23,7 +23,7 @@ _ReSharper*/
 *.log
 
 #posts
-uploads/posts/
+InstagramClone/wwwroot/uploads/posts/
 
 # NuGet
 *.nupkg

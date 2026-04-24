@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Stripe;
 
-[Authorize]
+[Authorize(Roles ="User")]
 public class VerificationController : Controller
 {
     private readonly StripeService _stripeService;

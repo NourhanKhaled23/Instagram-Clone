@@ -5,6 +5,11 @@
     var ownerAvatar = string.IsNullOrWhiteSpace(Model.OwnerProfilePictureUrl)
         ? "/images/default-avatar.svg"
         : Model.OwnerProfilePictureUrl;
+
+    if (User.IsInRole("User"))
+        Layout = "_Layout";
+    else
+        Layout = "_AdminLayout";
 }
 
 <div class="ig-details-page">

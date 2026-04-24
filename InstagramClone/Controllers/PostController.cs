@@ -71,13 +71,6 @@ public class PostController(
         return RedirectToAction("Index", "Home");
     }
 
-    [HttpPost]
-    [Authorize(Roles = "Admin,SuperAdmin")]
-    public async Task<IActionResult> DeleteByReport(int id)
-    {
-       
-        return RedirectToAction("Index", "Reports");
-    }
     [AllowAnonymous]
     public async Task<IActionResult> Details(int id)
     {

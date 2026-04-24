@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Admin Dashboard";
-    Layout = "_Layout";
+    Layout = "_AdminLayout";
 
     var profileInitial = string.IsNullOrWhiteSpace(Model.UserName)
             ? "A"
@@ -308,8 +308,8 @@
                         <span class="r-badge @GetBadgeClass(report.Reason)">@report.Reason</span>
                         <span class="r-count"><i class="bi bi-flag-fill"></i> @report.ReportCount</span>
                         <span class="text-secondary" style="font-size:11px;">@report.CreatedAt.ToString()</span>
-                        <a asp-controller="Post" asp-action="Details" asp-route-id="@report.PostId" class="ig-action-btn">Post</a>
-                        <button class="ig-action-btn danger js-delete-report" data-report-id="@report.Id">Delete</button>
+                        <a asp-controller="Post" asp-action="Details" asp-route-id="@report.PostId" class="ig-action-btn">View</a>
+                        <button class="ig-action-btn danger js-delete-report" data-report-id="@report.Id">Dismiss</button>
                     </div>
                 }
             </div>
