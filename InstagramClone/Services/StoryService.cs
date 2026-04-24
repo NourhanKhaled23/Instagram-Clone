@@ -85,7 +85,7 @@ public class StoryService(
         if (targetUser.IsPrivate && currentUserId != targetUserId)
         {
             var isFollowing = (await unitOfWork.Follows.FindAsync(f => 
-                f.FollowerId == currentUserId && f.FollowingId == targetUserId && f.Status == "accepted")).Any();
+                f.FollowerId == currentUserId && f.FollowingId == targetUserId)).Any();
             
             if (!isFollowing) return ServiceResult<StoryUserViewModel>.Failure("Follow user to see their stories", 403);
         }
