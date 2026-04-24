@@ -473,4 +473,10 @@ public class FollowService : IFollowService
 
         return result;
     }
+
+    public async Task<List<string>> GetFollowerIdsAsync(string userId)
+    {
+        var follows = await _unitOfWork.Follows.FindAsync(f => f.FollowingId == userId);
+        return follows.Select(f => f.FollowerId).ToList();
+    }
 }

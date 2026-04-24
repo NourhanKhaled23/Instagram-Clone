@@ -334,6 +334,6 @@ public class StoryService(
         var filePath = Path.Combine(uploads, fileName);
         using var stream = new FileStream(filePath, FileMode.Create);
         await file.CopyToAsync(stream);
-        return $"/uploads/stories/{fileName}";
+        return $"/stories/media/{fileName}";
     }
 }

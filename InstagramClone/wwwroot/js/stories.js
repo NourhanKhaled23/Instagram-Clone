@@ -37,6 +37,14 @@ const storyViewer = {
 
         // Auto-refresh story bar every 5 minutes
         setInterval(() => { if (!this.isOpen) this.fetchStories(); }, 5 * 60 * 1000);
+
+        // SignalR Real-time update
+        if (typeof connection !== 'undefined') {
+            connection.on("StoryPosted", (userId) => {
+                console.log("New story posted by user:", userId);
+                if (!this.isOpen) this.fetchStories();
+            });
+        }
     },
     paused: false,
     showOptions() { 

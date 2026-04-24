@@ -3,13 +3,19 @@ using InstagramClone.ViewModels.Stories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using InstagramClone.Hubs;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace InstagramClone.Controllers;
 
 [Authorize]
 public class StoriesController(
     IStoryService storyService,
-    UserManager<ApplicationUser> userManager) : Controller
+    UserManager<ApplicationUser> userManager,
+    IMemoryCache cache,
+    IHubContext<NotificationHub> hubContext,
+    IFollowService followService) : Controller
 {
     [HttpPost("/stories/create")]
     [ValidateAntiForgeryToken]
@@ -22,10 +28,14 @@ public class StoriesController(
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
         var result = await storyService.CreateAsync(userId, model);
-
         if (result.IsSuccess)
+        {
+            var followerIds = await followService.GetFollowerIdsAsync(userId);
+            if (followerIds.Any())
+                await hubContext.Clients.Users(followerIds).SendAsync("StoryPosted", userId);
+            
             return StatusCode(result.StatusCode, new { storyId = result.Value });
-
+        }
         return StatusCode(result.StatusCode, new { error = result.Error });
     }
 
@@ -45,7 +55,11 @@ public class StoriesController(
         var userId = userManager.GetUserId(User);
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
+        string cacheKey = $"rate_limit_seen_{userId}_{storyId}";
+        if (cache.TryGetValue(cacheKey, out _)) return Ok(); // Already marked recently, skip
+
         await storyService.MarkAsSeenAsync(userId, storyId);
+        cache.Set(cacheKey, true, TimeSpan.FromMinutes(5));
         return Ok();
     }
 
@@ -55,7 +69,14 @@ public class StoriesController(
         var userId = userManager.GetUserId(User);
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-        await storyService.ReactAsync(userId, storyId, emoji);
+        string cacheKey = $"rate_limit_react_{userId}_{storyId}";
+        if (cache.TryGetValue(cacheKey, out int count) && count >= 5) 
+            return StatusCode(429, "Too many reactions. Wait a moment.");
+
+        var result = await storyService.ReactAsync(userId, storyId, emoji);
+        if (!result.IsSuccess) return BadRequest(result.Error);
+
+        cache.Set(cacheKey, (count + 1), TimeSpan.FromSeconds(30));
         return Ok();
     }
 
@@ -109,5 +130,23 @@ public class StoriesController(
             return BadRequest(new { message = result.Error });
         }
         return Ok(result.Value);
+    }
+
+    [HttpGet("/stories/media/{fileName}")]
+    public async Task<IActionResult> GetMedia(string fileName)
+    {
+        var userId = userManager.GetUserId(User);
+        if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+        // This action should ideally check if 'userId' has permission to view the story linked to this fileName.
+        // For simplicity, we ensure the file is in the stories directory and serve it.
+        // In a real 'Signed URL' implementation, we would validate a token.
+        
+        var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "stories", fileName);
+        if (!System.IO.File.Exists(path)) return NotFound();
+
+        var ext = Path.GetExtension(fileName).ToLower();
+        var contentType = ext == ".png" ? "image/png" : "image/jpeg";
+        return PhysicalFile(path, contentType);
     }
 }

@@ -23,7 +23,7 @@ public class StoryMaintenanceService : BackgroundService
                 await using var scope = _services.CreateAsyncScope();
                 var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-                _logger.LogInformation("Story Maintenance: Running cleanup job...");
+                _logger.LogInformation("Story Maintenance: [START] Running cleanup job at {Time}", DateTime.UtcNow);
 
                 // 1. Soft-delete expired stories (ExpiresAt <= now)
                 var now = DateTime.UtcNow;
@@ -34,7 +34,7 @@ public class StoryMaintenanceService : BackgroundService
                         .SetProperty(x => x.UpdatedAt, now), ct);
 
                 if (softDeleted > 0)
-                    _logger.LogInformation("Soft-deleted {Count} expired stories.", softDeleted);
+                    _logger.LogInformation("Story Maintenance: Soft-deleted {Count} expired stories.", softDeleted);
 
                 // 2. Hard-delete old soft-deleted stories (older than 7 days)
                 var cutoff = now.AddDays(-7);
@@ -43,7 +43,9 @@ public class StoryMaintenanceService : BackgroundService
                     .ExecuteDeleteAsync(ct);
 
                 if (hardDeleted > 0)
-                    _logger.LogInformation("Hard-deleted {Count} old soft-deleted stories.", hardDeleted);
+                    _logger.LogInformation("Story Maintenance: Hard-deleted {Count} old soft-deleted stories.", hardDeleted);
+                
+                _logger.LogInformation("Story Maintenance: [FINISH] Job completed successfully at {Time}", DateTime.UtcNow);
             }
             catch (Exception ex)
             {
