@@ -26,6 +26,10 @@ builder.Services.AddAuthentication().AddGoogle(googleOptions =>
     googleOptions.ClientId = builder.Configuration["Auth:Google:ClientID"]!;
     googleOptions.ClientSecret = builder.Configuration["Auth:Google:ClientSecret"]!;
 });
+Stripe.StripeConfiguration.ApiKey = builder.Configuration.GetSection("Stripe:SecretKey").Get<string>();
+builder.Services.Configure<StripeSettings>(
+    builder.Configuration.GetSection("Stripe"));
+builder.Services.AddScoped<StripeService>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

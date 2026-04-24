@@ -22,7 +22,7 @@ public class StripeService
         {
             Mode = "subscription",
             CustomerEmail = userEmail,
-            SuccessUrl = successUrl,
+            SuccessUrl = successUrl + "?session_id={CHECKOUT_SESSION_ID}",
             CancelUrl = cancelUrl,
             LineItems =
             [
@@ -48,6 +48,8 @@ public class StripeService
         return EventUtility.ConstructEvent(
             payload,
             signature,
-            _settings.WebhookSecret);
+            _settings.WebhookSecret,
+            throwOnApiVersionMismatch: false
+            );
     }
 }

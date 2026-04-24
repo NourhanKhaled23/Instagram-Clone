@@ -47,12 +47,20 @@ public class VerificationController : Controller
     }
 
     // ── Success page ──────────────────────────────────
-    public async Task<IActionResult> Success()
+    public async Task<IActionResult> Success(string session_id)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user != null)
         {
             user.IsVerified = true;
+
+            if (!string.IsNullOrEmpty(session_id))
+            {
+                var sessionService = new Stripe.Checkout.SessionService();
+                var session = await sessionService.GetAsync(session_id);
+                user.StripeSubscriptionId = session.SubscriptionId;
+            }
+
             await _userManager.UpdateAsync(user);
         }
         return View();
@@ -66,34 +74,24 @@ public class VerificationController : Controller
 
         if (!string.IsNullOrEmpty(user.StripeSubscriptionId))
         {
-            var subscriptionService = new SubscriptionService();
-            var subscription = await subscriptionService.GetAsync(
-                user.StripeSubscriptionId);
-
-            var invoiceService = new InvoiceService();
-            var invoice = await invoiceService.GetAsync(
-                subscription.LatestInvoiceId,
-                new InvoiceGetOptions
-                {
-                    Expand = ["payments"]
-                });
-
-            // جيب الـ PaymentIntent من الـ Payments
-            var payment = invoice.Payments?.Data?.FirstOrDefault();
-            if (payment != null)
+            try
             {
-                var refundService = new RefundService();
-                await refundService.CreateAsync(new RefundCreateOptions
-                {
-                    PaymentIntent = payment.Payment.PaymentIntentId,
-                });
+                var subscriptionService = new SubscriptionService();
+                await subscriptionService.CancelAsync(user.StripeSubscriptionId);
             }
-
-            await subscriptionService.CancelAsync(user.StripeSubscriptionId);
+            catch (StripeException)
+            {
+                // مش موجود على Stripe — بس امسحه من الـ DB
+                user.IsVerified = false;
+                user.StripeSubscriptionId = null;
+                await _userManager.UpdateAsync(user);
+                return RedirectToAction("Index", "Home");
+            }
         }
 
         return RedirectToAction("Index", "Home");
     }
+
     [AllowAnonymous]
     [HttpPost("/stripe/webhook")]
     public async Task<IActionResult> Webhook()
