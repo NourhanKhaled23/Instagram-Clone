@@ -226,9 +226,7 @@ const storyViewer = {
         if (!story) return;
         
         // Show floating emoji animation
-        const anim = $(`<div class="emoji-anim">${emoji}</div>`);
-        $('#storyViewer').append(anim);
-        setTimeout(() => anim.remove(), 1000);
+        this.spawnFlyingEmoji(emoji);
         
         // Send to backend
         $.post('/stories/React', { storyId: story.storyId, emoji: emoji });
@@ -348,14 +346,24 @@ const storyViewer = {
         }
     },
     next() {
-        if (this.storyIndex < this.stories.length - 1) { this.storyIndex++; this.showCurrent(); }
+        if (this.storyIndex < this.stories.length - 1) { this.storyIndex++; this.showCurrent(); this.triggerHapticFeedback('next'); }
         else if (this.userIndex < this.users.length - 1) { this.userIndex++; this.stories = this.users[this.userIndex].stories; this.storyIndex = 0; this.showCurrent(); }
         else { this.close(); }
     },
     prev() {
-        if (this.storyIndex > 0) { this.storyIndex--; this.showCurrent(); }
+        if (this.storyIndex > 0) { this.storyIndex--; this.showCurrent(); this.triggerHapticFeedback('prev'); }
         else if (this.userIndex > 0) { this.userIndex--; this.stories = this.users[this.userIndex].stories; this.storyIndex = this.stories.length - 1; this.showCurrent(); }
         else { this.storyIndex = 0; this.showCurrent(); }
+    },
+    triggerHapticFeedback(dir) {
+        const zone = dir === 'next' ? $('#navNext') : $('#navPrev');
+        zone.css('background', 'rgba(255,255,255,0.05)').stop(true, true).fadeOut(100).fadeIn(100, () => zone.css('background', 'transparent'));
+    },
+    spawnFlyingEmoji(emoji) {
+        const x = Math.random() * 60 + 20;
+        const $el = $(`<div class="flying-emoji" style="left: ${x}%">${emoji}</div>`);
+        $('body').append($el);
+        setTimeout(() => $el.remove(), 1600);
     }
 };
 
