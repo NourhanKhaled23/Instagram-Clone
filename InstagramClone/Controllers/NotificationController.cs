@@ -63,10 +63,13 @@ public class NotificationController(
         }).ToList();
 
         // Mark all as read when opening the page
-        foreach (var n in notifications.Where(x => !x.IsRead))
+        foreach (var unread in notifications.Where(x => !x.IsRead))
         {
-            n.IsRead = true;
-            unitOfWork.Notifications.Update(n);
+            var trackedNotification = await unitOfWork.Notifications.GetByIdAsync(unread.Id);
+            if (trackedNotification != null)
+            {
+                trackedNotification.IsRead = true;
+            }
         }
         await unitOfWork.CompleteAsync();
 
