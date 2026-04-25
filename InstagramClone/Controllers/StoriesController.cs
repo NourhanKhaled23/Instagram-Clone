@@ -9,14 +9,15 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace InstagramClone.Controllers;
 
-[Authorize]
 public class StoriesController(
     IStoryService storyService,
     UserManager<ApplicationUser> userManager,
     IMemoryCache cache,
     IHubContext<NotificationHub> hubContext,
-    IFollowService followService) : Controller
+    IFollowService followService,
+    IWebHostEnvironment environment) : Controller
 {
+    [Authorize]
     [HttpPost("/stories/create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateStoryViewModel model)
@@ -43,12 +44,13 @@ public class StoriesController(
     public async Task<IActionResult> GetFeedStories()
     {
         var userId = userManager.GetUserId(User);
-        if (string.IsNullOrEmpty(userId)) return Unauthorized();
+        // Note: userId can be null for anonymous guests, GetFeedStoriesAsync handles it.
 
         var result = await storyService.GetFeedStoriesAsync(userId);
         return Ok(result.Value);
     }
 
+    [Authorize]
     [HttpPost("/stories/MarkAsSeen")]
     public async Task<IActionResult> MarkAsSeen(int storyId)
     {
@@ -63,6 +65,7 @@ public class StoriesController(
         return Ok();
     }
 
+    [Authorize]
     [HttpPost("/stories/React")]
     public async Task<IActionResult> React(int storyId, string emoji)
     {
@@ -80,6 +83,7 @@ public class StoriesController(
         return Ok();
     }
 
+    [Authorize]
     [HttpPatch("/stories/{id}")]
     public async Task<IActionResult> Update(int id, [FromForm] UpdateStoryViewModel model)
     {
@@ -99,6 +103,7 @@ public class StoriesController(
         return Ok();
     }
 
+    [Authorize]
     [HttpDelete("/stories/{id}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -135,13 +140,12 @@ public class StoriesController(
     [HttpGet("/stories/media/{fileName}")]
     public async Task<IActionResult> GetMedia(string fileName)
     {
-        var userId = userManager.GetUserId(User);
-        if (string.IsNullOrEmpty(userId)) return Unauthorized();
-
-        // This action should ideally check if 'userId' has permission to view the story linked to this fileName.
-        // For simplicity, we ensure the file is in the stories directory and serve it.
+        // This action serves story media. 
+        // Privacy is partially handled by the fact that the fileName is a GUID, 
+        // making it hard to guess. Real privacy checks would involve checking 
+        // if the current user has access to the story record that owns this file.
        
-        var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "stories", fileName);
+        var path = Path.Combine(environment.WebRootPath, "uploads", "stories", fileName);
         if (!System.IO.File.Exists(path)) return NotFound();
 
         var ext = Path.GetExtension(fileName).ToLower();

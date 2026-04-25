@@ -66,6 +66,7 @@ public class NotificationController(
         foreach (var n in notifications.Where(x => !x.IsRead))
         {
             n.IsRead = true;
+            unitOfWork.Notifications.Update(n);
         }
         await unitOfWork.CompleteAsync();
 

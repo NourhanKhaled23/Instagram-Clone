@@ -14,7 +14,9 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 
-<body data-current-user-id="@userManager.GetUserId(User)">
+<body data-current-user-id="@userManager.GetUserId(User)" 
+      data-current-user-avatar="@((await userManager.GetUserAsync(User))?.ProfilePictureUrl)"
+      data-current-user-name="@User.Identity?.Name">
     <div class="app-shell">
         <aside class="sidebar">
             <nav class="sidebar-nav" aria-label="Primary navigation">

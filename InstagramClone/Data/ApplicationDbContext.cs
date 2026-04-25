@@ -1,3 +1,4 @@
+using InstagramClone.Utilities;
 namespace InstagramClone.Data;
 
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
@@ -72,8 +73,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .HasIndex(r => new { r.StoryId, r.UserId })
             .IsUnique();
 
+        var allowedEmojisSql = string.Join(", ", StoryConstants.AllowedEmojis.Select(e => $"N'{e}'"));
         modelBuilder.Entity<StoryReaction>()
-            .ToTable(tb => tb.HasCheckConstraint("CK_StoryReactions_Emoji", "Emoji IN ('😂', '❤️', '🔥', '😮', '😢', '👏', '😍', '😡')"));
+            .ToTable(tb => tb.HasCheckConstraint("CK_StoryReactions_Emoji", $"Emoji IN ({allowedEmojisSql})"));
 
         modelBuilder.Entity<Story>()
             .ToTable(tb => tb.HasCheckConstraint("CK_Stories_StoryType", "StoryType IN ('image', 'text')"));

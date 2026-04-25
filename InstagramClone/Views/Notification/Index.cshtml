@@ -23,7 +23,11 @@
                         <div class="notification-avatar me-3 flex-shrink-0">
                             @if (!string.IsNullOrEmpty(request.SenderProfilePictureUrl))
                             {
-                                <img src="@request.SenderProfilePictureUrl" alt="@request.SenderUserName" class="rounded-circle" width="44" height="44" style="object-fit: cover;">
+                                <img src="@request.SenderProfilePictureUrl" alt="@request.SenderUserName" class="rounded-circle" width="44" height="44" style="object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none'); this.nextElementSibling.classList.add('d-flex');">
+                                <div class="rounded-circle ig-avatar-placeholder align-items-center justify-content-center text-white fw-bold d-none"
+                                     style="width: 44px; height: 44px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);">
+                                    @(string.IsNullOrWhiteSpace(request.SenderUserName) ? "U" : request.SenderUserName[..1].ToUpper())
+                                </div>
                             }
                             else
                             {
@@ -80,7 +84,11 @@
                         <div class="notification-avatar me-3 flex-shrink-0">
                             @if (!string.IsNullOrEmpty(item.ActorProfilePictureUrl))
                             {
-                                <img src="@item.ActorProfilePictureUrl" alt="@item.ActorUserName" class="rounded-circle" width="44" height="44" style="object-fit: cover;">
+                                <img src="@item.ActorProfilePictureUrl" alt="@item.ActorUserName" class="rounded-circle" width="44" height="44" style="object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none'); this.nextElementSibling.classList.add('d-flex');">
+                                <div class="rounded-circle ig-avatar-placeholder align-items-center justify-content-center text-white fw-bold d-none" 
+                                     style="width: 44px; height: 44px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);">
+                                    @item.ActorInitial
+                                </div>
                             }
                             else
                             {
@@ -113,7 +121,7 @@
                     else if (!string.IsNullOrEmpty(item.PostThumbnailUrl))
                     {
                         <div class="ms-2 flex-shrink-0">
-                            <img src="@item.PostThumbnailUrl" alt="Post" class="rounded" style="width: 44px; height: 44px; object-fit: cover; border: 1px solid #efefef;">
+                            <img src="@item.PostThumbnailUrl" alt="Post" class="rounded" style="width: 44px; height: 44px; object-fit: cover; border: 1px solid #efefef;" onerror="this.style.display='none';">
                         </div>
                     }
 

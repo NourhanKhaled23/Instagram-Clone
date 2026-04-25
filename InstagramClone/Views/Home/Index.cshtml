@@ -20,7 +20,7 @@
         <partial name="_CreateStoryModal" />
 
         <!-- Story Viewer Overlay (Hidden by default) -->
-        <div class="story-viewer-overlay" id="storyViewer" hidden>
+        <div class="story-viewer-overlay" id="storyViewer" style="display: none;">
 
             <!-- Progress bars -->
             <div class="story-progress-bar-container" id="progressBars">
@@ -29,35 +29,41 @@
 
             <!-- Header -->
             <div class="story-viewer-header">
-                <img class="story-poster-avatar" id="posterAvatar" src="" />
+                <div class="story-poster-avatar-wrapper" id="posterAvatarWrapper">
+                    <!-- Swapped by JS -->
+                </div>
                 <div class="d-flex flex-column">
                     <div class="d-flex align-items-center gap-2">
                         <span class="story-poster-name" id="posterName"></span>
                         <span class="story-time-ago" id="storyTimeAgo"></span>
                     </div>
-                    <span class="story-edited-label" id="storyEditedLabel" hidden>Edited</span>
+                    <span class="story-edited-label" id="storyEditedLabel" style="display: none;">Edited</span>
                 </div>
                 <div class="ms-auto d-flex align-items-center gap-3">
-                    <button class="story-options-btn" id="storyOptionsBtn" hidden><i class="bi bi-three-dots"></i></button>
+                    <button class="story-options-btn" id="storyOptionsBtn" style="display: none;"><i class="bi bi-three-dots"></i></button>
                     <button class="story-close-btn" id="closeStoryBtn">&times;</button>
                 </div>
             </div>
 
             <!-- Story content -->
             <div class="story-content" id="storyContent">
+                <!-- Navigation zones (invisible tap targets) -->
+                <div class="nav-zone nav-prev" id="navPrev"></div>
+                <div class="nav-zone nav-next" id="navNext"></div>
+
                 <!-- Swapped by JS -->
-                <img id="storyImage" src="" alt="" hidden />
-                <div id="storyTextCard" hidden>
+                <div class="position-relative w-100 h-100 d-flex align-items-center justify-content-center">
+                    <img id="storyImage" src="" alt="" style="display: none;" />
+                    <div id="storyImageCaption" class="caption-overlay" style="display: none; bottom: 15%;"></div>
+                </div>
+                
+                <div id="storyTextCard" style="display: none;">
                     <p id="storyTextContent"></p>
                 </div>
             </div>
 
-            <!-- Navigation zones (invisible tap targets) -->
-            <div class="nav-zone nav-prev" id="navPrev"></div>
-            <div class="nav-zone nav-next" id="navNext"></div>
-
             <!-- Owner Mode: Views Button -->
-            <button class="story-views-btn" id="storyViewsBtn" hidden>
+            <button class="story-views-btn" id="storyViewsBtn" style="display: none;">
                 <i class="bi bi-eye"></i> <span id="storyViewsCount">0 Views</span>
             </button>
 
@@ -76,15 +82,17 @@
             </div>
 
             <!-- Non-Owner Mode: Reaction Bar -->
-            <div class="story-reaction-bar" id="storyReactionBar" hidden>
+            <div class="story-reaction-bar" id="storyReactionBar" style="display: none;">
                 <input type="text" class="reaction-input" placeholder="Reply..." readonly />
                 <div class="reaction-emojis">
                     <button class="emoji-btn" onclick="storyViewer.react('😂')">😂</button>
-                    <button class="emoji-btn" onclick="storyViewer.react('😮')">😮</button>
+                    <button class="emoji-btn" onclick="storyViewer.react('❤️')">❤️</button>
+                    <button class="emoji-btn" onclick="storyViewer.react('🔥')">🔥</button>
                     <button class="emoji-btn" onclick="storyViewer.react('😍')">😍</button>
+                    <button class="emoji-btn" onclick="storyViewer.react('😮')">😮</button>
                     <button class="emoji-btn" onclick="storyViewer.react('😢')">😢</button>
                     <button class="emoji-btn" onclick="storyViewer.react('👏')">👏</button>
-                    <button class="emoji-btn" onclick="storyViewer.react('🔥')">🔥</button>
+                    <button class="emoji-btn" onclick="storyViewer.react('😡')">😡</button>
                 </div>
             </div>
 
@@ -290,7 +298,8 @@
                         <div class="ig-post-avatar-wrapper me-3" style="width: 44px; height: 44px;">
                             @if (!string.IsNullOrEmpty(currentUser?.ProfilePictureUrl))
                             {
-                                <img src="@currentUser.ProfilePictureUrl" class="rounded-circle w-100 h-100 border shadow-sm" style="object-fit: cover;" />
+                                <img src="@currentUser.ProfilePictureUrl" class="rounded-circle w-100 h-100 border shadow-sm" style="object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                <div class="ig-post-avatar w-100 h-100 m-0" style="display: none;">@(currentUser?.UserName?[0].ToString().ToUpper() ?? "U")</div>
                             }
                             else
                             {

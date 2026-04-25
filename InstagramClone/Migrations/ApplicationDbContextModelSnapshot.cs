@@ -784,7 +784,7 @@ namespace InstagramClone.Migrations
 
                     b.ToTable("StoryReactions", t =>
                         {
-                            t.HasCheckConstraint("CK_StoryReactions_Emoji", "Emoji IN ('😂', '❤️', '🔥', '😮', '😢', '👏', '😍', '😡')");
+                            t.HasCheckConstraint("CK_StoryReactions_Emoji", "Emoji IN (N'😂', N'❤️', N'🔥', N'😮', N'😢', N'👏', N'😍', N'😡')");
                         });
                 });
 

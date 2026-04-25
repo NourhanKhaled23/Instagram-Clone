@@ -52,8 +52,15 @@ public class StoryMaintenanceService : BackgroundService
                 _logger.LogError(ex, "Error in StoryMaintenanceService.");
             }
 
-            // Wait 1 hour
-            await Task.Delay(TimeSpan.FromHours(1), ct);
+            try
+            {
+                // Wait 1 hour
+                await Task.Delay(TimeSpan.FromHours(1), ct);
+            }
+            catch (TaskCanceledException)
+            {
+                // Ignore gracefully, application shutting down
+            }
         }
     }
 }

@@ -7,13 +7,30 @@
 .story-item:hover { transform: scale(1.05); }
 .story-item:active { transform: scale(0.95); }
 
-.story-avatar-wrapper { width: 68px; height: 68px; border-radius: 50%; padding: 3px; display: flex; align-items: center; justify-content: center; position: relative; }
-.story-ring-active { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); animation: ringRotate 4s linear infinite; }
-@keyframes ringRotate { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+.story-avatar-wrapper { width: 66px; height: 66px; border-radius: 50%; padding: 2.5px; display: flex; align-items: center; justify-content: center; position: relative; transition: all 0.3s ease; }
+.story-ring-active { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+.story-ring-seen { background: #dbdbdb; padding: 1px; } /* Thinner gray ring */
 
-.story-ring-seen { background: #dbdbdb; }
-.story-avatar-img { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; background: #fafafa; }
-.story-username { font-size: 11px; max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; color: #262626; font-weight: 400; }
+.story-avatar-img, .story-avatar-initials { 
+    width: 100%; 
+    height: 100%; 
+    border-radius: 50%; 
+    border: 2px solid #fff; /* This creates the white gap between image and ring */
+    object-fit: cover; 
+    background: #fafafa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 22px;
+    color: #fff;
+    text-transform: uppercase;
+}
+.story-avatar-initials {
+    background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.story-username { font-size: 11px; max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; color: #262626; font-weight: 400; text-align: center; }
 
 .add-story-btn-overlay { position: absolute; bottom: 2px; right: 2px; background: #0095f6; color: #fff; border: 2px solid #fff; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: background 0.2s; }
 .story-item:hover .add-story-btn-overlay { background: #1877f2; }
@@ -28,16 +45,19 @@
 .story-progress-bar-container { position: absolute; top: 16px; width: 95%; max-width: 400px; display: flex; gap: 4px; z-index: 25; }
 .progress-segment { flex: 1; height: 2px; background: rgba(255,255,255,0.3); border-radius: 2px; overflow: hidden; }
 .progress-fill { height: 100%; width: 0; background: #fff; }
-.story-poster-avatar { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); }
-.story-viewer-header { position: absolute; top: 30px; width: 95%; max-width: 400px; display: flex; align-items: center; gap: 10px; color: #fff; padding: 0 10px; z-index: 20; }
+.story-poster-avatar-wrapper { width: 32px; height: 32px; margin-right: 8px; }
+.story-poster-avatar { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #fff; object-fit: cover; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+.story-poster-avatar.initials-mode { background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%); color: #fff; }
+.story-viewer-header { position: absolute; top: 30px; width: 95%; max-width: 400px; display: flex; align-items: center; color: #fff; padding: 0 10px; z-index: 20; }
 .story-close-btn { margin-left: auto; background: none; border: none; color: #fff; font-size: 30px; cursor: pointer; text-shadow: 0 0 4px rgba(0,0,0,0.5); }
 .story-options-btn { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; padding: 5px; text-shadow: 0 0 4px rgba(0,0,0,0.5); }
 .story-edited-label { font-size: 10px; color: rgba(255,255,255,0.7); line-height: 1; }
-.story-content { width: 100%; max-width: 450px; height: 80vh; display: flex; align-items: center; justify-content: center; z-index: 1; }
+.story-content { width: 100%; max-width: 450px; height: 80vh; display: flex; align-items: center; justify-content: center; z-index: 1; position: relative; }
 #storyImage { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
 #storyTextCard { width: 100%; height: 100%; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 40px; text-align: center; font-size: 24px; font-weight: bold; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
-.nav-zone { position: absolute; top: 0; height: 100%; width: 30%; cursor: pointer; z-index: 5; }
-.nav-prev { left: 0; } .nav-next { right: 0; }
+.nav-zone { position: absolute; top: 0; height: 100%; cursor: pointer; z-index: 5; }
+.nav-prev { left: 0; width: 30%; } 
+.nav-next { right: 0; width: 70%; }
 .ig-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 10000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
 .create-story-modal { background: #fff; width: 450px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
 .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid #dbdbdb; }
@@ -96,3 +116,41 @@
 .color-preset { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; transition: transform 0.2s, border 0.2s; border: 2px solid transparent; }
 .color-preset:hover { transform: scale(1.15); }
 .color-preset.active { border: 2px solid #0095f6; transform: scale(1.1); }
+
+/* Guest / Logged-out Styles */
+.guest-ring {
+    background: linear-gradient(45deg, #0095f6 0%, #5851db 50%, #833ab4 100%);
+    box-shadow: 0 4px 12px rgba(0, 149, 246, 0.2);
+}
+.guest-avatar-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: #0095f6;
+    transition: all 0.3s ease;
+}
+.story-item:hover .guest-avatar-icon {
+    background: #fff;
+    color: #1877f2;
+    transform: scale(1.02);
+}
+.guest-more {
+    background: #fafafa;
+    border: 1px solid #efefef;
+    color: #8e8e8e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+}
+.guest-more:hover {
+    background: #fff;
+    border-color: #dbdbdb;
+}
+

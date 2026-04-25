@@ -122,10 +122,66 @@ public class StoryService(
         return ServiceResult<StoryUserViewModel>.Success(vm);
     }
 
-    public async Task<ServiceResult<List<StoryUserViewModel>>> GetFeedStoriesAsync(string currentUserId)
+    public async Task<ServiceResult<List<StoryUserViewModel>>> GetFeedStoriesAsync(string? currentUserId)
     {
         var now = DateTime.UtcNow;
 
+        if (string.IsNullOrEmpty(currentUserId))
+        {
+            // Anonymous User: Show public stories from non-private accounts
+            var publicStoriesData = await unitOfWork.Stories.Query()
+                .Where(s => !s.User.IsPrivate && s.ExpiresAt > now && !s.IsDeleted)
+                .OrderByDescending(s => s.CreatedAt)
+                .Take(50) // Limit for performance
+                .Select(s => new
+                {
+                    s.Id,
+                    s.UserId,
+                    s.User.UserName,
+                    s.User.ProfilePictureUrl,
+                    s.MediaUrl,
+                    s.StoryType,
+                    s.TextContent,
+                    s.BgColor,
+                    s.TextColor,
+                    s.IsEdited,
+                    s.CreatedAt,
+                    s.ExpiresAt,
+                    HasSeen = false,
+                    ViewCount = 0
+                })
+                .ToListAsync();
+
+            var publicGrouped = publicStoriesData
+                .GroupBy(s => s.UserId)
+                .Select(g => new StoryUserViewModel
+                {
+                    UserId = g.Key,
+                    Username = g.First().UserName ?? "User",
+                    AvatarUrl = g.First().ProfilePictureUrl,
+                    Stories = g.OrderBy(s => s.CreatedAt).Select(s => new StoryItemViewModel
+                    {
+                        StoryId = s.Id,
+                        MediaUrl = s.MediaUrl,
+                        StoryType = s.StoryType,
+                        TextContent = s.TextContent,
+                        BgColor = s.BgColor,
+                        TextColor = s.TextColor,
+                        IsEdited = s.IsEdited,
+                        TimeLeft = GetTimeLeft(s.ExpiresAt),
+                        TimeAgo = GetTimeAgo(s.CreatedAt),
+                        HasSeen = false,
+                        ViewCount = 0,
+                        Viewers = new List<ViewerItemViewModel>(),
+                        Reactions = new List<ReactionGroupItem>()
+                    }).ToList()
+                })
+                .ToList();
+
+            return ServiceResult<List<StoryUserViewModel>>.Success(publicGrouped);
+        }
+
+        // Authenticated User: Show following + own stories
         // Get blocked users
         var blockedUsers = await unitOfWork.Blocks.FindAsync(b => b.BlockerId == currentUserId || b.BlockedId == currentUserId);
         var blockedIds = blockedUsers.Select(b => b.BlockerId == currentUserId ? b.BlockedId : b.BlockerId).ToList();
@@ -185,6 +241,45 @@ public class StoryService(
             .ThenBy(u => u.Stories.All(s => s.HasSeen) ? 1 : 0)
             .ToList();
 
+        // Populate insights for the current user's stories (Owner Mode)
+        var currentUserGroup = grouped.FirstOrDefault(g => g.UserId == currentUserId);
+        if (currentUserGroup != null && currentUserGroup.Stories.Any())
+        {
+            var myStoryIds = currentUserGroup.Stories.Select(s => s.StoryId).ToList();
+
+            var views = await unitOfWork.StoryViews.Query()
+                .Where(v => myStoryIds.Contains(v.StoryId) && v.ViewerId != currentUserId)
+                .Include(v => v.Viewer)
+                .ToListAsync();
+
+            var reactions = await unitOfWork.StoryReactions.Query()
+                .Where(r => myStoryIds.Contains(r.StoryId))
+                .ToListAsync();
+
+            foreach (var story in currentUserGroup.Stories)
+            {
+                story.Viewers = views.Where(v => v.StoryId == story.StoryId)
+                    .OrderByDescending(v => v.ViewedAt)
+                    .Select(v => new ViewerItemViewModel
+                    {
+                        UserId = v.ViewerId,
+                        Username = v.Viewer?.UserName ?? "User",
+                        AvatarUrl = v.Viewer?.ProfilePictureUrl,
+                        ViewedAt = v.ViewedAt
+                    }).ToList();
+
+                story.Reactions = reactions.Where(r => r.StoryId == story.StoryId)
+                    .GroupBy(r => r.Emoji)
+                    .Select(rg => new ReactionGroupItem
+                    {
+                        Emoji = rg.Key,
+                        Count = rg.Count()
+                    })
+                    .OrderByDescending(rg => rg.Count)
+                    .ToList();
+            }
+        }
+
         return ServiceResult<List<StoryUserViewModel>>.Success(grouped);
     }
 
@@ -207,8 +302,7 @@ public class StoryService(
         if (story.ExpiresAt <= DateTime.UtcNow) return ServiceResult<bool>.Failure("This story has expired", 400);
         if (story.UserId == currentUserId) return ServiceResult<bool>.Failure("Cannot react to own story", 400);
 
-        var allowedEmojis = new[] { "😂", "❤️", "🔥", "😮", "😢", "👏", "😍", "😡" };
-        if (!allowedEmojis.Contains(emoji)) return ServiceResult<bool>.Failure("Invalid emoji", 400);
+        if (!StoryConstants.AllowedEmojis.Contains(emoji)) return ServiceResult<bool>.Failure("Invalid emoji", 400);
 
         var existingReactions = await unitOfWork.StoryReactions.FindAsync(r => r.StoryId == storyId && r.UserId == currentUserId);
         var existingReaction = existingReactions.FirstOrDefault();
@@ -311,9 +405,13 @@ public class StoryService(
 
         using var stream = file.OpenReadStream();
         byte[] buffer = new byte[8];
-        await stream.ReadAsync(buffer, 0, 8);
+        int bytesRead = await stream.ReadAsync(buffer, 0, 8);
+        
+        if (bytesRead < 4) return ServiceResult<bool>.Failure("Invalid image file content.");
+        
         bool isJpeg = buffer[0] == 0xFF && buffer[1] == 0xD8 && buffer[2] == 0xFF;
         bool isPng = buffer[0] == 0x89 && buffer[1] == 0x50 && buffer[2] == 0x4E && buffer[3] == 0x47;
+        
         if (!isJpeg && !isPng) return ServiceResult<bool>.Failure("Invalid image file content.");
         return ServiceResult<bool>.Success(true);
     }

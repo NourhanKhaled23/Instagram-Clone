@@ -35,6 +35,18 @@ const storyViewer = {
         $('#storyContent').on('mousedown touchstart', () => { this.paused = true; });
         $('#storyContent').on('mouseup touchend', () => { this.paused = false; });
 
+        // Swipe Detection
+        let touchStartX = 0;
+        $('#storyViewer').on('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; });
+        $('#storyViewer').on('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) this.next(); // Swipe Left -> Next
+                else this.prev(); // Swipe Right -> Prev
+            }
+        });
+
         // Auto-refresh story bar every 5 minutes
         setInterval(() => { if (!this.isOpen) this.fetchStories(); }, 5 * 60 * 1000);
 
@@ -175,48 +187,154 @@ const storyViewer = {
         $.get('/stories/GetFeedStories', (data) => { this.renderStoryBar(data); });
     },
     renderStoryBar(usersWithStories) {
-        this.users = usersWithStories; // Store globally
+        this.users = usersWithStories;
         const container = $('#story-bar-container');
         const currentUserId = $('body').data('current-user-id');
         let html = '<div class="story-bar-scroll"><div class="story-bar-items">';
         
-        const currentUserData = usersWithStories.find(u => (u.userId || u.userID || u.UserID) === currentUserId);
-        const ownRingClass = currentUserData && currentUserData.stories.some(s => !s.hasSeen) ? 'story-ring-active' : 'story-ring-seen';
-        
-        html += `
-            <div class="story-item add-story-item">
-                <div class="story-avatar-wrapper ${currentUserData ? ownRingClass : 'no-ring'}" onclick="${currentUserData ? `storyViewer.open('${currentUserId}')` : 'storyCreator.show()'}">
-                    <img src="${$('body').data('current-user-avatar') || '/images/default-avatar.png'}" class="story-avatar-img" />
-                    <div class="add-story-btn-overlay" onclick="event.stopPropagation(); storyCreator.show()">+</div>
+        const getAvatarContent = (url, name) => {
+            const initial = (name || '?').charAt(0).toUpperCase();
+            if (url && url !== '') {
+                return `
+                    <img src="${url}" class="story-avatar-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <div class="story-avatar-initials" style="display: none;">${initial}</div>
+                `;
+            }
+            return `<div class="story-avatar-initials">${initial}</div>`;
+        };
+
+        if (currentUserId) {
+            const currentUserData = usersWithStories.find(u => {
+                const uid = String(u.userId || u.UserId || u.userID || u.UserID || "").toLowerCase();
+                return uid === String(currentUserId).toLowerCase();
+            });
+            const ownRingClass = currentUserData && currentUserData.stories.some(s => !s.hasSeen) ? 'story-ring-active' : (currentUserData ? 'story-ring-seen' : 'no-ring');
+            
+            html += `
+                <div class="story-item add-story-item">
+                    <div class="story-avatar-wrapper ${ownRingClass}" onclick="${currentUserData ? `storyViewer.open('${currentUserId}')` : 'storyCreator.show()'}">
+                        ${getAvatarContent($('body').data('current-user-avatar'), $('body').data('current-user-name') || 'You')}
+                        <div class="add-story-btn-overlay" onclick="event.stopPropagation(); storyCreator.show()">+</div>
+                    </div>
+                    <span class="story-username">Your story</span>
                 </div>
-                <span class="story-username">Your story</span>
-            </div>
-        `;
+            `;
+        } else {
+            html += `
+                <div class="story-item guest-welcome-item" onclick="window.location.href='/Account/Login'">
+                    <div class="story-avatar-wrapper guest-ring">
+                        <div class="guest-avatar-icon"><i class="bi bi-person-plus"></i></div>
+                    </div>
+                    <span class="story-username">Join Us</span>
+                </div>
+            `;
+        }
+
         usersWithStories.forEach(user => {
-            const userId = user.userId || user.userID || user.UserID;
-            if (userId === currentUserId) return;
+            const userId = user.userId || user.UserId || user.userID || user.UserID;
+            if (currentUserId && userId === currentUserId) return;
+            
             const hasUnseen = user.stories.some(s => !s.hasSeen);
             const ringClass = hasUnseen ? 'story-ring-active' : 'story-ring-seen';
+            
             html += `
                 <div class="story-item" onclick="storyViewer.open('${userId}')">
-                    <div class="story-avatar-wrapper ${ringClass}"><img src="${user.avatarUrl || '/images/default-avatar.png'}" class="story-avatar-img" /></div>
+                    <div class="story-avatar-wrapper ${ringClass}">
+                        ${getAvatarContent(user.avatarUrl, user.username)}
+                    </div>
                     <span class="story-username">${user.username}</span>
                 </div>`;
         });
+
+        if (!currentUserId && usersWithStories.length > 0) {
+            // Add a "Sign In" at the end for guests
+            html += `
+                <div class="story-item" onclick="window.location.href='/Account/Login'">
+                    <div class="story-avatar-wrapper no-ring guest-more"><i class="bi bi-arrow-right-short"></i></div>
+                    <span class="story-username">Log In</span>
+                </div>
+            `;
+        } else if (!currentUserId && usersWithStories.length === 0) {
+             // No public stories? Show placeholders or a specific guest message
+             html += `
+                <div class="story-item" onclick="window.location.href='/Account/Login'">
+                    <div class="story-avatar-wrapper guest-ring"><div class="guest-avatar-icon"><i class="bi bi-stars"></i></div></div>
+                    <span class="story-username">Explore</span>
+                </div>
+                <div class="story-item" onclick="window.location.href='/Account/Login'">
+                    <div class="story-avatar-wrapper guest-ring"><div class="guest-avatar-icon"><i class="bi bi-people"></i></div></div>
+                    <span class="story-username">Community</span>
+                </div>
+             `;
+        }
+
         html += '</div></div>';
         container.html(html);
     },
     open(userId) {
-        this.userIndex = this.users.findIndex(u => (u.userId || u.userID || u.UserID) === userId);
-        if (this.userIndex === -1) return;
-        this.stories = this.users[this.userIndex].stories;
+        // 1. Safety check
+        if (!this.users || this.users.length === 0) {
+            console.warn("Stories not loaded yet, retrying fetch...");
+            this.fetchStories();
+            return;
+        }
+
+        const searchId = String(userId || "").toLowerCase();
+        
+        // 2. Try to find user by ID (Case-insensitive)
+        this.userIndex = this.users.findIndex(u => {
+            const uid = String(u.userId || u.UserId || u.userID || u.UserID || "").toLowerCase();
+            return uid === searchId && uid !== "";
+        });
+
+        // 3. Fallback: Try to find by Username (if userId was actually a username)
+        if (this.userIndex === -1) {
+            this.userIndex = this.users.findIndex(u => 
+                String(u.username || "").toLowerCase() === searchId
+            );
+        }
+
+        // 4. Critical Failure Fallback: Just open the first available user if clicking "Your Story"
+        if (this.userIndex === -1 && (searchId === "your story" || searchId === "" || searchId === "undefined")) {
+            const currentUserId = String($('body').data('current-user-id') || "").toLowerCase();
+            this.userIndex = this.users.findIndex(u => 
+                String(u.userId || u.UserId || "").toLowerCase() === currentUserId
+            );
+        }
+
+        // If STILL not found, open the first one so the user isn't stuck
+        if (this.userIndex === -1) {
+            console.error("Could not find user for story:", userId);
+            this.userIndex = 0; 
+        }
+
+        const user = this.users[this.userIndex];
+        this.stories = user.stories || [];
+        
+        if (this.stories.length === 0) {
+            console.warn("User has no active stories");
+            return;
+        }
+
+        // Find first unseen or default to first
         this.storyIndex = this.stories.findIndex(s => !s.hasSeen);
         if (this.storyIndex === -1) this.storyIndex = 0;
-        $('#storyViewer').prop('hidden', false).css('display', 'flex');
+        
+        $('#storyViewer').css('display', 'flex').show();
         $('body').css('overflow', 'hidden');
-        this.isOpen = true; this.showCurrent();
+        this.isOpen = true; 
+        this.showCurrent();
     },
-    close() { $('#storyViewer').prop('hidden', true).css('display', 'none'); $('body').css('overflow', ''); this.isOpen = false; this.clearTimer(); this.closeInsights(); this.fetchStories(); },
+    close() { 
+        this.isOpen = false; 
+        this.clearTimer(); 
+        $('#storyViewer').hide(); 
+        $('body').css('overflow', ''); 
+        this.closeInsights(); 
+        $('#storyOptionsSheet').removeClass('open').hide();
+        $('#editStoryModal').hide();
+        this.fetchStories(); 
+    },
     showCurrent() {
         this.closeInsights(); // Ensure panel is closed when switching
         const story = this.stories[this.storyIndex];
@@ -225,18 +343,20 @@ const storyViewer = {
         
         const currentUserId = $('body').data('current-user-id');
         const user = this.users[this.userIndex];
-        const isOwner = (user.userId || user.userID || user.UserID) === currentUserId;
+        const isOwner = (user.userId || user.UserId || user.userID || user.UserID) === currentUserId;
         
         if (isOwner) {
-            $('#storyViewsBtn').prop('hidden', false);
-            $('#storyReactionBar').prop('hidden', true);
-            $('#storyOptionsBtn').prop('hidden', false);
+            $('#storyViewsBtn').show();
+            $('#storyReactionBar').hide();
+            $('#storyOptionsBtn').show();
             $('#storyViewsCount').text(`${story.viewCount || 0} Views`);
         } else {
-            $('#storyViewsBtn').prop('hidden', true);
-            $('#storyOptionsBtn').prop('hidden', true);
-            $('#storyReactionBar').prop('hidden', false);
-            $.post('/stories/MarkAsSeen', { storyId: story.storyId });
+            $('#storyViewsBtn').hide();
+            $('#storyOptionsBtn').hide();
+            $('#storyReactionBar').show();
+            if (currentUserId) {
+                $.post('/stories/MarkAsSeen', { storyId: story.storyId });
+            }
         }
     },
     react(emoji) {
@@ -246,29 +366,51 @@ const storyViewer = {
         // Show floating emoji animation
         this.spawnFlyingEmoji(emoji);
         
+        const currentUserId = $('body').data('current-user-id');
+        if (!currentUserId) {
+            if (confirm('Log in to react to stories?')) {
+                window.location.href = '/Account/Login';
+            }
+            return;
+        }
+
         // Send to backend
         $.post('/stories/React', { storyId: story.storyId, emoji: emoji });
     },
     updateHeader(story) {
         const user = this.users[this.userIndex];
-        const isOwner = (user.userId || user.userID || user.UserID) === $('body').data('current-user-id');
-        $('#posterAvatar').attr('src', user.avatarUrl || '/images/default-avatar.png');
+        const isOwner = (user.userId || user.UserId || user.userID || user.UserID) === $('body').data('current-user-id');
+        
+        const avatarWrapper = $('#posterAvatarWrapper');
+        if (user.avatarUrl && user.avatarUrl !== '') {
+            avatarWrapper.html(`<img src="${user.avatarUrl}" class="story-poster-avatar" />`);
+        } else {
+            const initial = (user.username || '?').charAt(0).toUpperCase();
+            avatarWrapper.html(`<div class="story-poster-avatar initials-mode">${initial}</div>`);
+        }
+
         $('#posterName').text(user.username);
         $('#storyTimeAgo').text(isOwner ? story.timeAgo : story.timeLeft);
         
         if (story.isEdited) {
-            $('#storyEditedLabel').prop('hidden', false);
+            $('#storyEditedLabel').show();
         } else {
-            $('#storyEditedLabel').prop('hidden', true);
+            $('#storyEditedLabel').hide();
         }
     },
     updateContent(story) {
+        // Clear previous
+        $('#storyImage').hide().attr('src', '');
+        $('#storyImageCaption').hide().text('');
+        $('#storyTextCard').hide();
+
         if (story.storyType === 'image') {
-            $('#storyImage').attr('src', story.mediaUrl).prop('hidden', false);
-            $('#storyTextCard').prop('hidden', true);
+            $('#storyImage').attr('src', story.mediaUrl).show();
+            if (story.textContent) {
+                $('#storyImageCaption').text(story.textContent).show();
+            }
         } else {
-            $('#storyImage').prop('hidden', true);
-            $('#storyTextCard').prop('hidden', false).css('background-color', story.bgColor || '#000').css('color', story.textColor || '#fff');
+            $('#storyTextCard').show().css('background-color', story.bgColor || '#000').css('color', story.textColor || '#fff');
             $('#storyTextContent').text(story.textContent);
         }
     },
@@ -364,13 +506,33 @@ const storyViewer = {
         }
     },
     next() {
-        if (this.storyIndex < this.stories.length - 1) { this.storyIndex++; this.showCurrent(); this.triggerHapticFeedback('next'); }
-        else if (this.userIndex < this.users.length - 1) { this.userIndex++; this.stories = this.users[this.userIndex].stories; this.storyIndex = 0; this.showCurrent(); }
+        if (this.storyIndex < this.stories.length - 1) { 
+            this.storyIndex++; 
+            this.showCurrent(); 
+            this.triggerHapticFeedback('next'); 
+        }
+        else if (this.userIndex < this.users.length - 1) { 
+            this.userIndex++; 
+            this.stories = this.users[this.userIndex].stories; 
+            this.storyIndex = 0; 
+            this.showCurrent(); 
+            this.triggerHapticFeedback('next'); // Added feedback for user swap
+        }
         else { this.close(); }
     },
     prev() {
-        if (this.storyIndex > 0) { this.storyIndex--; this.showCurrent(); this.triggerHapticFeedback('prev'); }
-        else if (this.userIndex > 0) { this.userIndex--; this.stories = this.users[this.userIndex].stories; this.storyIndex = this.stories.length - 1; this.showCurrent(); }
+        if (this.storyIndex > 0) { 
+            this.storyIndex--; 
+            this.showCurrent(); 
+            this.triggerHapticFeedback('prev'); 
+        }
+        else if (this.userIndex > 0) { 
+            this.userIndex--; 
+            this.stories = this.users[this.userIndex].stories; 
+            this.storyIndex = this.stories.length - 1; 
+            this.showCurrent(); 
+            this.triggerHapticFeedback('prev'); // Added feedback for user swap
+        }
         else { this.storyIndex = 0; this.showCurrent(); }
     },
     triggerHapticFeedback(dir) {
