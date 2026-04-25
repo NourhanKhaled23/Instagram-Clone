@@ -16,6 +16,8 @@ const storyViewer = {
         $('#btnCancelEditStory').on('click', () => this.closeEditModal());
         $('#btnSaveEditStory').on('click', () => this.saveEdit());
         $('#btnDeleteStoryOption').on('click', () => this.deleteStory());
+        $('#btnConfirmDeleteStory').on('click', () => this.confirmDelete());
+        $('#btnCancelDeleteStory').on('click', () => this.cancelDelete());
 
         // Edit live preview bindings
         $('#editCaptionInput').on('input', (e) => { $('#editCaptionOverlayDisplay').text($(e.target).val()).toggle(!!$(e.target).val()); });
@@ -84,19 +86,19 @@ const storyViewer = {
     deleteStory() {
         this.hideOptions();
         this.clearTimer();
+        $('#deleteStoryConfirmModal').fadeIn(200).css('display', 'flex');
+    },
+    confirmDelete() {
         const story = this.stories[this.storyIndex];
-        
-        if (!confirm('Delete this story? This cannot be undone.')) {
-            this.startTimer(story);
-            return;
-        }
-
         const token = $('input[name="__RequestVerificationToken"]').val();
         
+        $('#btnConfirmDeleteStory').prop('disabled', true).text('Deleting...');
+
         $.ajax({
             url: `/stories/${story.storyId}`, type: 'DELETE',
             headers: { 'RequestVerificationToken': token },
             success: (data) => {
+                $('#deleteStoryConfirmModal').fadeOut(200);
                 if (data.hasMore) {
                     this.fetchStories(); // Refetch to get updated list
                     this.stories.splice(this.storyIndex, 1);
@@ -107,8 +109,17 @@ const storyViewer = {
                     this.fetchStories();
                 }
             },
-            error: (err) => { alert('Could not delete story. Try again.'); this.startTimer(story); }
+            error: (err) => { 
+                alert('Could not delete story. Try again.'); 
+                $('#deleteStoryConfirmModal').fadeOut(200);
+                this.startTimer(story); 
+            },
+            complete: () => { $('#btnConfirmDeleteStory').prop('disabled', false).text('Delete'); }
         });
+    },
+    cancelDelete() {
+        $('#deleteStoryConfirmModal').fadeOut(200);
+        if (this.isOpen) this.startTimer(this.stories[this.storyIndex]);
     },
     openEditModal() {
         this.hideOptions();
@@ -184,7 +195,14 @@ const storyViewer = {
         });
     },
     fetchStories() {
-        $.get('/stories/GetFeedStories', (data) => { this.renderStoryBar(data); });
+        const cached = sessionStorage.getItem('ig_stories_cache');
+        if (cached) {
+            try { this.renderStoryBar(JSON.parse(cached)); } catch(e) {}
+        }
+        $.get('/stories/GetFeedStories', (data) => { 
+            sessionStorage.setItem('ig_stories_cache', JSON.stringify(data));
+            this.renderStoryBar(data); 
+        });
     },
     renderStoryBar(usersWithStories) {
         this.users = usersWithStories;
@@ -333,6 +351,7 @@ const storyViewer = {
         this.closeInsights(); 
         $('#storyOptionsSheet').removeClass('open').hide();
         $('#editStoryModal').hide();
+        $('#deleteStoryConfirmModal').hide();
         this.fetchStories(); 
     },
     showCurrent() {
