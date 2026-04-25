@@ -44,6 +44,16 @@
                     <div>
                         <div class="d-flex align-items-center gap-2">
                             <h1 class="profile-username mb-0">@Model.UserName</h1>
+
+                            @* ── Verified Badge ── *@
+                            @if (Model.IsVerified)
+                            {
+                                <span title="Verified Account" style="color:#3897f0; font-size:1.1rem;">
+                                    <i class="bi bi-patch-check-fill"></i>
+                                </span>
+                            }
+
+                            @* ── Private Badge ── *@
                             @if (Model.IsPrivate)
                             {
                                 <span class="badge bg-secondary" title="This account is private">
@@ -51,15 +61,37 @@
                                 </span>
                             }
                         </div>
+
                         @if (canViewPrivateContent && !string.IsNullOrEmpty(Model.FullName))
                         {
                             <p class="profile-fullname mb-0">@Model.FullName</p>
                         }
                     </div>
+
                     <div class="profile-actions">
                         @if (User.Identity?.Name == Model.UserName)
                         {
-                            <a class="btn profile-btn profile-btn-primary" asp-action="EditProfile" asp-controller="Account">Edit profile</a>
+                            <a class="btn profile-btn profile-btn-primary"
+                               asp-action="EditProfile" asp-controller="Account">Edit profile</a>
+
+                            @* ── Verified: show Cancel / Not verified: show Get Verified ── *@
+                            @if (Model.IsVerified)
+                            {
+                                <form asp-action="Cancel" asp-controller="Verification" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn profile-btn btn-outline-danger">
+                                        <i class="bi bi-x-circle"></i> Cancel Verification
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a class="btn profile-btn profile-btn-secondary"
+                                   asp-action="Index" asp-controller="Verification">
+                                    <i class="bi bi-patch-check"></i> Get Verified
+                                </a>
+                            }
+
                             @await Html.PartialAsync("_ProfileSettingsDropdown")
                         }
                         else if (Model.HasBlockedCurrentUser)
@@ -71,7 +103,7 @@
                         else
                         {
                             @await Html.PartialAsync("_FollowButton", Model)
-                            <button type="button" class="btn profile-btn profile-btn-secondary">Message</button>
+                            <a class="btn profile-btn profile-btn-secondary" asp-controller="Chat" asp-action="With" asp-route-userId="@Model.UserId">Message</a>
                             @await Html.PartialAsync("_UserProfileActionsDropdown", Model)
                         }
                     </div>
@@ -113,8 +145,6 @@
                         }
                     </div>
                 }
-
-                
 
                 @if (canViewPrivateContent)
                 {
@@ -282,40 +312,33 @@
 </div>
 
 <style>
-    .ig-avatar {
-        border-radius: 50%;
-        object-fit: cover;
-        flex-shrink: 0;
-    }
-
-    .ig-avatar-ph {
-        height: 9rem;
-        width: 9rem;
-        border-radius: 50%;
-        background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        font-size: 20px;
-        font-weight: 600;
-        flex-shrink: 0;
-    }
-
-    .profile-tab-panel {
-        margin-top: 16px;
-    }
-
-    .profile-empty-posts {
-        grid-column: 1 / -1;
-        text-align: center;
-        color: #8e8e8e;
-        padding: 32px 16px;
-        border: 1px dashed #d9d9d9;
-        border-radius: 12px;
-        background: #fff;
-    }
+.ig-avatar { border-radius:50%; object-fit:cover; flex-shrink:0; }
+.ig-avatar-ph {height:9rem; width:9rem; border-radius:50%; background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045); display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; font-weight:600; flex-shrink:0; }
+.profile-tab-panel { margin-top:16px; }
+.tile-real { position:relative; overflow:hidden; border-radius:12px; }
+.profile-grid-media { width:100%; height:100%; object-fit:cover; display:block; }
+.profile-empty-posts { grid-column:1 / -1; text-align:center; color:#8e8e8e; padding:32px 16px; border:1px dashed #d9d9d9; border-radius:12px; background:#fff; }
 </style>
+
+<script>
+    (() => {
+        const tabs = document.querySelectorAll('[data-profile-tab]');
+        const panels = document.querySelectorAll('[data-profile-panel]');
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const target = tab.getAttribute('data-profile-tab');
+
+                tabs.forEach((item) => {
+                    const isActive = item === tab;
+                    item.classList.toggle('active', isActive);
+                    item.setAttribute('aria-selected', String(isActive));
+                });
+
+            panels.forEach((panel) => {
+                panel.classList.toggle('d-none', panel.getAttribute('data-profile-panel') !== target);
+            });
+        });
 
 <script>
     (() => {

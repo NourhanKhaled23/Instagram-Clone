@@ -58,6 +58,9 @@ namespace InstagramClone.Migrations
                     b.Property<bool>("IsPrivate")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsVerified")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
@@ -86,6 +89,9 @@ namespace InstagramClone.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StripeSubscriptionId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("TwoFactorEnabled")
@@ -119,6 +125,7 @@ namespace InstagramClone.Migrations
                             EmailConfirmed = false,
                             FullName = "John Doe",
                             IsPrivate = false,
+                            IsVerified = false,
                             LockoutEnabled = false,
                             NormalizedEmail = "JOHN@EXAMPLE.COM",
                             NormalizedUserName = "JOHN_DOE",
@@ -139,6 +146,7 @@ namespace InstagramClone.Migrations
                             EmailConfirmed = false,
                             FullName = "Jane Smith",
                             IsPrivate = false,
+                            IsVerified = false,
                             LockoutEnabled = false,
                             NormalizedEmail = "JANE@EXAMPLE.COM",
                             NormalizedUserName = "JANE_SMITH",
@@ -159,6 +167,7 @@ namespace InstagramClone.Migrations
                             EmailConfirmed = false,
                             FullName = "Alex Creative",
                             IsPrivate = false,
+                            IsVerified = false,
                             LockoutEnabled = false,
                             NormalizedEmail = "ALEX@EXAMPLE.COM",
                             NormalizedUserName = "ALEX_CREATIVE",
@@ -290,6 +299,40 @@ namespace InstagramClone.Migrations
                             PostId = 5,
                             UserId = "user-1"
                         });
+                });
+
+            modelBuilder.Entity("InstagramClone.Models.Conversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("User1Id")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("User2Id")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("User2Id");
+
+                    b.HasIndex("User1Id", "User2Id")
+                        .IsUnique();
+
+                    b.ToTable("Conversations");
                 });
 
             modelBuilder.Entity("InstagramClone.Models.Follow", b =>
@@ -496,6 +539,58 @@ namespace InstagramClone.Migrations
                             PostId = 5,
                             UserId = "user-3"
                         });
+                });
+
+            modelBuilder.Entity("InstagramClone.Models.Message", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDelivered")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSeen")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ReceiverId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("SeenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReceiverId");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("ConversationId", "CreatedAt");
+
+                    b.ToTable("Messages");
                 });
 
             modelBuilder.Entity("InstagramClone.Models.Notification", b =>
@@ -987,6 +1082,25 @@ namespace InstagramClone.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("InstagramClone.Models.Conversation", b =>
+                {
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "User1")
+                        .WithMany()
+                        .HasForeignKey("User1Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "User2")
+                        .WithMany()
+                        .HasForeignKey("User2Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User1");
+
+                    b.Navigation("User2");
+                });
+
             modelBuilder.Entity("InstagramClone.Models.Follow", b =>
                 {
                     b.HasOne("InstagramClone.Models.ApplicationUser", "Follower")
@@ -1042,6 +1156,33 @@ namespace InstagramClone.Migrations
                     b.Navigation("Post");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("InstagramClone.Models.Message", b =>
+                {
+                    b.HasOne("InstagramClone.Models.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "Receiver")
+                        .WithMany()
+                        .HasForeignKey("ReceiverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InstagramClone.Models.ApplicationUser", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("Receiver");
+
+                    b.Navigation("Sender");
                 });
 
             modelBuilder.Entity("InstagramClone.Models.Notification", b =>
@@ -1243,6 +1384,11 @@ namespace InstagramClone.Migrations
                     b.Navigation("VisitsMade");
 
                     b.Navigation("VisitsReceived");
+                });
+
+            modelBuilder.Entity("InstagramClone.Models.Conversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("InstagramClone.Models.Post", b =>

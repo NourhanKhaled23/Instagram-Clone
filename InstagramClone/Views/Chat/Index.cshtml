@@ -1,0 +1,125 @@
+@model ChatIndexViewModel
+
+@{
+    ViewData["Title"] = "Messages";
+    var activeConversationId = Model.ActiveConversation?.Id;
+}
+
+<section class="dm-shell"
+         data-current-user-id="@Model.CurrentUserId"
+         data-active-conversation-id="@activeConversationId"
+         data-active-user-id="@Model.ActiveConversation?.OtherUserId">
+    <aside class="dm-sidebar">
+        <div class="dm-sidebar-header">
+            <div>
+                <p class="dm-kicker">Direct</p>
+                <h1>Messages</h1>
+            </div>
+            <button class="dm-compose-button" type="button" data-bs-toggle="collapse" data-bs-target="#dmCompose">
+                <i class="bi bi-pencil-square"></i>
+            </button>
+        </div>
+
+        @if (TempData["ChatError"] is string chatError)
+        {
+            <div class="alert alert-warning mx-3 py-2 small">@chatError</div>
+        }
+
+        <div class="collapse dm-compose" id="dmCompose">
+            <label class="form-label small fw-semibold" for="dmUserSearch">Start a chat</label>
+            <input id="dmUserSearch" class="form-control dm-search-input" type="search" placeholder="Search username..." autocomplete="off" />
+            <div id="dmSearchResults" class="dm-search-results"></div>
+        </div>
+
+        <div class="dm-conversation-list" id="dmConversationList">
+            @if (!Model.Conversations.Any())
+            {
+                <div class="dm-empty-list">
+                    <i class="bi bi-send"></i>
+                    <p>No conversations yet.</p>
+                    <span>Search for someone to send your first message.</span>
+                </div>
+            }
+
+            @foreach (var conversation in Model.Conversations)
+            {
+                var isActive = conversation.Id == activeConversationId;
+                <a class="dm-conversation @(isActive ? "active" : "")"
+                   asp-controller="Chat"
+                   asp-action="Index"
+                   asp-route-id="@conversation.Id"
+                   data-conversation-id="@conversation.Id"
+                   data-other-user-id="@conversation.OtherUserId">
+                    <span class="dm-avatar-wrap">
+                        <img src="@(conversation.ProfilePictureUrl ?? "/images/default-avatar.svg")" alt="@conversation.UserName" class="dm-avatar" />
+                        <span class="dm-online-dot @(conversation.IsOnline ? "is-online" : "")"></span>
+                    </span>
+                    <span class="dm-conversation-text">
+                        <span class="dm-row">
+                            <strong>@conversation.UserName</strong>
+                            @if (conversation.LastMessageAt.HasValue)
+                            {
+                                <time>@conversation.LastMessageAt.Value.ToLocalTime().ToString("h:mm tt")</time>
+                            }
+                        </span>
+                        <span class="dm-row">
+                            <span class="dm-preview">@conversation.LastMessagePreview</span>
+                            <span class="dm-unread @(conversation.UnreadCount > 0 ? "show" : "")">@conversation.UnreadCount</span>
+                        </span>
+                    </span>
+                </a>
+            }
+        </div>
+    </aside>
+
+    <main class="dm-window">
+        @if (Model.ActiveConversation == null)
+        {
+            <div class="dm-empty-window">
+                <div class="dm-empty-icon"><i class="bi bi-chat-dots"></i></div>
+                <h2>Your messages</h2>
+                <p>Send private photos, thoughts, and updates to another user in real time.</p>
+                <button class="btn btn-dark rounded-pill px-4" type="button" data-bs-toggle="collapse" data-bs-target="#dmCompose">Send message</button>
+            </div>
+        }
+        else
+        {
+            <header class="dm-chat-header">
+                <a asp-controller="Account" asp-action="Profile" asp-route-username="@Model.ActiveConversation.UserName" class="dm-chat-user">
+                    <img src="@(Model.ActiveConversation.ProfilePictureUrl ?? "/images/default-avatar.svg")" alt="@Model.ActiveConversation.UserName" class="dm-avatar" />
+                    <span>
+                        <strong>@Model.ActiveConversation.UserName</strong>
+                        <small id="dmPresence">@(Model.ActiveConversation.IsOnline ? "Active now" : "Offline")</small>
+                    </span>
+                </a>
+            </header>
+
+            <div class="dm-messages" id="dmMessages">
+                @foreach (var message in Model.Messages)
+                {
+                    <article class="dm-message @(message.IsMine ? "mine" : "theirs")" data-message-id="@message.Id">
+                        <div class="dm-bubble">@message.Content</div>
+                        <div class="dm-meta">
+                            <time>@message.TimeText</time>
+                            @if (message.IsMine)
+                            {
+                                <span class="dm-status">@message.StatusText</span>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <div class="dm-typing" id="dmTyping" hidden>@Model.ActiveConversation.UserName is typing...</div>
+
+            <form class="dm-input-bar" id="dmMessageForm" autocomplete="off">
+                <input id="dmMessageInput" class="form-control" type="text" maxlength="2000" placeholder="Message..." />
+                <button class="btn btn-dark rounded-pill" type="submit">Send</button>
+            </form>
+        }
+    </main>
+</section>
+
+@section Scripts {
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}

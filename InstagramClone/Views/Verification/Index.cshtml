@@ -1,0 +1,162 @@
+﻿@{
+    ViewData["Title"] = "Get Verified";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <!-- Header Section -->
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <h2 class="fw-bold mb-2" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                    Get Verified
+                </h2>
+                <p class="text-secondary">Get your verified badge and stand out on your profile</p>
+            </div>
+
+            <!-- Main Card -->
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <!-- Gradient Header -->
+                <div class="bg-gradient-primary text-white p-4 text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="mb-2">
+                        <i class="fas fa-shield-alt fs-1"></i>
+                    </div>
+                    <h3 class="mb-0 fw-bold">Instagram Verification</h3>
+                    <p class="mb-0 opacity-75 mt-2">Official Badge</p>
+                </div>
+
+                <!-- Pricing Section -->
+                <div class="card-body p-4">
+                    <div class="text-center mb-4 pb-2 border-bottom">
+                        <div class="d-flex justify-content-center align-items-baseline gap-1">
+                            <span class="display-4 fw-bold text-dark">$10.00</span>
+                            <span class="text-muted">/ one time only</span>
+                        </div>
+                        <span class="badge bg-success mt-2 px-3 py-2 rounded-pill">
+                            🎉 Limited Time Offer
+                        </span>
+                    </div>
+
+                    <!-- Features List -->
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center mb-3 p-2 rounded-3 hover-bg-light">
+                            <div class="bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="green" stroke-width="2">
+                                    <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                            <span class="flex-grow-1">Verified badge on your profile</span>
+                        </div>
+
+                        <div class="d-flex align-items-center mb-3 p-2 rounded-3 hover-bg-light">
+                            <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="currentColor" />
+                                </svg>
+                            </div>
+                            <span class="flex-grow-1">More credibility with your followers</span>
+                        </div>
+
+                        <div class="d-flex align-items-center mb-3 p-2 rounded-3 hover-bg-light">
+                            <div class="bg-warning bg-opacity-10 rounded-circle p-2 me-3">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 6v6l4 2M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" stroke="currentColor" />
+                                </svg>
+                            </div>
+                            <span class="flex-grow-1">Stand out from other accounts</span>
+                        </div>
+                    </div>
+
+                    <!-- Trust Badges -->
+                    <div class="d-flex justify-content-center gap-3 mb-4">
+                        <small class="text-muted">🔒 Secure Payment</small>
+                        <small class="text-muted">💳 100% Money Back</small>
+                        <small class="text-muted">⚡ Instant Delivery</small>
+                    </div>
+
+                    <!-- Form -->
+                    <form asp-action="Checkout" asp-controller="Verification" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn w-100 py-3 fw-bold shadow-sm transition-hover"
+                                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 12px;">
+                            <span class="me-2">🚀</span>
+                            Get Verified Now
+                            <span class="ms-2">→</span>
+                        </button>
+                    </form>
+
+                    <!-- Guarantee Text -->
+                    <p class="text-center text-muted small mt-4 mb-0">
+                        ✅ Instant verification • No hidden fees • Cancel anytime
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="mt-4 text-center">
+                <small class="text-muted">
+                    <i class="fas fa-question-circle"></i> Questions?
+                    <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#faqModal">Learn more</a>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-bg-light {
+        transition: all 0.3s ease;
+    }
+
+        .hover-bg-light:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            transform: translateX(5px);
+        }
+
+    .transition-hover {
+        transition: all 0.3s ease;
+    }
+
+        .transition-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3) !important;
+        }
+
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+</style>
+
+<!-- FAQ Modal -->
+<div class="modal fade" id="faqModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">📋 Frequently Asked Questions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <strong>How long does verification take?</strong>
+                    <p class="text-muted mb-0 small">Usually within 24 hours after payment confirmation.</p>
+                </div>
+                <div class="mb-3">
+                    <strong>Is this official Instagram verification?</strong>
+                    <p class="text-muted mb-0 small">Yes, this is the official verification process for our Instagram clone platform.</p>
+                </div>
+                <div class="mb-3">
+                    <strong>Can I get a refund?</strong>
+                    <p class="text-muted mb-0 small">We offer 30-day money-back guarantee if you're not satisfied.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

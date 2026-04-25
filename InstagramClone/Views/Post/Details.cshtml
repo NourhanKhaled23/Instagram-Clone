@@ -5,6 +5,11 @@
     var ownerAvatar = string.IsNullOrWhiteSpace(Model.OwnerProfilePictureUrl)
         ? "/images/default-avatar.svg"
         : Model.OwnerProfilePictureUrl;
+
+    if (User.IsInRole("User"))
+        Layout = "_Layout";
+    else
+        Layout = "_AdminLayout";
 }
 
 <div class="ig-details-page">
@@ -30,23 +35,29 @@
                     </span>
                 </a>
 
-                @if (User.Identity?.Name == Model.OwnerUserName)
+                @if (User.Identity?.Name == Model.OwnerUserName || User.IsInRole("Admin") || User.IsInRole("SuperAdmin"))
                 {
                     <div class="dropdown">
-                        <button class="btn btn-link text-dark p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Post options">
+                        <button class="btn btn-link text-dark p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-three-dots"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end ig-details-menu">
-                            <li><a asp-action="Edit" asp-route-id="@Model.Id" class="dropdown-item">Edit</a></li>
+                            @if (User.Identity?.Name == Model.OwnerUserName)
+                            {
+                                <li><a asp-action="Edit" asp-route-id="@Model.Id" class="dropdown-item">Edit</a></li>
+                            }
                             <li>
-                                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="m-0">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Are you sure you want to delete this post?');">Delete</button>
-                                </form>
+                                <button type="button" class="dropdown-item text-danger js-delete-post" data-post-id="@Model.Id">
+                                    Delete
+                                </button>
                             </li>
                         </ul>
                     </div>
                 }
+
+                <form id="deletePostForm" asp-action="Delete" method="post" style="display:none;">
+                    @Html.AntiForgeryToken()
+                </form>
             </header>
 
             <section class="ig-details-comments" id="comments-list-@Model.Id" aria-label="Comments">
@@ -139,4 +150,21 @@
 
 @section Scripts {
     <script src="~/js/post-details.js" asp-append-version="true"></script>
+    <script>
+        $(document).on('click', '.js-delete-post', function () {
+            const postId = $(this).data('post-id');
+            const $form = $('#deletePostForm');
+
+            window.InstagramCloneApp.showConfirmModal({
+            title: 'Delete Post?',
+            text: 'Are you sure you want to delete this post? This action cannot be undone.',
+            confirmText: 'Delete',
+            onConfirm: function () {
+            $form.attr('action', `/Post/Delete/${postId}`);
+            $form.submit();
+            }
+            });
+        });
+    </script>
 }
+

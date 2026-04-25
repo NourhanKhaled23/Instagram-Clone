@@ -9,6 +9,11 @@ public class ApplicationUser : IdentityUser
     public bool IsPrivate { get; set; } = false;
     public DateTime CreatedAt { get; set; }
 
+    //for verfiy
+    public bool IsVerified { get; set; } = false;
+    public string? StripeSubscriptionId { get; set; }
+
+
     // Navigation properties
     public ICollection<Post> Posts { get; set; } = new List<Post>();
     public ICollection<Comment> Comments { get; set; } = new List<Comment>();

@@ -1,3 +1,4 @@
+using InstagramClone;
 using InstagramClone.Hubs;
 using InstagramClone.Mapping;
 using InstagramClone.Services;
@@ -17,15 +18,20 @@ builder.Services.AddScoped<IFollowService, FollowService>();
 builder.Services.AddScoped<IStoryService, StoryService>();
 builder.Services.AddScoped<IStoryValidator, StoryValidator>();
 builder.Services.AddScoped<IBlockService, BlockService>();
+builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddSingleton<ChatConnectionManager>();
 builder.Services.AddSignalR();
-builder.Services.AddHostedService<StoryMaintenanceService>();
-builder.Services.AddAutoMapper(opt=> { opt.AddProfile<AccountProfile>(); opt.AddProfile<PostReportProfile>();  });
+builder.Services.AddAutoMapper(opt => { opt.AddProfile<AccountProfile>(); opt.AddProfile<PostReportProfile>(); });
 builder.Services.AddAuthentication().AddGoogle(googleOptions =>
 {
     googleOptions.ClientId = builder.Configuration["Auth:Google:ClientID"]!;
     googleOptions.ClientSecret = builder.Configuration["Auth:Google:ClientSecret"]!;
 });
+Stripe.StripeConfiguration.ApiKey = builder.Configuration.GetSection("Stripe:SecretKey").Get<string>();
+builder.Services.Configure<StripeSettings>(
+    builder.Configuration.GetSection("Stripe"));
+builder.Services.AddScoped<StripeService>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
@@ -67,6 +73,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapHub<NotificationHub>("/notificationHub");
+app.MapHub<ChatHub>("/chatHub");
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

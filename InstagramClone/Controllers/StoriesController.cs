@@ -9,6 +9,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace InstagramClone.Controllers;
 
+
 public class StoriesController(
     IStoryService storyService,
     UserManager<ApplicationUser> userManager,
