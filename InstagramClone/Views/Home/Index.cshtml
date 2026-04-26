@@ -309,20 +309,30 @@
                 }
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
-                        <div class="ig-post-avatar-wrapper me-3" style="width: 44px; height: 44px;">
+                        <div class="ig-post-avatar-wrapper me-3 position-relative" style="width: 44px; height: 44px;">
+    
                             @if (!string.IsNullOrEmpty(currentUser?.ProfilePictureUrl))
                             {
-                                <img src="@currentUser.ProfilePictureUrl" class="rounded-circle w-100 h-100 border shadow-sm" style="object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                                <div class="ig-post-avatar w-100 h-100 m-0" style="display: none;">@(currentUser?.UserName?[0].ToString().ToUpper() ?? "U")</div>
+                                <img src="@currentUser.ProfilePictureUrl"
+                                     class="rounded-circle w-100 h-100 border shadow-sm"
+                                     style="object-fit: cover;"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                <div class="ig-post-avatar w-100 h-100 m-0" style="display: none;">
+                                    @(currentUser?.UserName?[0].ToString().ToUpper() ?? "U")
+                                </div>
                             }
                             else
                             {
-                                <div class="ig-post-avatar w-100 h-100 m-0">@(currentUser?.UserName?[0].ToString().ToUpper() ?? "U")</div>
+                                <div class="ig-post-avatar w-100 h-100 m-0">
+                                    @(currentUser?.UserName?[0].ToString().ToUpper() ?? "U")
+                                </div>
                             }
-                        </div>
-                        <div>
-                            <div class="fw-bold fs-6">@User.Identity?.Name</div>
-                            <div class="text-secondary small">@currentUser?.FullName</div>
+
+                            <span title="Verified Account"
+                                  style="position: absolute; bottom: -2px; right: -4px; color: #3897f0; font-size: 0.85rem; line-height:1;">
+                                <i class="bi bi-patch-check-fill"></i>
+                            </span>
+
                         </div>
                     </div>
                 </div>
