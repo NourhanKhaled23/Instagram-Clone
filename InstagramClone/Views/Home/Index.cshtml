@@ -7,17 +7,24 @@
 
 <div class="ig-page">
     <div class="ig-feed-col">
-        <div id="story-bar-container" class="mb-4 bg-white border border-light rounded-4 shadow-sm overflow-hidden" style="background: rgba(255, 255, 255, 0.9) !important; backdrop-filter: blur(15px);">
+        <div id="story-bar-container" class="mb-4 bg-white border border-light rounded-4 shadow-sm overflow-hidden"
+             style="background: rgba(255, 255, 255, 0.9) !important; backdrop-filter: blur(15px);">
             <div id="story-bar">
                 <div class="d-flex px-3 py-3 gap-3">
-                    <div class="placeholder-glow"><div class="placeholder rounded-circle" style="width: 66px; height: 66px;"></div></div>
-                    <div class="placeholder-glow"><div class="placeholder rounded-circle" style="width: 66px; height: 66px;"></div></div>
-                    <div class="placeholder-glow"><div class="placeholder rounded-circle" style="width: 66px; height: 66px;"></div></div>
+                    <div class="placeholder-glow">
+                        <div class="placeholder rounded-circle" style="width: 66px; height: 66px;"></div>
+                    </div>
+                    <div class="placeholder-glow">
+                        <div class="placeholder rounded-circle" style="width: 66px; height: 66px;"></div>
+                    </div>
+                    <div class="placeholder-glow">
+                        <div class="placeholder rounded-circle" style="width: 66px; height: 66px;"></div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <partial name="_CreateStoryModal" />
+        <partial name="_CreateStoryModal"/>
 
         <!-- Story Viewer Overlay (Hidden by default) -->
         <div class="story-viewer-overlay" id="storyViewer" style="display: none;">
@@ -40,7 +47,8 @@
                     <span class="story-edited-label" id="storyEditedLabel" style="display: none;">Edited</span>
                 </div>
                 <div class="ms-auto d-flex align-items-center gap-3">
-                    <button class="story-options-btn" id="storyOptionsBtn" style="display: none;"><i class="bi bi-three-dots"></i></button>
+                    <button class="story-options-btn" id="storyOptionsBtn" style="display: none;"><i
+                            class="bi bi-three-dots"></i></button>
                     <button class="story-close-btn" id="closeStoryBtn">&times;</button>
                 </div>
             </div>
@@ -53,10 +61,10 @@
 
                 <!-- Swapped by JS -->
                 <div class="position-relative w-100 h-100 d-flex align-items-center justify-content-center">
-                    <img id="storyImage" src="" alt="" style="display: none;" />
+                    <img id="storyImage" src="" alt="" style="display: none;"/>
                     <div id="storyImageCaption" class="caption-overlay" style="display: none; bottom: 15%;"></div>
                 </div>
-                
+
                 <div id="storyTextCard" style="display: none;">
                     <p id="storyTextContent"></p>
                 </div>
@@ -83,7 +91,7 @@
 
             <!-- Non-Owner Mode: Reaction Bar -->
             <div class="story-reaction-bar" id="storyReactionBar" style="display: none;">
-                <input type="text" class="reaction-input" placeholder="Reply..." readonly />
+                <input type="text" class="reaction-input" placeholder="Reply..." readonly/>
                 <div class="reaction-emojis">
                     <button class="emoji-btn" onclick="storyViewer.react('😂')">😂</button>
                     <button class="emoji-btn" onclick="storyViewer.react('❤️')">❤️</button>
@@ -100,14 +108,21 @@
 
         <!-- Custom Delete Confirmation Modal -->
         <div class="ig-modal-overlay" id="deleteStoryConfirmModal" style="display: none; z-index: 13000;">
-            <div class="create-story-modal" style="width: 300px; text-align: center; border-radius: 12px; overflow: hidden; background: #fff;">
+            <div class="create-story-modal"
+                 style="width: 300px; text-align: center; border-radius: 12px; overflow: hidden; background: #fff;">
                 <div style="padding: 24px 16px;">
                     <h5 class="fw-bold mb-2">Delete Story?</h5>
                     <p class="text-muted m-0" style="font-size: 14px;">This cannot be undone.</p>
                 </div>
                 <div style="border-top: 1px solid #dbdbdb; display: flex; flex-direction: column;">
-                    <button id="btnConfirmDeleteStory" style="background: none; border: none; border-bottom: 1px solid #dbdbdb; color: #ed4956; font-weight: bold; padding: 12px; cursor: pointer;">Delete</button>
-                    <button id="btnCancelDeleteStory" style="background: none; border: none; padding: 12px; cursor: pointer; color: #262626;">Cancel</button>
+                    <button id="btnConfirmDeleteStory"
+                            style="background: none; border: none; border-bottom: 1px solid #dbdbdb; color: #ed4956; font-weight: bold; padding: 12px; cursor: pointer;">
+                        Delete
+                    </button>
+                    <button id="btnCancelDeleteStory"
+                            style="background: none; border: none; padding: 12px; cursor: pointer; color: #262626;">
+                        Cancel
+                    </button>
                 </div>
             </div>
         </div>
@@ -121,47 +136,62 @@
                     <button class="btn-share-story" id="btnSaveEditStory">Save</button>
                 </div>
                 <div class="modal-body p-0 position-relative">
-                    
+
                     <!-- Edit Image Story -->
                     <div id="editImageStorySection" class="story-section">
-                        <div class="preview-area position-relative" style="height: 400px; background: #000; display: flex; align-items: center; justify-content: center;">
-                            <img id="editPreviewImg" src="" style="max-height: 100%; max-width: 100%;" />
+                        <div class="preview-area position-relative"
+                             style="height: 400px; background: #000; display: flex; align-items: center; justify-content: center;">
+                            <img id="editPreviewImg" src="" style="max-height: 100%; max-width: 100%;"/>
                             <div id="editCaptionOverlayDisplay" class="caption-overlay"></div>
                         </div>
                         <div class="p-3 border-top">
-                            <textarea id="editCaptionInput" class="form-control ig-input" rows="2" placeholder="Add a caption..." maxlength="200"></textarea>
+                            <textarea id="editCaptionInput" class="form-control ig-input" rows="2"
+                                      placeholder="Add a caption..." maxlength="200"></textarea>
                         </div>
                     </div>
 
                     <!-- Edit Text Story -->
                     <div id="editTextStorySection" class="story-section">
-                        <div class="preview-area position-relative" id="editTextPreviewArea" style="height: 300px; display: flex; align-items: center; justify-content: center;">
-                            <h3 id="editTextPreviewDisplay" class="text-center p-3 m-0" style="word-break: break-word;"></h3>
+                        <div class="preview-area position-relative" id="editTextPreviewArea"
+                             style="height: 300px; display: flex; align-items: center; justify-content: center;">
+                            <h3 id="editTextPreviewDisplay" class="text-center p-3 m-0"
+                                style="word-break: break-word;"></h3>
                         </div>
                         <div class="p-3 border-top">
-                            <textarea id="editTextInput" class="form-control ig-input mb-3" rows="3" placeholder="Type something..." maxlength="200"></textarea>
+                            <textarea id="editTextInput" class="form-control ig-input mb-3" rows="3"
+                                      placeholder="Type something..." maxlength="200"></textarea>
                             <div class="d-flex justify-content-between align-items-center">
                                 <div class="color-options-container d-flex flex-column gap-2">
                                     <div class="d-flex align-items-center gap-2">
                                         <span class="small text-secondary" style="min-width: 25px;">BG:</span>
                                         <div class="d-flex gap-1" id="editBgColPresets">
-                                            <div class="color-preset active" data-color="#000000" style="background:#000000;"></div>
-                                            <div class="color-preset" data-color="#833ab4" style="background:#833ab4;"></div>
-                                            <div class="color-preset" data-color="#fd1d1d" style="background:#fd1d1d;"></div>
-                                            <div class="color-preset" data-color="#405de6" style="background:#405de6;"></div>
-                                            <div class="color-preset" data-color="#5851db" style="background:#5851db;"></div>
-                                            <input type="hidden" id="editBgColorInput" value="#000000" />
+                                            <div class="color-preset active" data-color="#000000"
+                                                 style="background:#000000;"></div>
+                                            <div class="color-preset" data-color="#833ab4"
+                                                 style="background:#833ab4;"></div>
+                                            <div class="color-preset" data-color="#fd1d1d"
+                                                 style="background:#fd1d1d;"></div>
+                                            <div class="color-preset" data-color="#405de6"
+                                                 style="background:#405de6;"></div>
+                                            <div class="color-preset" data-color="#5851db"
+                                                 style="background:#5851db;"></div>
+                                            <input type="hidden" id="editBgColorInput" value="#000000"/>
                                         </div>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
                                         <span class="small text-secondary" style="min-width: 25px;">TXT:</span>
                                         <div class="d-flex gap-1" id="editTextColPresets">
-                                            <div class="color-preset active" data-color="#ffffff" style="background:#ffffff; border: 1px solid #dbdbdb;"></div>
-                                            <div class="color-preset" data-color="#000000" style="background:#000000;"></div>
-                                            <div class="color-preset" data-color="#f09433" style="background:#f09433;"></div>
-                                            <div class="color-preset" data-color="#bc1888" style="background:#bc1888;"></div>
-                                            <div class="color-preset" data-color="#0095f6" style="background:#0095f6;"></div>
-                                            <input type="hidden" id="editTextColorInput" value="#ffffff" />
+                                            <div class="color-preset active" data-color="#ffffff"
+                                                 style="background:#ffffff; border: 1px solid #dbdbdb;"></div>
+                                            <div class="color-preset" data-color="#000000"
+                                                 style="background:#000000;"></div>
+                                            <div class="color-preset" data-color="#f09433"
+                                                 style="background:#f09433;"></div>
+                                            <div class="color-preset" data-color="#bc1888"
+                                                 style="background:#bc1888;"></div>
+                                            <div class="color-preset" data-color="#0095f6"
+                                                 style="background:#0095f6;"></div>
+                                            <input type="hidden" id="editTextColorInput" value="#ffffff"/>
                                         </div>
                                     </div>
                                 </div>
@@ -175,7 +205,8 @@
         </div>
 
         <!-- Options Action Sheet -->
-        <div class="ig-modal-overlay" id="storyOptionsSheet" style="display: none; align-items: flex-end; z-index: 12000; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);">
+        <div class="ig-modal-overlay" id="storyOptionsSheet"
+             style="display: none; align-items: flex-end; z-index: 12000; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);">
             <div class="action-sheet-content">
                 <div class="action-sheet-handle"></div>
                 <div class="action-sheet-items">
@@ -197,12 +228,21 @@
             foreach (var post in Model.Posts)
             {
                 <article class="ig-post" id="post-@post.Id">
+
                     <header class="ig-post-header">
-                        <a asp-action="Profile" asp-controller="Account" asp-route-username="@post.UserName" class="text-decoration-none d-flex align-items-center">
+                        <a asp-action="Profile"
+                           asp-controller="Account"
+                           asp-route-username="@post.UserName"
+                           class="text-decoration-none d-flex align-items-center">
+
                             <div class="ig-post-avatar-wrapper me-2" style="width: 32px; height: 32px;">
                                 @if (!string.IsNullOrEmpty(post.UserProfilePictureUrl))
                                 {
-                                    <img src="@post.UserProfilePictureUrl" class="rounded-circle w-100 h-100 shadow-sm border" style="object-fit: cover;" alt="@post.UserName" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                    <img src="@post.UserProfilePictureUrl"
+                                         class="rounded-circle w-100 h-100 shadow-sm border"
+                                         style="object-fit: cover;"
+                                         alt="@post.UserName"
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
                                     <div class="ig-post-avatar" style="display: none;">@post.UserInitial</div>
                                 }
                                 else
@@ -210,18 +250,30 @@
                                     <div class="ig-post-avatar w-100 h-100 m-0">@post.UserInitial</div>
                                 }
                             </div>
+
                             <div>
-                                <div class="ig-post-username text-dark fw-bold">@post.UserName</div>
-                                <div class="ig-post-time text-secondary">@post.CreatedAtText</div>
+                                <div class="d-flex align-items-center gap-1">
+                                    <span class="fw-semibold text-dark">@post.UserName</span>
+
+                                    @if (post.IsVerified)
+                                    {
+                                        <i class="bi bi-patch-check-fill text-primary" style="font-size: 0.8rem;"></i>
+                                    }
+                                </div>
+
+                                <div class="text-muted" style="font-size: 0.75rem;">
+                                    @post.CreatedAtText
+                                </div>
                             </div>
                         </a>
+
                         @await Html.PartialAsync("_PostOptionsDropdown", post)
                     </header>
 
                     <div class="ig-post-media-wrap position-relative">
                         @if (post.IsImage)
                         {
-                            <img src="@post.MediaUrl" alt="Post media" class="ig-post-media js-post-media" />
+                            <img src="@post.MediaUrl" alt="Post media" class="ig-post-media js-post-media"/>
                         }
                         else if (post.IsVideo)
                         {
@@ -233,8 +285,8 @@
                     </div>
 
                     <div class="ig-post-actions">
-                        <button type="button" 
-                                class="ig-action-btn ig-like-btn @(post.IsLikedByCurrentUser ? "liked" : "")" 
+                        <button type="button"
+                                class="ig-action-btn ig-like-btn @(post.IsLikedByCurrentUser ? "liked" : "")"
                                 data-post-id="@post.Id"
                                 aria-label="Like">
                             <i class="heart-icon bi @(post.IsLikedByCurrentUser ? "bi-heart-fill" : "bi-heart")"></i>
@@ -255,15 +307,15 @@
                     @if (!string.IsNullOrWhiteSpace(post.Caption))
                     {
                         <div class="ig-post-caption ms-3 me-3 mb-2">
-                             <strong>@post.UserName</strong> @post.Caption
+                            <strong>@post.UserName</strong> @post.Caption
                         </div>
                     }
 
                     <div class="ig-post-comments-list ms-3 me-3 mb-2" id="comments-list-@post.Id">
                         @foreach (var comment in post.Comments)
                         {
-                            @await Html.PartialAsync("_CommentItem", comment, new ViewDataDictionary(ViewData) 
-                            { 
+                            @await Html.PartialAsync("_CommentItem", comment, new ViewDataDictionary(ViewData)
+                            {
                                 { "PostOwnerId", post.UserId },
                                 { "PostId", post.Id }
                             })
@@ -271,7 +323,8 @@
                     </div>
 
                     <div class="ig-post-comment-form border-top">
-                        <div class="ig-emoji-picker px-3 py-1 d-flex gap-3 border-bottom" style="font-size: 1.1rem; background: #fafafa;">
+                        <div class="ig-emoji-picker px-3 py-1 d-flex gap-3 border-bottom"
+                             style="font-size: 1.1rem; background: #fafafa;">
                             <span class="js-emoji" style="cursor: pointer;" data-emoji="❤️">❤️</span>
                             <span class="js-emoji" style="cursor: pointer;" data-emoji="🙌">🙌</span>
                             <span class="js-emoji" style="cursor: pointer;" data-emoji="🔥">🔥</span>
@@ -283,16 +336,17 @@
                         </div>
                         <div class="input-group align-items-center px-3 py-1">
                             <i class="bi bi-emoji-smile me-2" style="font-size: 1.2rem; cursor: pointer;"></i>
-                            <input type="text" 
-                                   class="form-control border-0 shadow-none js-comment-input px-0" 
-                                   placeholder="Add a comment..." 
+                            <input type="text"
+                                   class="form-control border-0 shadow-none js-comment-input px-0"
+                                   placeholder="Add a comment..."
                                    data-post-id="@post.Id"
                                    style="font-size: 0.9rem;">
-                            <button class="btn btn-link text-primary text-decoration-none fw-bold js-post-comment-btn" 
-                                    type="button" 
+                            <button class="btn btn-link text-primary text-decoration-none fw-bold js-post-comment-btn"
+                                    type="button"
                                     data-post-id="@post.Id"
                                     disabled
-                                    style="font-size: 0.9rem;">Post</button>
+                                    style="font-size: 0.9rem;">Post
+                            </button>
                         </div>
                     </div>
                 </article>
@@ -301,48 +355,11 @@
     </div>
 
     <div class="ig-sidebar-col d-none d-lg-block">
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <div class="ig-sidebar-user mb-4">
-                @{
-                    var currentUser = await userManager.GetUserAsync(User);
-                }
-                <div class="d-flex align-items-center justify-content-between">
-                    <div class="d-flex align-items-center">
-                        <div class="ig-post-avatar-wrapper me-3 position-relative" style="width: 44px; height: 44px;">
-    
-                            @if (!string.IsNullOrEmpty(currentUser?.ProfilePictureUrl))
-                            {
-                                <img src="@currentUser.ProfilePictureUrl"
-                                     class="rounded-circle w-100 h-100 border shadow-sm"
-                                     style="object-fit: cover;"
-                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                                <div class="ig-post-avatar w-100 h-100 m-0" style="display: none;">
-                                    @(currentUser?.UserName?[0].ToString().ToUpper() ?? "U")
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="ig-post-avatar w-100 h-100 m-0">
-                                    @(currentUser?.UserName?[0].ToString().ToUpper() ?? "U")
-                                </div>
-                            }
-
-                            <span title="Verified Account"
-                                  style="position: absolute; bottom: -2px; right: -4px; color: #3897f0; font-size: 0.85rem; line-height:1;">
-                                <i class="bi bi-patch-check-fill"></i>
-                            </span>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-        }
-
         <div class="ig-suggestions-card">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-secondary fw-bold extra-small uppercase ls-1">Suggested for you</span>
-                <button type="button" class="btn btn-link btn-sm p-0 text-dark js-refresh-suggestions" title="Refresh suggestions">
+                <button type="button" class="btn btn-link btn-sm p-0 text-dark js-refresh-suggestions"
+                        title="Refresh suggestions">
                     <i class="bi bi-arrow-clockwise"></i>
                 </button>
             </div>
@@ -352,16 +369,33 @@
             </div>
         </div>
 
-        <div class="mt-5 text-secondary opacity-50" style="font-size: 0.7rem; line-height: 1.4;">
-            About &bull; Help &bull; Press &bull; API &bull; Jobs &bull; Privacy &bull; Terms &bull; Locations &bull; Language &bull; Meta Verified
-            <div class="mt-3 letter-spacing-1 font-monospace">&copy; 2024 INSTAGRAM FROM MVC</div>
+        <div class="mt-5 text-secondary opacity-50" style="font-size: 0.75rem; line-height: 1.6;">
+
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/about" class="footer-link">About</a> ·
+                <a href="/help" class="footer-link">Help</a> ·
+                <a href="#" class="footer-link">Press</a> ·
+                <a href="#" class="footer-link">API</a> ·
+                <a href="#" class="footer-link">Jobs</a> ·
+                <a href="#" class="footer-link">Privacy</a> ·
+                <a href="#" class="footer-link">Terms</a> ·
+                <a href="#" class="footer-link">Locations</a> ·
+                <a href="#" class="footer-link">Language</a> ·
+                <a href="#" class="footer-link">Meta Verified</a>
+            </div>
+
+            <div class="mt-3">
+                &copy; @DateTime.Now.Year Instagram Clone
+            </div>
+
         </div>
+
     </div>
 </div>
 
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/stories.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/stories.css" asp-append-version="true"/>
 }
 
 @section Scripts {

@@ -1,6 +1,4 @@
-﻿using InstagramClone.ViewModels.Post;
-namespace InstagramClone.Controllers;
-
+﻿namespace InstagramClone.Controllers;
 
 public class PostController(
     ApplicationDbContext context,
@@ -146,7 +144,7 @@ public class PostController(
         bool isOwner = post.UserId == userId;
         bool isAdmin = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
 
-        if (!isOwner && !isAdmin) 
+        if (!isOwner && !isAdmin)
         {
             return Forbid();
         }
@@ -202,4 +200,30 @@ public class PostController(
     }
 
 
+    [HttpGet]
+    [Route("reels")]
+    public async Task<IActionResult> Reels()
+    {
+        var reels = await context.Posts
+            .AsNoTracking()
+            .Where(p => p.MediaType == MediaType.Video)
+            .OrderByDescending(p => p.CreatedAt)
+            .Select(p => new ReelViewModel
+            {
+                Id = p.Id,
+                MediaUrl = string.IsNullOrEmpty(p.MediaUrl)
+                    ? ""
+                    : (p.MediaUrl.StartsWith("http")
+                        ? p.MediaUrl
+                        : "/" + p.MediaUrl.TrimStart('/')),
+
+                Caption = p.Caption,
+
+                UserName = p.User != null ? p.User.UserName : "unknown",
+                ProfilePicture = p.User != null ? p.User.ProfilePictureUrl : null
+            })
+            .ToListAsync();
+
+        return View(reels);
+    }
 }

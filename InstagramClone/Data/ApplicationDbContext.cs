@@ -1,4 +1,5 @@
 using InstagramClone.Utilities;
+
 namespace InstagramClone.Data;
 
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
@@ -17,9 +18,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<StoryView> StoryViews { get; set; }
     public DbSet<StoryReaction> StoryReactions { get; set; }
 
-    // Chat Feature (SignalR)
     public DbSet<Conversation> Conversations { get; set; }
     public DbSet<Message> Messages { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

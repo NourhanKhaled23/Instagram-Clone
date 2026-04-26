@@ -10,11 +10,12 @@
         @foreach (var user in Model)
         {
             <div class="ig-suggestion-item d-flex align-items-center justify-content-between mb-3">
-                <a asp-action="Profile" asp-controller="Account" asp-route-username="@user.UserName" class="text-decoration-none d-flex align-items-center flex-grow-1">
+                <a asp-action="Profile" asp-controller="Account" asp-route-username="@user.UserName"
+                   class="text-decoration-none d-flex align-items-center flex-grow-1">
                     <div class="suggestion-avatar-wrap">
                         @if (!string.IsNullOrEmpty(user.ProfilePictureUrl))
                         {
-                            <img src="@user.ProfilePictureUrl" class="suggestion-avatar" alt="@user.UserName" />
+                            <img src="@user.ProfilePictureUrl" class="suggestion-avatar" alt="@user.UserName"/>
                         }
                         else
                         {
@@ -22,12 +23,15 @@
                         }
                     </div>
                     <div class="ms-3 overflow-hidden">
-                        <div class="suggestion-username text-dark fw-bold text-truncate" style="font-size: 0.9rem;">@user.UserName</div>
-                        <div class="suggestion-context text-secondary extra-small text-truncate">Followed by others</div>
+                        <div class="suggestion-username text-dark fw-bold text-truncate"
+                             style="font-size: 0.9rem;">@user.UserName</div>
+                        <div class="suggestion-context text-secondary extra-small text-truncate">Followed by others
+                        </div>
                     </div>
                 </a>
-                <button class="btn-follow-link js-follow-btn" 
-                        data-user-id="@user.UserId">Follow</button>
+                <button class="btn-follow-link js-follow-btn"
+                        data-user-id="@user.UserId">Follow
+                </button>
             </div>
         }
     }
