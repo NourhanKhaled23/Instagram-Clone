@@ -44,4 +44,3 @@ public class ApplicationUser : IdentityUser
     // Post Report Navigation properties
     public ICollection<PostReport> PostReports { get; set; } = new List<PostReport>();
 }
-

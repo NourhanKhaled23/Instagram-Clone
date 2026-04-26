@@ -1,0 +1,187 @@
+@model List<ReelViewModel>
+
+<div class="reels-container">
+    @foreach (var reel in Model)
+    {
+        <div class="reel-item">
+
+            <div class="reel-video-wrapper">
+                <video src="@reel.MediaUrl"
+                       class="reel-video"
+                       muted
+                       loop
+                       playsinline></video>
+
+                <div class="reel-overlay">
+
+                    <div class="reel-top"></div>
+
+                    <div class="reel-bottom">
+
+                        <div class="reel-user">
+                            @if (!string.IsNullOrEmpty(reel.ProfilePicture))
+                            {
+                                <img src="@reel.ProfilePicture" class="reel-avatar"
+                                     alt="@reel.UserName's profile picture"/>
+                            }
+                            else
+                            {
+                                <div class="reel-avatar placeholder">
+                                    @reel.UserName[0]
+                                </div>
+                            }
+
+                            <span>@reel.UserName</span>
+                            <button class="follow-btn">Follow</button>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(reel.Caption))
+                        {
+                            <p class="reel-caption">@reel.Caption</p>
+                        }
+                    </div>
+
+                    <div class="reel-actions">
+                        <button><i class="bi bi-heart"></i></button>
+                        <button><i class="bi bi-chat"></i></button>
+                        <button><i class="bi bi-send"></i></button>
+                        <button><i class="bi bi-three-dots"></i></button>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    }
+</div>
+
+<style>
+    .reels-container {
+        height: 100vh;
+        overflow-y: scroll;
+        scroll-snap-type: y mandatory;
+        background: black;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .reels-container::-webkit-scrollbar {
+        display: none;
+    }
+
+    .reel-item {
+        height: 100vh;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        scroll-snap-align: start;
+    }
+
+    .reel-video-wrapper {
+        width: clamp(280px, 30vw, 400px);
+        height: calc(clamp(280px, 30vw, 400px) * 1.7);
+        border-radius: 16px;
+        overflow: hidden;
+        position: relative;
+        background: black;
+    }
+
+    .reel-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .reel-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        pointer-events: none;
+    }
+
+    .reel-top {
+        height: 120px;
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
+    }
+
+    .reel-bottom {
+        padding: 16px;
+        color: white;
+        pointer-events: auto;
+    }
+
+    .reel-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: bold;
+    }
+
+    .reel-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .reel-avatar.placeholder {
+        background: #444;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .follow-btn {
+        margin-left: 10px;
+        border: 1px solid white;
+        background: transparent;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .reel-caption {
+        margin-top: 8px;
+        font-size: 14px;
+    }
+
+    .reel-actions {
+        position: absolute;
+        right: 10px;
+        bottom: 80px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        pointer-events: auto;
+    }
+
+    .reel-actions button {
+        background: transparent;
+        border: none;
+        color: white;
+        font-size: 22px;
+        cursor: pointer;
+    }
+</style>
+
+<script>
+    const videos = document.querySelectorAll(".reel-video");
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.play();
+            } else {
+                entry.target.pause();
+            }
+        });
+    }, {threshold: 0.8});
+
+    videos.forEach(video => observer.observe(video));
+</script>

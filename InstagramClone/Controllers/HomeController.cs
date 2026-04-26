@@ -1,23 +1,24 @@
 namespace InstagramClone.Controllers;
 
 public class HomeController(
-    ApplicationDbContext context, 
+    ApplicationDbContext context,
     UserManager<ApplicationUser> userManager) : Controller
 {
     public async Task<IActionResult> Index()
     {
-        bool isAdmin = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+        var isAdmin = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+
         if (isAdmin)
         {
             return RedirectToAction("Dashboard", "Admin");
         }
+
         var currentUserId = userManager.GetUserId(User);
 
         var postsQuery = context.Posts.AsQueryable();
 
         if (currentUserId != null)
         {
-            // Get users blocked by current user and users who blocked current user
             var blockedUserIds = await context.Blocks
                 .Where(b => b.BlockerId == currentUserId || b.BlockedId == currentUserId)
                 .Select(b => b.BlockerId == currentUserId ? b.BlockedId : b.BlockerId)
@@ -30,7 +31,7 @@ public class HomeController(
             .Include(p => p.User)
             .Include(p => p.Likes)
             .Include(p => p.Comments)
-                .ThenInclude(c => c.User)
+            .ThenInclude(c => c.User)
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync();
 
@@ -65,6 +66,7 @@ public class HomeController(
                         CreatedAtText = DateTimeHelper.GetTimeAgo(post.CreatedAt),
                         LikeCount = post.Likes.Count,
                         CommentCount = post.Comments.Count,
+                        IsVerified = post.User.IsVerified,
                         IsLikedByCurrentUser = post.Likes.Any(l => l.UserId == currentUserId),
                         Comments = post.Comments
                             .OrderByDescending(c => c.CreatedAt)
@@ -79,14 +81,14 @@ public class HomeController(
                                 Content = c.Content,
                                 CreatedAtText = DateTimeHelper.GetTimeAgo(c.CreatedAt)
                             })
-                            .Reverse() // Display in chronological order
+                            .Reverse()
                             .ToList()
                     };
                 })
                 .ToList(),
             SuggestedUsers = await context.Users
                 .Where(u => u.Id != currentUserId)
-                .OrderBy(u => Guid.NewGuid()) // Randomish selection
+                .OrderBy(u => Guid.NewGuid())
                 .Take(5)
                 .Select(u => new SuggestedUserViewModel
                 {

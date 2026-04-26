@@ -2,6 +2,7 @@
 @model ProfileViewModel
 @{
     ViewData["Title"] = "@" + Model.UserName;
+    @Html.AntiForgeryToken()
     Layout = "_Layout";
     var profileInitial = string.IsNullOrWhiteSpace(Model.UserName)
         ? "U"
@@ -29,7 +30,7 @@
                 <div class="profile-avatar-wrap">
                     <img src="@(Model.ProfilePictureUrl)"
                          alt="@Model.UserName"
-                         class="profile-avatar" />
+                         class="profile-avatar"/>
                 </div>
             }
             else
@@ -53,13 +54,12 @@
                                 </span>
                             }
 
-                            @* ── Private Badge ── *@
-                            @if (Model.IsPrivate)
-                            {
-                                <span class="badge bg-secondary" title="This account is private">
-                                    <i class="bi bi-lock-fill"></i> Private
-                                </span>
-                            }
+                            <span id="privateBadge"
+                                  class="badge bg-secondary @(Model.IsPrivate ? "" : "d-none")"
+                                  title="This account is private">
+                                <i class="bi bi-lock-fill"></i> Private
+                            </span>
+
                         </div>
 
                         @if (canViewPrivateContent && !string.IsNullOrEmpty(Model.FullName))
@@ -74,7 +74,17 @@
                             <a class="btn profile-btn profile-btn-primary"
                                asp-action="EditProfile" asp-controller="Account">Edit profile</a>
 
-                            @* ── Verified: show Cancel / Not verified: show Get Verified ── *@
+                            <button id="togglePrivacyBtn"
+                                    class="btn profile-btn btn-outline-secondary d-flex align-items-center gap-2">
+
+                                <i id="privacyIcon"
+                                   class="bi @(Model.IsPrivate ? "bi-lock-fill" : "bi-globe")"></i>
+
+                                <span id="privacyText">
+                                    @(Model.IsPrivate ? "Private" : "Public")
+                                </span>
+
+                            </button>
                             @if (Model.IsVerified)
                             {
                                 <form asp-action="Cancel" asp-controller="Verification" method="post">
@@ -94,6 +104,8 @@
 
                             @await Html.PartialAsync("_ProfileSettingsDropdown")
                         }
+
+
                         else if (Model.HasBlockedCurrentUser)
                         {
                             <button class="btn profile-btn profile-btn-secondary" disabled>
@@ -103,7 +115,8 @@
                         else
                         {
                             @await Html.PartialAsync("_FollowButton", Model)
-                            <a class="btn profile-btn profile-btn-secondary" asp-controller="Chat" asp-action="With" asp-route-userId="@Model.UserId">Message</a>
+                            <a class="btn profile-btn profile-btn-secondary" asp-controller="Chat" asp-action="With"
+                               asp-route-userId="@Model.UserId">Message</a>
                             @await Html.PartialAsync("_UserProfileActionsDropdown", Model)
                         }
                     </div>
@@ -111,36 +124,46 @@
 
                 @if (canViewPrivateContent)
                 {
-                    <div class="profile-stats d-flex align-items-center flex-wrap gap-3 mt-2">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="profile-stat d-flex align-items-baseline gap-1">
-                                <span class="profile-stat-value fw-semibold">@Model.PostsCount</span>
-                                <span class="profile-stat-label text-secondary small">posts</span>
-                            </div>
+                    <div class="profile-stats d-flex align-items-center flex-wrap gap-4 mt-2">
 
-                            <div class="vr opacity-25"></div>
-
-                            <div class="profile-stat d-flex align-items-baseline gap-1">
-                                <span class="profile-stat-value fw-semibold js-followers-count">@Model.FollowersCount</span>
-                                <span class="profile-stat-label text-secondary small">followers</span>
-                            </div>
-
-                            <div class="vr opacity-25"></div>
-
-                            <div class="profile-stat d-flex align-items-baseline gap-1">
-                                <span class="profile-stat-value fw-semibold js-following-count">@Model.FollowingCount</span>
-                                <span class="profile-stat-label text-secondary small">following</span>
-                            </div>
+                        <div class="profile-stat text-center">
+                            <span class="profile-stat-value fw-semibold">@Model.PostsCount</span>
+                            <div class="profile-stat-label text-secondary small">posts</div>
                         </div>
+
+                        <div class="vr opacity-25"></div>
+
+                        <a asp-action="Followers"
+                           asp-controller="Account"
+                           asp-route-username="@Model.UserName"
+                           class="profile-stat text-center text-decoration-none text-dark">
+
+                            <span class="profile-stat-value fw-semibold">@Model.FollowersCount</span>
+                            <div class="profile-stat-label text-secondary small">followers</div>
+                        </a>
+
+                        <div class="vr opacity-25"></div>
+
+                        <a asp-action="Following"
+                           asp-controller="Account"
+                           asp-route-username="@Model.UserName"
+                           class="profile-stat text-center text-decoration-none text-dark">
+
+                            <span class="profile-stat-value fw-semibold">@Model.FollowingCount</span>
+                            <div class="profile-stat-label text-secondary small">following</div>
+                        </a>
 
                         @if (User.Identity?.Name == Model.UserName)
                         {
-                            <span class="text-secondary small ms-md-3">
-                                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="me-1 mb-1">
-                                    <path d="M1 10 L4 6 L7 8 L10 4 L13 2" />
-                                    <path d="M1 13h12" />
+                            <span class="text-secondary small ms-md-3 d-flex align-items-center">
+                                <svg width="13" height="13" viewBox="0 0 14 14" fill="none"
+                                     stroke="currentColor" stroke-width="1.5"
+                                     stroke-linecap="round" stroke-linejoin="round"
+                                     class="me-1">
+                                    <path d="M1 10 L4 6 L7 8 L10 4 L13 2"/>
+                                    <path d="M1 13h12"/>
                                 </svg>
-                                <strong class="text-dark fw-semibold">@ViewBag.NumOfVisitors</strong> profile views
+                                <strong class="text-dark fw-semibold">@ViewBag.NumOfVisitors</strong>&nbsp;profile views
                             </span>
                         }
                     </div>
@@ -258,7 +281,7 @@
                                 }
                                 else
                                 {
-                                    <img class="profile-grid-media" src="@mediaUrl" alt="Post @post.Id" loading="lazy" />
+                                    <img class="profile-grid-media" src="@mediaUrl" alt="Post @post.Id" loading="lazy"/>
                                 }
                             </article>
 
@@ -285,10 +308,11 @@
                            asp-action="Details"
                            asp-route-id="@reel.Id"
                            class="profile-grid-link">
-                        <article class="profile-grid-tile tile-real" title="@reel.Caption">
-                            <video class="profile-grid-media" src="@mediaUrl" muted preload="metadata"></video>
-                            <span class="profile-media-type" aria-label="Video"><i class="bi bi-play-fill"></i></span>
-                        </article>
+                            <article class="profile-grid-tile tile-real" title="@reel.Caption">
+                                <video class="profile-grid-media" src="@mediaUrl" muted preload="metadata"></video>
+                                <span class="profile-media-type" aria-label="Video"><i
+                                        class="bi bi-play-fill"></i></span>
+                            </article>
                         </a>
                     }
                 }
@@ -312,12 +336,52 @@
 </div>
 
 <style>
-.ig-avatar { border-radius:50%; object-fit:cover; flex-shrink:0; }
-.ig-avatar-ph {height:9rem; width:9rem; border-radius:50%; background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045); display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; font-weight:600; flex-shrink:0; }
-.profile-tab-panel { margin-top:16px; }
-.tile-real { position:relative; overflow:hidden; border-radius:12px; }
-.profile-grid-media { width:100%; height:100%; object-fit:cover; display:block; }
-.profile-empty-posts { grid-column:1 / -1; text-align:center; color:#8e8e8e; padding:32px 16px; border:1px dashed #d9d9d9; border-radius:12px; background:#fff; }
+    .ig-avatar {
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .ig-avatar-ph {
+        height: 9rem;
+        width: 9rem;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 20px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .profile-tab-panel {
+        margin-top: 16px;
+    }
+
+    .tile-real {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+    }
+
+    .profile-grid-media {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .profile-empty-posts {
+        grid-column: 1 / -1;
+        text-align: center;
+        color: #8e8e8e;
+        padding: 32px 16px;
+        border: 1px dashed #d9d9d9;
+        border-radius: 12px;
+        background: #fff;
+    }
 </style>
 
 <script>
@@ -335,30 +399,52 @@
                     item.setAttribute('aria-selected', String(isActive));
                 });
 
-            panels.forEach((panel) => {
-                panel.classList.toggle('d-none', panel.getAttribute('data-profile-panel') !== target);
-            });
-        });
-
-<script>
-    (() => {
-        const tabs = document.querySelectorAll('[data-profile-tab]');
-        const panels = document.querySelectorAll('[data-profile-panel]');
-
-        tabs.forEach((tab) => {
-            tab.addEventListener('click', () => {
-                const target = tab.getAttribute('data-profile-tab');
-
-                tabs.forEach((item) => {
-                    const isActive = item === tab;
-                    item.classList.toggle('active', isActive);
-                    item.setAttribute('aria-selected', String(isActive));
-                });
-
                 panels.forEach((panel) => {
-                    panel.classList.toggle('d-none', panel.getAttribute('data-profile-panel') !== target);
+                    panel.classList.toggle(
+                        'd-none',
+                        panel.getAttribute('data-profile-panel') !== target
+                    );
                 });
             });
         });
     })();
+
+    const toggleBtn = document.getElementById("togglePrivacyBtn");
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener("click", async function () {
+
+            toggleBtn.disabled = true;
+
+            const response = await fetch("/Account/TogglePrivacy", {
+                method: "POST",
+                headers: {
+                    "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            });
+
+            toggleBtn.disabled = false;
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+
+            const icon = document.getElementById("privacyIcon");
+            const text = document.getElementById("privacyText");
+            const badge = document.getElementById("privateBadge");
+
+            if (data.isPrivate) {
+                icon.className = "bi bi-lock-fill";
+                text.innerText = "Private";
+
+                badge?.classList.remove("d-none");
+            } else {
+                icon.className = "bi bi-globe";
+                text.innerText = "Public";
+
+                badge?.classList.add("d-none");
+            }
+
+        });
+    }
 </script>

@@ -10,6 +10,7 @@ public class HomePostItemViewModel
     public string MediaUrl { get; set; } = string.Empty;
     public bool IsImage { get; set; }
     public bool IsVideo { get; set; }
+    public bool IsVerified { get; set; }
     public string? Caption { get; set; }
     public string CreatedAtText { get; set; } = string.Empty;
     public int LikeCount { get; set; }
